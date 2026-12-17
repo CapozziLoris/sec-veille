@@ -53,7 +53,7 @@ Le champ `type` suit la typologie des sources de risque d'EBIOS RM, fournie par 
 |---|---|---|
 | `etatique` | Étatique | Agences et services de renseignement. Professionnels, capables d'agir longtemps, d'acheter ou de trouver des failles inconnues et de passer par la chaîne d'approvisionnement. |
 | `crime-organise` | Crime organisé | Mafias, gangs. Rançongiciel, fraude, botnets. Kits d'attaque faciles à obtenir, opérations de plus en plus structurées. |
-| `terroriste` | Terroriste (cybermilices) | Cybermilices. Attaques souvent peu sophistiquées mais déterminées, pour déstabiliser ou détruire, y compris des systèmes industriels. |
+| `terroriste` | Terroriste | Cybermilices. Attaques souvent peu sophistiquées mais déterminées, pour déstabiliser ou détruire, y compris des systèmes industriels. |
 | `activiste` | Activiste idéologique | Hacktivistes, groupes d'intérêt. Techniques proches, intentions moins destructrices : porter un message. |
 | `officine` | Officine spécialisée | Cybermercenaires très compétents. Vendent des outils ou un service de piratage, pour l'argent. |
 | `amateur` | Amateur | Cherche l'amusement ou la reconnaissance. Attaques simples avec des kits en ligne. |

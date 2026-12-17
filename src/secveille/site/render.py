@@ -38,7 +38,7 @@ ACTOR_TYPES = [
      "Agences et services de renseignement. Professionnels, capables d'agir longtemps, d'acheter ou de trouver des failles inconnues et de passer par la chaîne d'approvisionnement."),
     ("crime-organise", "Crime organisé",
      "Mafias, gangs. Rançongiciel, fraude, botnets. Kits d'attaque faciles à obtenir, opérations de plus en plus structurées."),
-    ("terroriste", "Terroriste (cybermilices)",
+    ("terroriste", "Terroriste",
      "Cybermilices. Attaques souvent peu sophistiquées mais déterminées, pour déstabiliser ou détruire, y compris des systèmes industriels."),
     ("activiste", "Activiste idéologique",
      "Hacktivistes, groupes d'intérêt. Techniques proches, intentions moins destructrices : porter un message."),

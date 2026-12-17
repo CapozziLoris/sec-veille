@@ -10,7 +10,7 @@ Sur demande de la GRC (17/12/2026), les acteurs suivent la typologie des sources
 |---|---|---|---|
 | Étatique | Agences et services de renseignement : professionnels, durables, failles inconnues, chaîne d'approvisionnement | Sandworm, Dragonfly, Volt Typhoon, XENOTIME | 4 (consigne GRC) |
 | Crime organisé | Mafias, gangs : rançongiciel, fraude, botnets | Rançongiciels visant l'industrie (Dragos), CVE du KEV | 4 |
-| Terroriste (cybermilices) | Attaques peu sophistiquées mais déterminées, déstabiliser ou détruire | Milices pro-russes (barrage norvégien) | 3 |
+| Terroriste | Attaques peu sophistiquées mais déterminées, déstabiliser ou détruire | Milices pro-russes (barrage norvégien) | 3 |
 | Activiste idéologique | Hacktivistes : porter un message | CyberAv3ngers (Unitronics) | 2 |
 | Officine spécialisée | Cybermercenaires : vendent outils ou accès | Courtiers en accès initiaux (SYLVANITE, Ivanti EPMM) | 3 |
 | Amateur | Amusement, reconnaissance, kits en ligne | Profil générique GRC, sans source | 2 |

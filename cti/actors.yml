@@ -71,7 +71,7 @@ actors:
     note: "Rançongiciel. Dragos (17/02/2026) : 119 groupes ont touché 3 300 organisations industrielles en 2025 (80 groupes en 2024), la fabrication fait plus des deux tiers des victimes ; des identifiants VPN ou de jumphost compromis dans 73 % des interventions ; mauvaise segmentation IT/OT dans 81 % des évaluations ; chiffrement d'hyperviseurs ESXi qui hébergent des applications OT. Les quatre CVE ci-dessus sont marquées « utilisée par des rançongiciels » dans le catalogue KEV de la CISA. Aucune famille nommée à ce stade : la CTI doit préciser pour la chimie en France. Le WSUS (CVE-2025-59287) est au KEV depuis le 24/10/2025, sans usage rançongiciel connu (« Unknown »). Le Panorama ANSSI 2025 n'a pas pu être lu par nos outils."
 
   - id: terroriste
-    name: "Terroriste (cybermilices)"
+    name: "Terroriste"
     type: terroriste
     status: validated
     examples: ["Cybermilices pro-russes (barrage norvégien)"]
