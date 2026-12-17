@@ -32,10 +32,27 @@ ACTION_LABELS = {
     "patch": "Appliquer le correctif", "compensate": "Mesure compensatoire",
     "maintenance_window": "Planifier en fenêtre de maintenance", "investigate": "Investiguer",
 }
-ACTOR_TYPE_LABELS = {
-    "ransomware": "Ransomware", "state": "État", "hacktivist": "Hacktiviste", "insider": "Initié",
-    "supply-chain": "Chaîne d'approvisionnement",
-}
+# Typologie des sources de risque d'EBIOS RM (texte de la GRC, à ne pas reformuler) : code, libellé, définition.
+ACTOR_TYPES = [
+    ("etatique", "Étatique",
+     "Agences et services de renseignement. Professionnels, capables d'agir longtemps, d'acheter ou de trouver des failles inconnues et de passer par la chaîne d'approvisionnement."),
+    ("crime-organise", "Crime organisé",
+     "Mafias, gangs. Rançongiciel, fraude, botnets. Kits d'attaque faciles à obtenir, opérations de plus en plus structurées."),
+    ("terroriste", "Terroriste (cybermilices)",
+     "Cybermilices. Attaques souvent peu sophistiquées mais déterminées, pour déstabiliser ou détruire, y compris des systèmes industriels."),
+    ("activiste", "Activiste idéologique",
+     "Hacktivistes, groupes d'intérêt. Techniques proches, intentions moins destructrices : porter un message."),
+    ("officine", "Officine spécialisée",
+     "Cybermercenaires très compétents. Vendent des outils ou un service de piratage, pour l'argent."),
+    ("amateur", "Amateur",
+     "Cherche l'amusement ou la reconnaissance. Attaques simples avec des kits en ligne."),
+    ("vengeur", "Vengeur",
+     "Salarié licencié, prestataire mécontent. Déterminé, et connaît les systèmes de l'intérieur."),
+    ("malveillant-pathologique", "Malveillant pathologique",
+     "Concurrent déloyal, escroc, client malhonnête. Agit par opportunisme, seul ou en payant une officine."),
+]
+ACTOR_TYPE_LABELS = {code: label for code, label, _ in ACTOR_TYPES}
+ACTOR_TYPE_DEFINITIONS = {code: definition for code, _, definition in ACTOR_TYPES}
 VECTOR_LABELS = {
     "remote_access": "Accès distant", "supply_chain": "Chaîne d'approvisionnement", "it_to_ot": "Rebond IT vers OT",
     "usb": "Support USB", "insider": "Initié",
@@ -93,8 +110,9 @@ def make_env() -> Environment:
         "prio": _lookup(PRIORITY_LABELS), "status": _lookup(STATUS_LABELS), "kind": _lookup(KIND_LABELS),
         "ctype": _lookup(COMPONENT_TYPE_LABELS), "csource": _lookup(SOURCE_LABELS),
         "confidence": _lookup(CONFIDENCE_LABELS), "action": _lookup(ACTION_LABELS),
-        "atype": _lookup(ACTOR_TYPE_LABELS), "vector": _lookup(VECTOR_LABELS),
+        "atype": _lookup(ACTOR_TYPE_LABELS), "atype_def": _lookup(ACTOR_TYPE_DEFINITIONS), "vector": _lookup(VECTOR_LABELS),
         "astatus": _lookup(ACTOR_STATUS_LABELS), "domain": _lookup(DOMAIN_LABELS),
         "sstate": _lookup(SOURCE_STATE_LABELS), "num": fmt, "dash": dash, "tri": tri, "safe_url": safe_url,
     })
+    env.globals["actor_types"] = ACTOR_TYPES
     return env

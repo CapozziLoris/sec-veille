@@ -28,7 +28,7 @@ Voici un bloc réel du fichier, avec le sens de chaque ligne :
 - id: sandworm                      # identifiant : minuscules, chiffres, tirets. Ne change jamais une fois créé.
   name: "Sandworm"                  # nom affiché dans les pages
   aliases: []                       # autres noms connus, par exemple [TRITON]
-  type: state                       # ransomware | state | hacktivist | insider | supply-chain
+  type: etatique                    # source de risque EBIOS RM : voir le tableau ci-dessous
   status: draft                     # draft = à valider | validated = relu et sourcé
   motivation: "Sabotage et perturbation d'infrastructures énergétiques"
   targets:
@@ -43,6 +43,23 @@ Voici un bloc réel du fichier, avec le sens de chaque ligne :
   last_review: null                 # date de la dernière relecture : 2026-12-18
   note: "À documenter : malwares ICS connus et CVE associées (CTI)."
 ```
+
+### Le type : sources de risque d'EBIOS RM
+
+Le champ `type` suit la typologie des sources de risque d'EBIOS RM, fournie par la GRC. Huit valeurs, pas d'autre. Le site affiche le libellé dans la liste et sur la fiche de chaque acteur (avec la définition du type), et la page Acteurs a un encadré repliable « Typologie des sources de risque (EBIOS RM) » qui reprend ce tableau. L'export `acteurs.csv` donne à la fois la valeur et le libellé.
+
+| Valeur de `type` | Libellé affiché | Définition |
+|---|---|---|
+| `etatique` | Étatique | Agences et services de renseignement. Professionnels, capables d'agir longtemps, d'acheter ou de trouver des failles inconnues et de passer par la chaîne d'approvisionnement. |
+| `crime-organise` | Crime organisé | Mafias, gangs. Rançongiciel, fraude, botnets. Kits d'attaque faciles à obtenir, opérations de plus en plus structurées. |
+| `terroriste` | Terroriste (cybermilices) | Cybermilices. Attaques souvent peu sophistiquées mais déterminées, pour déstabiliser ou détruire, y compris des systèmes industriels. |
+| `activiste` | Activiste idéologique | Hacktivistes, groupes d'intérêt. Techniques proches, intentions moins destructrices : porter un message. |
+| `officine` | Officine spécialisée | Cybermercenaires très compétents. Vendent des outils ou un service de piratage, pour l'argent. |
+| `amateur` | Amateur | Cherche l'amusement ou la reconnaissance. Attaques simples avec des kits en ligne. |
+| `vengeur` | Vengeur | Salarié licencié, prestataire mécontent. Déterminé, et connaît les systèmes de l'intérieur. |
+| `malveillant-pathologique` | Malveillant pathologique | Concurrent déloyal, escroc, client malhonnête. Agit par opportunisme, seul ou en payant une officine. |
+
+En cas d'hésitation entre deux types, choisir celui qui décrit le mieux la **motivation** et les **moyens** de l'acteur, et préciser le reste dans `motivation` ou `note`. Les anciennes valeurs (`ransomware`, `state`, `hacktivist`, `insider`, `supply-chain`) sont refusées par le contrôle, qui liste les huit valeurs admises.
 
 ### Ce que vous pouvez remplir
 
@@ -115,7 +132,7 @@ Copier un bloc existant à la fin de la liste, avec le même retrait (deux espac
 ```yaml
 - id: mon-acteur
   name: "Nom de l'acteur"
-  type: ransomware
+  type: crime-organise
   status: draft
   likelihood: 3
   targets:

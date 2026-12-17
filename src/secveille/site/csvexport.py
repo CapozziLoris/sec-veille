@@ -9,6 +9,8 @@ import csv
 import io
 from typing import Any
 
+from .render import ACTOR_TYPE_LABELS
+
 COLUMNS = [
     "id", "vuln_id", "title", "priority", "score", "relevance", "context", "status", "action", "target_days",
     "site", "zones", "asset_id", "asset_name", "component_id", "cvss", "epss", "kev_cisa", "kev_enisa",
@@ -59,7 +61,7 @@ RISK_COLUMNS = [
 _ORIGINS = {"imposee": "imposee", "derivee": "derivee"}
 
 ACTOR_COLUMNS = [
-    "id", "name", "aliases", "type", "status", "motivation", "sectors", "products", "asset_kinds", "vectors",
+    "id", "name", "aliases", "type", "type_label", "status", "motivation", "sectors", "products", "asset_kinds", "vectors",
     "techniques", "exploited_cves", "likelihood", "sources", "last_review", "note",
 ]
 
@@ -75,6 +77,7 @@ def actors_to_csv(actors: list[dict]) -> str:
     for a in actors:
         row = {
             "id": a["id"], "name": a["name"], "aliases": ", ".join(a["aliases"]), "type": a.get("type"),
+            "type_label": ACTOR_TYPE_LABELS.get(str(a.get("type") or ""), ""),
             "status": a["status"], "motivation": a.get("motivation"), "sectors": ", ".join(a["t_sectors"]),
             "products": ", ".join(a["t_products"]), "asset_kinds": ", ".join(a["t_kinds"]),
             "vectors": ", ".join(a["vectors"]), "techniques": ", ".join(a["techniques"]),

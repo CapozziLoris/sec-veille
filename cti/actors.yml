@@ -1,150 +1,78 @@
-# Acteurs de menace (CTI). Fichier alimenté par l'équipe CTI : voir cti/README.md et docs/cti-methode.md.
-# Tous les acteurs sont en `status: draft` : sources publiques relues le 2026-12-17 (pages lues en entier quand
-# l'outil le permettait, sinon signalé dans docs/cti-methode.md), à valider par la CTI puis par le service risque.
-# Seul ce qu'une source dit explicitement est repris dans techniques et exploited_cves ; les doutes sont
-# écrits dans `note`. `likelihood` n'est PAS tiré des sources : c'est un jugement de vraisemblance pour
-# HydraChems, à fixer par le service risque.
-# Identifiants de techniques : ATT&CK v20.1 (certains identifiants ICS ont été renumérotés en T1xxx, par
-# exemple T1692.001 pour l'ancien T0855). Le catalogue des noms est dans cti/techniques.yml.
+# Acteurs de menace (CTI) : les 8 sources de risque de la typologie EBIOS RM, demandées par la GRC le 17/12/2026.
+# Chaque acteur regroupe les groupes nommés qui l'illustrent (Sandworm, Volt Typhoon, etc.), avec leurs sources,
+# leurs techniques et leurs CVE. Ces groupes sont décrits dans `note`. Fichier alimenté par la CTI : voir cti/README.md
+# et docs/cti-methode.md (démarche, état de lecture des sources).
+# `status: validated` : retour de la GRC du 17/12/2026 ; à revoir à chaque révision de l'analyse de risque.
+# `likelihood` n'est PAS tiré des sources : c'est un jugement de vraisemblance pour HydraChems (1 à 4, comme la GRC :
+# 1 minime, 2 significative, 3 forte, 4 quasi certaine). L'acteur étatique est à 4 sur consigne de la GRC.
+# Identifiants de techniques : ATT&CK v20.1 (certains identifiants ICS ont été renumérotés en T1xxx, par exemple
+# T1692.001, qui remplace très probablement T0855). Le catalogue des noms est dans cti/techniques.yml.
 #
 # Lien avec les détections (voir docs/CONTRAT.md, « Acteurs ») : un acteur est rattaché à une détection si
 #  - la CVE est dans exploited_cves, ou
 #  - le produit du composant est dans targets.products (vendor:product, minuscules), ou
 #  - le type d'équipement est dans targets.asset_kinds, ou
 #  - l'équipement est joignable par un de ses vecteurs (vectors) : remote_access, supply_chain, it_to_ot, usb, insider.
-# likelihood (1 à 4, comme la GRC : 1 minime, 2 significative, 3 forte, 4 quasi certaine) : vraisemblance qu'il nous
-# cible. Modifiable à chaque revue de risque.
+# Les acteurs sans produit ni type d'équipement ni vecteur (amateur, malveillant pathologique) n'influencent pas
+# le score des détections : ils servent à la matrice des risques.
 
 actors:
-  - id: ransomware-opportuniste
-    name: "Groupes ransomware (opportunistes)"
-    type: ransomware
-    status: draft
+  - id: etatique
+    name: "Étatique"
+    type: etatique
+    status: validated
+    motivation: "Espionnage, prépositionnement discret, sabotage ou perturbation d'infrastructures critiques"
+    targets:
+      sectors: [energy, water, transport, communications, oil-gas, chemical, manufacturing]
+      products: [fortinet:fortios, ivanti:connect_secure]
+      asset_kinds: [plc, hmi, safety-plc, server, firewall, switch, workstation]
+    vectors: [it_to_ot, supply_chain, remote_access]
+    techniques: [T0801, T0802, T0806, T0813, T0816, T0817, T0821, T0826, T0827, T0828, T0830, T0831, T0836, T0843.003, T0858, T0859, T0862, T0867, T0872, T0880, T0881, T0886, T0888, T1692.001, T1693.001]
+    exploited_cves: [CVE-2022-42475]
+    likelihood: 4
+    sources:
+      - "https://attack.mitre.org/groups/G0034/"
+      - "https://attack.mitre.org/software/S1072/"
+      - "https://attack.mitre.org/groups/G1017/"
+      - "https://attack.mitre.org/groups/G0088/"
+      - "https://attack.mitre.org/software/S1009/"
+      - "https://attack.mitre.org/campaigns/C0030/"
+      - "https://www.cisa.gov/news-events/cybersecurity-advisories/aa24-038a"
+      - "https://cert.pl/en/posts/2026/01/incident-report-energy-sector-2025/"
+      - "https://www.helpnetsecurity.com/2026/02/06/poland-cyberattacks-energy-sector-industrial-organizations/"
+      - "https://cloud.google.com/blog/topics/threat-intelligence/attackers-deploy-new-ics-attack-framework-triton"
+      - "https://www.trendmicro.com/vinfo/hk/security/news/cyber-attacks/new-critical-infrastructure-facility-hit-by-group-behind-triton"
+      - "https://www.dragos.com/threat/xenotime/"
+      - "https://techcrunch.com/2026/04/15/sweden-blames-russian-hackers-for-attempting-destructive-cyberattack-on-thermal-plant/"
+      - "https://www.bankinfosecurity.com/cisa-fbi-warn-ot-operators-about-third-party-hacking-a-32942"
+    last_review: 2026-12-17
+    note: "Vraisemblance 4 sur consigne de la GRC. Groupes documentés. SANDWORM (alias ELECTRUM, Seashell Blizzard, APT44) : unité 74455 du GRU, réseaux électriques ukrainiens 2015, 2016 et 2022, Industroyer2 (IEC 104). DRAGONFLY / BERSERK BEAR (alias Static Tundra, Ghost Blizzard) : attaques destructives du 29/12/2025 en Pologne contre plus de 30 parcs éoliens et photovoltaïques, une entreprise manufacturière et une cogénération (RTU endommagés, sans effet sur la production, wiper bloqué par un EDR) ; l'attribution à Sandworm n'est PAS celle de CERT Polska ; entrée par un VPN FortiGate sans MFA selon Help Net Security, pas selon CERT Polska. VOLT TYPHOON (alias VOLTZITE) : prépositionnement aux États-Unis, accès initial par des équipements réseau exposés, CVE-2022-42475 (formulation « likely » de l'avis AA24-038A), aucune technique ICS chez MITRE ; Dragos : SYLVANITE lui transmet l'accès initial. XENOTIME (TEMP.Veles, TRITON) : installation pétrochimique en Arabie saoudite en 2017, accès au poste d'ingénierie du SIS ; arrêt jugé involontaire par Mandiant ; logiciel taillé pour un Triconex précis. Suède : tentative sur une centrale thermique attribuée à des hackers liés aux services russes (début 2025). Intégrateur SCADA américain compromis en mars-avril 2025, acteurs « probablement étatiques », avis CISA et FBI de septembre 2026 non lu. L'avis AA24-038A et les pages MITRE G0034 et G1017 ont été lus de façon partielle. Espionnage de la R&D (SR5 de la GRC) : source ANSSI non lue, à sourcer."
+
+  - id: crime-organise
+    name: "Crime organisé"
+    type: crime-organise
+    status: validated
     motivation: "Gain financier : chiffrement et extorsion, y compris de sites industriels"
     targets:
       sectors: [manufacturing, chemical, energy]
       products: [microsoft:windows_server, microsoft:active_directory, fortinet:fortios, ivanti:connect_secure]
       asset_kinds: [server, workstation]
-    vectors: [remote_access, it_to_ot]
+    vectors: [remote_access, it_to_ot, supply_chain]
     techniques: []
     exploited_cves: [CVE-2022-42475, CVE-2023-27997, CVE-2023-46805, CVE-2024-21887]
     likelihood: 4
     sources:
       - "https://dragos.com/blog/dragos-2026-ot-cybersecurity-year-in-review"
       - "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
-    last_review: null
-    note: "Dragos (17/02/2026) : 119 groupes de rançongiciel ont touché 3 300 organisations industrielles en 2025 (80 groupes en 2024), la fabrication fait plus des deux tiers des victimes ; des identifiants VPN ou de jumphost compromis dans 73 % des interventions ; mauvaise segmentation IT/OT dans 81 % des évaluations. Les quatre CVE ci-dessus sont marquées « utilisée par des rançongiciels » dans le catalogue KEV de la CISA. Aucune famille nommée à ce stade : la CTI doit préciser pour la chimie en France. Le Panorama ANSSI 2025 n'a pas pu être lu par nos outils."
+      - "https://helpnetsecurity.com/2026/02/17/ot-cybersecurity-threats-2026-research"
+    last_review: 2026-12-17
+    note: "Rançongiciel. Dragos (17/02/2026) : 119 groupes ont touché 3 300 organisations industrielles en 2025 (80 groupes en 2024), la fabrication fait plus des deux tiers des victimes ; des identifiants VPN ou de jumphost compromis dans 73 % des interventions ; mauvaise segmentation IT/OT dans 81 % des évaluations ; chiffrement d'hyperviseurs ESXi qui hébergent des applications OT. Les quatre CVE ci-dessus sont marquées « utilisée par des rançongiciels » dans le catalogue KEV de la CISA. Aucune famille nommée à ce stade : la CTI doit préciser pour la chimie en France. Le WSUS (CVE-2025-59287) est au KEV depuis le 24/10/2025, sans usage rançongiciel connu (« Unknown »). Le Panorama ANSSI 2025 n'a pas pu être lu par nos outils."
 
-  - id: sandworm
-    name: "Sandworm"
-    aliases: [ELECTRUM, Seashell Blizzard, IRIDIUM, Telebots, APT44]
-    type: state
-    status: draft
-    motivation: "Sabotage et perturbation d'infrastructures énergétiques (réseaux électriques, destruction de données)"
-    targets:
-      sectors: [energy]
-      products: []
-      asset_kinds: [plc, hmi, server]
-    vectors: [it_to_ot, supply_chain]
-    techniques: [T0801, T0802, T0806, T0813, T0816, T0826, T0827, T0831, T0836, T0859, T0867, T0881, T0886, T0888, T1692.001, T1693.001]
-    exploited_cves: []
-    likelihood: 2
-    sources:
-      - "https://attack.mitre.org/groups/G0034/"
-      - "https://attack.mitre.org/software/S1072/"
-    last_review: null
-    note: "MITRE : groupe rattaché à l'unité 74455 du GRU, actif depuis au moins 2009, attaques des réseaux électriques ukrainiens (2015, 2016, 2022) et NotPetya. Techniques ICS tirées des campagnes de MITRE et d'Industroyer2 (S1072, protocole IEC 104) ; la page G0034 a été lue de façon partielle (texte tronqué par l'outil). Attention : l'attaque polonaise du 29/12/2025 n'est PAS attribuée à Sandworm par CERT Polska, voir l'acteur dragonfly-berserk-bear. Cible historique : énergie, pas la chimie."
-
-  - id: dragonfly-berserk-bear
-    name: "Dragonfly / Berserk Bear (attaque énergie Pologne, décembre 2025)"
-    aliases: [Static Tundra, Berserk Bear, Ghost Blizzard, Dragonfly]
-    type: state
-    status: draft
-    motivation: "Intrusion et destruction dans le secteur de l'énergie ; attaque jugée opportuniste contre une entreprise manufacturière"
-    targets:
-      sectors: [energy, manufacturing]
-      products: [fortinet:fortios]
-      asset_kinds: [firewall, server]
-    vectors: [remote_access, it_to_ot]
-    techniques: []
-    exploited_cves: []
-    likelihood: 2
-    sources:
-      - "https://cert.pl/en/posts/2026/01/incident-report-energy-sector-2025/"
-      - "https://www.helpnetsecurity.com/2026/02/06/poland-cyberattacks-energy-sector-industrial-organizations/"
-    last_review: null
-    note: "CERT Polska (30/01/2026) : attaques destructives coordonnées le 29/12/2025 contre plus de 30 parcs éoliens et photovoltaïques, une entreprise manufacturière et une centrale de cogénération ; infrastructure recoupant Static Tundra (Cisco), Berserk Bear (CrowdStrike), Ghost Blizzard (Microsoft) et Dragonfly (Symantec). RTU endommagés, sans effet sur la production ; sur la cogénération le wiper a été bloqué par un EDR. Help Net Security (06/02/2026) rapporte une entrée par un VPN FortiGate exposé sans MFA ; la page de CERT Polska elle-même ne parle pas de FortiGate. Un wiper aurait été écrit avec l'aide d'un LLM (LazyWiper, chez l'industriel). Aucune CVE citée."
-
-  - id: volt-typhoon
-    name: "Volt Typhoon"
-    aliases: [VOLTZITE, Vanguard Panda, BRONZE SILHOUETTE, DEV-0391, UNC3236, Insidious Taurus]
-    type: state
-    status: draft
-    motivation: "Prépositionnement discret dans des infrastructures critiques en vue d'une perturbation en cas de crise"
-    targets:
-      sectors: [energy, water, transport, communications]
-      products: [fortinet:fortios, ivanti:connect_secure]
-      asset_kinds: [firewall, switch]
-    vectors: [remote_access]
-    techniques: []
-    exploited_cves: [CVE-2022-42475]
-    likelihood: 2
-    sources:
-      - "https://www.cisa.gov/news-events/cybersecurity-advisories/aa24-038a"
-      - "https://attack.mitre.org/groups/G1017/"
-      - "https://dragos.com/blog/dragos-2026-ot-cybersecurity-year-in-review"
-    last_review: null
-    note: "Avis CISA, NSA, FBI AA24-038A (07/02/2024, lu de façon partielle : texte tronqué par l'outil) : accès initial par des équipements réseau exposés ; Fortinet, Ivanti Connect Secure, NETGEAR, Citrix et Cisco sont cités comme appareils souvent exploités, mais une seule CVE est nommée, CVE-2022-42475 (FortiGate 300D non corrigé, formulation « likely obtained initial access »). Aucune CVE Ivanti n'est nommée par l'avis. MITRE (G1017) ne liste aucune technique ICS, seulement des techniques Enterprise. Dragos : SYLVANITE obtient l'accès initial puis le transmet à VOLTZITE. Cible les États-Unis en priorité."
-
-  - id: xenotime
-    name: "XENOTIME"
-    aliases: [TEMP.Veles]
-    type: state
-    status: draft
-    motivation: "Attaque des systèmes instrumentés de sécurité (safety) d'installations pétrochimiques"
-    targets:
-      sectors: [oil-gas, chemical]
-      products: []
-      asset_kinds: [safety-plc, workstation]
-    vectors: [it_to_ot, supply_chain]
-    techniques: [T0817, T0821, T0828, T0830, T0843.003, T0858, T0859, T0862, T0867, T0872, T0880, T0886, T1692.001]
-    exploited_cves: []
-    likelihood: 2
-    sources:
-      - "https://attack.mitre.org/groups/G0088/"
-      - "https://attack.mitre.org/software/S1009/"
-      - "https://attack.mitre.org/campaigns/C0030/"
-      - "https://cloud.google.com/blog/topics/threat-intelligence/attackers-deploy-new-ics-attack-framework-triton"
-      - "https://www.trendmicro.com/vinfo/hk/security/news/cyber-attacks/new-critical-infrastructure-facility-hit-by-group-behind-triton"
-      - "https://www.dragos.com/threat/xenotime/"
-    last_review: null
-    note: "TRITON (aussi TRISIS ou HatMan) : installation pétrochimique en Arabie saoudite, arrêts de l'usine en juin et août 2017. Mandiant : accès distant à un poste d'ingénierie du SIS puis modification des contrôleurs Triconex ; l'arrêt est jugé involontaire (échec d'un contrôle de validation). Chemin décrit par MIT Technology Review : réseau IT, pare-feu mal configuré, poste d'ingénierie. Un second site visé en 2019 (Trend Micro). L'attribution à la Russie (FireEye) n'est pas une preuve définitive. Le logiciel était taillé pour un modèle Triconex précis : vérifier le fournisseur et le modèle de PSS-N4-SU01 avant de conclure à la transposition. Techniques : les 11 de la page G0088 plus T0821, T0858 et T0880 de la page TRITON (S1009)."
-
-  - id: hacktivistes-ics
-    name: "CyberAv3ngers (hacktivistes liés à l'Iran) ciblant les automates exposés"
-    aliases: [CyberAv3ngers, CyberAveng3rs, Cyber Avengers]
-    type: hacktivist
-    status: draft
-    motivation: "Visibilité et revendication politique : automates et IHM exposés sur Internet avec le mot de passe par défaut"
-    targets:
-      sectors: [water, energy, manufacturing]
-      products: [unitronics:vision]
-      asset_kinds: [plc, hmi]
-    vectors: [remote_access]
-    techniques: []
-    exploited_cves: [CVE-2023-6448]
-    likelihood: 2
-    sources:
-      - "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-335a"
-      - "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2023-6448"
-    last_review: null
-    note: "Avis AA23-335A (01/12/2023, mise à jour 18/12/2024, lu de façon partielle : texte tronqué par l'outil) : persona liée aux Gardiens de la révolution iraniens ; automates Unitronics Vision exposés sur Internet, accès par mot de passe par défaut sur le port 20256, remplacement de la logique de l'automate. Le texte lu ne cite pas de CVE ; CVE-2023-6448 (Unitronics Vision, mot de passe par défaut) est au catalogue KEV depuis le 11/12/2023, vérifié dans notre flux KEV. Faible si aucun équipement n'est exposé sur Internet : à vérifier avec Shodan."
-
-  - id: hacktivistes-prorusses
-    name: "Hacktivistes pro-russes ciblant des installations exposées en Europe"
-    type: hacktivist
-    status: draft
-    motivation: "Coup médiatique et pression politique : panneaux de contrôle et IHM accessibles en ligne, mots de passe faibles"
+  - id: terroriste
+    name: "Terroriste (cybermilices)"
+    type: terroriste
+    status: validated
+    motivation: "Déstabiliser ou détruire : panneaux de contrôle et IHM accessibles en ligne, mots de passe faibles, coup médiatique"
     targets:
       sectors: [water, energy, manufacturing]
       products: []
@@ -156,52 +84,71 @@ actors:
     sources:
       - "https://hackread.com/norway-blames-pro-russian-hackers-for-dam-cyberattack/"
       - "https://www.govinfosecurity.com/pro-russia-hacktivists-increase-ot-intrusion-claims-across-eu-a-32966"
-    last_review: null
-    note: "Norvège : une vanne du barrage de Risevatnet (Bremanger) ouverte pendant quatre heures, environ 500 litres par seconde, via un mot de passe faible « suspecté » sur un panneau de contrôle accessible en ligne ; la police de sécurité norvégienne y voit une stratégie russe plus large. Le rapport ENISA cité par GovInfoSecurity n'a été lu qu'en partie : à confirmer avant de citer les chiffres. Suède : la tentative sur une centrale thermique est attribuée par le gouvernement à des hackers liés aux services de renseignement russes, donc pas à des hacktivistes (TechCrunch, 15/04/2026)."
+    last_review: 2026-12-17
+    note: "Cybermilices pro-russes. Norvège : une vanne du barrage de Risevatnet (Bremanger) ouverte pendant quatre heures, environ 500 litres par seconde, via un mot de passe faible « suspecté » sur un panneau de contrôle accessible en ligne ; la police de sécurité norvégienne y voit une stratégie russe plus large. Le rapport ENISA cité par GovInfoSecurity (29/09/2026) n'a été lu qu'en partie : à confirmer avant de citer ses chiffres."
 
-  - id: prestataire-maintenance
-    name: "Compromission via prestataire ou accès de maintenance"
-    type: supply-chain
-    status: draft
-    motivation: "Rebond depuis un intégrateur, un éditeur ou un accès distant de maintenance"
+  - id: activiste
+    name: "Activiste idéologique"
+    type: activiste
+    status: validated
+    motivation: "Porter un message : défigurer ou perturber des automates et IHM exposés sur Internet avec le mot de passe par défaut"
     targets:
-      sectors: [manufacturing, chemical, energy]
-      products: []
-      asset_kinds: [workstation, hmi, plc]
-    vectors: [supply_chain, remote_access, usb]
-    techniques: [T0847, T0862, T0886]
-    exploited_cves: []
-    likelihood: 3
+      sectors: [water, energy, manufacturing]
+      products: [unitronics:vision]
+      asset_kinds: [plc, hmi]
+    vectors: [remote_access]
+    techniques: []
+    exploited_cves: [CVE-2023-6448]
+    likelihood: 2
     sources:
-      - "https://www.bankinfosecurity.com/cisa-fbi-warn-ot-operators-about-third-party-hacking-a-32942"
-      - "https://helpnetsecurity.com/2026/02/17/ot-cybersecurity-threats-2026-research"
-      - "https://attack.mitre.org/groups/G0088/"
-    last_review: null
-    note: "Alerte CISA et FBI de septembre 2026, relayée par BankInfoSecurity (25/09/2026) : intrusion en mars-avril 2025 chez un intégrateur américain de systèmes SCADA, environ 800 fichiers compressés, accès initial non précisé ; l'avis original n'a pas pu être lu. Dragos via Help Net Security : KAMACITE a hameçonné fin 2024 et début 2025 du personnel d'ingénierie et des fournisseurs européens. MITRE attribue T0862 à TEMP.Veles. Ici : poste d'ingénierie et LAN maintenance de Normandy-4."
+      - "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-335a"
+      - "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2023-6448"
+    last_review: 2026-12-17
+    note: "CYBERAV3NGERS (alias CyberAveng3rs, Cyber Avengers), persona liée aux Gardiens de la révolution iraniens selon l'avis AA23-335A (01/12/2023, mise à jour 18/12/2024, lu de façon partielle) : automates Unitronics Vision exposés, accès par mot de passe par défaut sur le port 20256, remplacement de la logique de l'automate. CVE-2023-6448 (mot de passe par défaut) est au catalogue KEV depuis le 11/12/2023, vérifié dans notre flux KEV ; le texte lu de l'avis ne la cite pas. Cible surtout les États-Unis et Israël : vraisemblance faible tant qu'aucun équipement n'est exposé sur Internet (à vérifier avec Shodan). La GRC pourra le requalifier en étatique, vu le lien avec les Gardiens de la révolution."
 
-  - id: espionnage-rd
-    name: "Espionnage de la R&D et des procédés (source GRC, à sourcer)"
-    type: state
-    status: draft
-    motivation: "Vol de propriété intellectuelle : recherche (Azur-6) et procédés industriels (Central-7)"
+  - id: officine
+    name: "Officine spécialisée"
+    type: officine
+    status: validated
+    motivation: "Vendre un accès, un outil ou un service de piratage, pour l'argent"
     targets:
-      sectors: [chemical, manufacturing]
+      sectors: [manufacturing, energy]
       products: []
-      asset_kinds: [server, workstation]
+      asset_kinds: [server]
     vectors: [remote_access, supply_chain]
     techniques: []
-    exploited_cves: []
+    exploited_cves: [CVE-2025-4427, CVE-2025-4428]
     likelihood: 3
     sources:
-      - "https://cyber.gouv.fr/nous-connaitre/publications/panoramas-de-la-cybermenace/panorama-de-la-cybermenace-2025/"
-    last_review: null
-    note: "Acteur proposé par le groupe CTI de la GRC (SR5 : motivation 3, ressources 3, activité 2, vraisemblance 3). La source citée, le Panorama ANSSI 2025, n'a pas pu être lue par nos outils : rien n'est vérifié ici. À sourcer (rapports ANSSI, CERT-FR, éditeurs) avant de passer à validated. Aucun équipement des sites Azur-6 et Central-7 n'est encore dans l'inventaire."
+      - "https://helpnetsecurity.com/2026/02/17/ot-cybersecurity-threats-2026-research"
+      - "https://dragos.com/blog/dragos-2026-ot-cybersecurity-year-in-review"
+      - "https://www.group-ib.com/resources/knowledge-hub/ot-ics-cybersecurity/"
+    last_review: 2026-12-17
+    note: "Courtiers en accès initiaux. Dragos via Help Net Security : SYLVANITE obtient l'accès par Ivanti, F5, SAP ou ConnectWise puis le transmet à VOLTZITE ; en mai 2025, Ivanti EPMM (CVE-2025-4427 et CVE-2025-4428) chez un service public américain. Group-IB (article commercial lu en partie) : environ 120 incidents de courtiers visant des industriels européens en 2025, surtout des réseaux d'entreprise, le passage vers l'OT n'est pas chiffré."
 
-  - id: initie
-    name: "Malveillance ou erreur d'un initié"
-    type: insider
-    status: draft
-    motivation: "Sabotage, erreur de manipulation, contournement"
+  - id: amateur
+    name: "Amateur"
+    type: amateur
+    status: validated
+    motivation: "Amusement ou reconnaissance : attaques simples avec des kits en ligne"
+    targets:
+      sectors: []
+      products: []
+      asset_kinds: []
+    vectors: []
+    techniques: []
+    exploited_cves: []
+    likelihood: 2
+    sources:
+      - "Groupe GRC, EBIOS RM, typologie des sources de risque (retour du 17/12/2026)"
+    last_review: 2026-12-17
+    note: "Profil générique de la GRC : aucune source de CTI propre. Il n'est rattaché à aucune détection (ni produit, ni type d'équipement, ni vecteur) : il sert à la matrice des risques."
+
+  - id: vengeur
+    name: "Vengeur"
+    type: vengeur
+    status: validated
+    motivation: "Sabotage, vengeance ou erreur de manipulation d'un initié ou d'un prestataire mécontent, qui connaît les systèmes"
     targets:
       sectors: []
       products: []
@@ -210,6 +157,25 @@ actors:
     techniques: []
     exploited_cves: []
     likelihood: 2
-    sources: []
-    last_review: null
-    note: "Pas de source publique citée : scénario interne, à documenter par le retour d'expérience de l'exploitation."
+    sources:
+      - "Groupe GRC, EBIOS RM, typologie des sources de risque (retour du 17/12/2026)"
+    last_review: 2026-12-17
+    note: "Salarié licencié ou prestataire mécontent ; l'erreur involontaire d'un initié est rangée ici faute de catégorie dédiée dans la typologie. Pas de source publique de CTI : à documenter par le retour d'expérience de l'exploitation."
+
+  - id: malveillant-pathologique
+    name: "Malveillant pathologique"
+    type: malveillant-pathologique
+    status: validated
+    motivation: "Concurrent déloyal, escroc ou client malhonnête qui agit par opportunisme, seul ou en payant une officine (vol de R&D et de procédés)"
+    targets:
+      sectors: []
+      products: []
+      asset_kinds: []
+    vectors: []
+    techniques: []
+    exploited_cves: []
+    likelihood: 2
+    sources:
+      - "Groupe GRC, EBIOS RM, typologie des sources de risque (retour du 17/12/2026)"
+    last_review: 2026-12-17
+    note: "Profil générique de la GRC, aucune source de CTI propre. Il illustre le scénario d'espionnage de la R&D et des procédés de façon non étatique. Aucun équipement des sites Azur-6 et Central-7 n'est encore dans l'inventaire."

@@ -1,4 +1,4 @@
 actors:
-  - { id: a-high, name: "Acteur fort", type: ransomware, status: validated, likelihood: 4, sources: ["https://exemple.org/a-high"], last_review: 2026-12-01 }
-  - { id: a-mid, name: "Acteur moyen", type: state, status: draft, likelihood: 3 }
-  - { id: a-low, name: "Acteur faible", type: hacktivist, status: draft, likelihood: 2 }
+  - { id: a-high, name: "Acteur fort", type: crime-organise, status: validated, likelihood: 4, sources: ["https://exemple.org/a-high"], last_review: 2026-12-01 }
+  - { id: a-mid, name: "Acteur moyen", type: etatique, status: draft, likelihood: 3 }
+  - { id: a-low, name: "Acteur faible", type: activiste, status: draft, likelihood: 2 }

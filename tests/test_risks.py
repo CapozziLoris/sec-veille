@@ -299,6 +299,7 @@ def make_site_root(dest: Path, with_risks: bool = True, with_docs: bool = True) 
     shutil.copytree(SITE_FIX / "inventory", dest / "inventory", dirs_exist_ok=True)
     shutil.copytree(SITE_FIX / "data", dest / "data")
     (dest / "cti").mkdir(exist_ok=True)
+    shutil.copyfile(SITE_FIX / "cti" / "actors.yml", dest / "cti" / "actors.yml")  # acteurs figés, indépendants de cti/ réel
     (dest / "cti" / "risques.yml").unlink(missing_ok=True)  # le vrai fichier du dépôt, s'il existe, ne doit pas fausser les tests
     if with_risks:
         shutil.copyfile(SITE_FIX / "cti" / "risques.yml", dest / "cti" / "risques.yml")

@@ -109,7 +109,22 @@ Racines `sites:` (id, name, in_lab, note) et `zones:` (id, site, name, domain, c
 
 ## 6. Acteurs de menace (`cti/actors.yml`)
 
-Racine `actors:` (liste). Champs : `id`, `name`, `aliases[]`, `type` (`ransomware | state | hacktivist | insider | supply-chain`), `status` (`draft | validated`), `motivation`, `targets{sectors[], products[], asset_kinds[]}`, `vectors[]` (`remote_access | supply_chain | it_to_ot | usb | insider`), `techniques[]` (identifiants MITRE ATT&CK, ex. `T0855`), `exploited_cves[]`, `likelihood` (1 à 4, échelle alignée sur la GRC : 1 minime, 2 significative, 3 forte, 4 quasi certaine), `sources[]` (URLs ou références), `last_review` (date ou null), `note`.
+Racine `actors:` (liste). Champs : `id`, `name`, `aliases[]`, `type` (`etatique | crime-organise | terroriste | activiste | officine | amateur | vengeur | malveillant-pathologique` ; typologie des sources de risque d'EBIOS RM, libellés et définitions ci-dessous), `status` (`draft | validated`), `motivation`, `targets{sectors[], products[], asset_kinds[]}`, `vectors[]` (`remote_access | supply_chain | it_to_ot | usb | insider`), `techniques[]` (identifiants MITRE ATT&CK, ex. `T0855`), `exploited_cves[]`, `likelihood` (1 à 4, échelle alignée sur la GRC : 1 minime, 2 significative, 3 forte, 4 quasi certaine), `sources[]` (URLs ou références), `last_review` (date ou null), `note`.
+
+Typologie des sources de risque (EBIOS RM), texte de la GRC repris tel quel dans l'interface :
+
+| Valeur de `type` | Libellé affiché | Définition |
+|---|---|---|
+| `etatique` | Étatique | Agences et services de renseignement. Professionnels, capables d'agir longtemps, d'acheter ou de trouver des failles inconnues et de passer par la chaîne d'approvisionnement. |
+| `crime-organise` | Crime organisé | Mafias, gangs. Rançongiciel, fraude, botnets. Kits d'attaque faciles à obtenir, opérations de plus en plus structurées. |
+| `terroriste` | Terroriste (cybermilices) | Cybermilices. Attaques souvent peu sophistiquées mais déterminées, pour déstabiliser ou détruire, y compris des systèmes industriels. |
+| `activiste` | Activiste idéologique | Hacktivistes, groupes d'intérêt. Techniques proches, intentions moins destructrices : porter un message. |
+| `officine` | Officine spécialisée | Cybermercenaires très compétents. Vendent des outils ou un service de piratage, pour l'argent. |
+| `amateur` | Amateur | Cherche l'amusement ou la reconnaissance. Attaques simples avec des kits en ligne. |
+| `vengeur` | Vengeur | Salarié licencié, prestataire mécontent. Déterminé, et connaît les systèmes de l'intérieur. |
+| `malveillant-pathologique` | Malveillant pathologique | Concurrent déloyal, escroc, client malhonnête. Agit par opportunisme, seul ou en payant une officine. |
+
+Une autre valeur de `type` (dont les anciennes `ransomware`, `state`, `hacktivist`, `insider`, `supply-chain`) est refusée par `validate`, avec la liste des huit valeurs. Le champ `vectors` est distinct : il décrit le chemin d'attaque, pas la nature de l'acteur.
 
 Un acteur est **rattaché** à une détection si l'une de ces conditions est vraie :
 1. la CVE est dans `exploited_cves` ;
@@ -350,6 +365,6 @@ Erreurs : format de l'identifiant, `name` obligatoire et non vide, clés inconnu
 - **Acteurs** (`acteurs.html`, `acteurs/<id>.html`) : techniques affichées `T0855 · Unauthorized Command Message`, avec un lien vers la page MITRE (même onglet, `rel="noopener noreferrer"`, flèche et texte masqué « lien externe ») ; sources en liste de liens (texte : domaine et début du chemin, 60 caractères au plus ; adresse complète dans `href` et en infobulle ; une référence qui n'est pas une adresse http(s) reste en texte) ; « aucune source citée » sans source. Le statut `draft` s'affiche « brouillon (à valider) ». Un bloc « Comment sont évalués les acteurs » est en tête de page, avec un lien vers `docs/cti-methode.md` (rendu en `docs/cti-methode.html`) seulement quand ce document existe.
 - **Techniques** (`techniques.html`, dans la navigation à côté d'Acteurs) : une ligne par technique citée par un acteur ou un scénario, plus celles du catalogue ; colonnes Technique, Nom, Tactique, Acteurs qui l'utilisent, Scénarios concernés ; tri par identifiant ; ancres `t-<id en minuscules>`. Une technique absente du catalogue est marquée « non catalogué ».
 - **Matrice des risques** : le détail de chaque scénario affiche ses techniques de la même façon.
-- **`site/acteurs.csv`** : une ligne par acteur, dans l'ordre de la page (vraisemblance décroissante). Mêmes conventions que `findings.csv` (UTF-8 avec BOM, point-virgule, cellules neutralisées contre l'injection de formules). Colonnes : `id`, `name`, `aliases`, `type`, `status` (`draft` ou `validated`), `motivation`, `sectors`, `products`, `asset_kinds`, `vectors`, `techniques`, `exploited_cves`, `likelihood`, `sources` (séparées par un espace), `last_review`, `note` ; les autres listes sont séparées par `, `. En-tête seul sans acteur.
+- **`site/acteurs.csv`** : une ligne par acteur, dans l'ordre de la page (vraisemblance décroissante). Mêmes conventions que `findings.csv` (UTF-8 avec BOM, point-virgule, cellules neutralisées contre l'injection de formules). Colonnes : `id`, `name`, `aliases`, `type` (la valeur du fichier, par exemple `crime-organise`), `type_label` (le libellé EBIOS RM, par exemple « Crime organisé »), `status` (`draft` ou `validated`), `motivation`, `sectors`, `products`, `asset_kinds`, `vectors`, `techniques`, `exploited_cves`, `likelihood`, `sources` (séparées par un espace), `last_review`, `note` ; les autres listes sont séparées par `, `. En-tête seul sans acteur.
 
 Rien de tout cela ne modifie le moteur, `config/risk.yml` ni `data/findings.json`.

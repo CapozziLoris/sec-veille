@@ -51,7 +51,7 @@ def test_actor_rule3_non_firmware_component_needs_kev(tmp_path):
     actors = root / "cti" / "actors.yml"
     data = yaml.safe_load(actors.read_text(encoding="utf-8"))
     data["actors"].append({
-        "id": "a-srv", "name": "Cible serveurs", "type": "state", "status": "draft", "likelihood": 2,
+        "id": "a-srv", "name": "Cible serveurs", "type": "etatique", "status": "draft", "likelihood": 2,
         "targets": {"asset_kinds": ["server"]}, "vectors": [], "exploited_cves": [],
     })
     actors.write_text(yaml.safe_dump(data), encoding="utf-8")

@@ -229,10 +229,10 @@ def test_actors_csv_format(site):
     assert raw.startswith(b"\xef\xbb\xbf") and b"\r\n" in raw
     rows = _csv_rows(site)
     assert ";".join(rows[0]) == (
-        "id;name;aliases;type;status;motivation;sectors;products;asset_kinds;vectors;techniques;exploited_cves;"
+        "id;name;aliases;type;type_label;status;motivation;sectors;products;asset_kinds;vectors;techniques;exploited_cves;"
         "likelihood;sources;last_review;note"
     )
-    assert len(rows) == 4 and all(len(r) == 16 for r in rows)
+    assert len(rows) == 4 and all(len(r) == 17 for r in rows)
     # même ordre que la page : vraisemblance décroissante
     assert [r[0] for r in rows[1:]] == ["acteur-b", "acteur-a", "acteur-vide"]
 
@@ -240,19 +240,21 @@ def test_actors_csv_format(site):
 def test_actors_csv_content_and_formula_neutralisation(site):
     rows = {r[0]: r for r in _csv_rows(site)}
     a = rows["acteur-a"]
-    assert a[1] == "Acteur A" and a[2] == "Alpha" and a[3] == "state" and a[4] == "draft" and a[5] == "Sabotage"
-    assert a[6] == "energy" and a[8] == "plc" and a[9] == "it_to_ot"
-    assert a[10] == "T0855, T1059.001, T9999" and a[12] == "3"
+    assert a[1] == "Acteur A" and a[2] == "Alpha" and a[3] == "etatique" and a[4] == "Étatique"
+    assert a[5] == "draft" and a[6] == "Sabotage"
+    assert a[7] == "energy" and a[9] == "plc" and a[10] == "it_to_ot"
+    assert a[11] == "T0855, T1059.001, T9999" and a[13] == "3"
     # sources séparées par un espace (une référence en texte libre garde ses propres espaces)
-    assert a[13].startswith("https://attack.mitre.org/groups/G0034/ https://www.exemple.org/")
-    assert a[13].endswith(" reference interne CTI javascript:alert(1)")
-    assert a[14] == "2026-12-10"
-    assert rows["acteur-b"][15] == "'=SOMME(1;2)"  # formule neutralisée
-    assert rows["acteur-vide"][13] == "" and rows["acteur-vide"][14] == ""
+    assert a[14].startswith("https://attack.mitre.org/groups/G0034/ https://www.exemple.org/")
+    assert a[14].endswith(" reference interne CTI javascript:alert(1)")
+    assert a[15] == "2026-12-10"
+    assert rows["acteur-b"][16] == "'=SOMME(1;2)"  # formule neutralisée
+    assert rows["acteur-vide"][14] == "" and rows["acteur-vide"][15] == ""
+
 
 def test_actors_csv_neutralises_formulas():
     actor = {
-        "id": "x", "name": "=HYPERLINK(\"http://evil\")", "aliases": ["@a"], "type": "state", "status": "draft",
+        "id": "x", "name": "=HYPERLINK(\"http://evil\")", "aliases": ["@a"], "type": "etatique", "status": "draft",
         "motivation": "+cmd", "t_sectors": [], "t_products": [], "t_kinds": [], "vectors": [], "techniques": [],
         "exploited_cves": [], "likelihood": 3, "sources": ["-1"], "last_review": None, "note": "ligne\nsuivante",
     }
@@ -290,7 +292,7 @@ def test_without_catalogue_nor_techniques_page_says_so(tmp_path):
     root = tmp_path / "r"
     (root / "cti").mkdir(parents=True)
     (root / "cti" / "actors.yml").write_text(
-        "actors:\n  - {id: a, name: A, type: state, status: draft, likelihood: 1}\n", encoding="utf-8"
+        "actors:\n  - {id: a, name: A, type: etatique, status: draft, likelihood: 1}\n", encoding="utf-8"
     )
     site = build(root)
     txt = visible_text(text_of(site / "techniques.html"))
@@ -346,3 +348,48 @@ def test_source_items():
     assert [i["label"] for i in items] == ["cisa.gov/a/b", "texte libre"]  # doublon retiré
     assert items[0]["link"] == "https://www.cisa.gov/a/b/" and items[1]["link"] is None
     assert cti_mod.source_items([]) == []
+
+
+# --------------------------------------------------------------------------- typologie EBIOS RM des types d'acteur
+
+TYPOLOGIE = {
+    "etatique": ("Étatique", "Agences et services de renseignement. Professionnels, capables d'agir longtemps, d'acheter ou de trouver des failles inconnues et de passer par la chaîne d'approvisionnement."),
+    "crime-organise": ("Crime organisé", "Mafias, gangs. Rançongiciel, fraude, botnets. Kits d'attaque faciles à obtenir, opérations de plus en plus structurées."),
+    "terroriste": ("Terroriste (cybermilices)", "Cybermilices. Attaques souvent peu sophistiquées mais déterminées, pour déstabiliser ou détruire, y compris des systèmes industriels."),
+    "activiste": ("Activiste idéologique", "Hacktivistes, groupes d'intérêt. Techniques proches, intentions moins destructrices : porter un message."),
+    "officine": ("Officine spécialisée", "Cybermercenaires très compétents. Vendent des outils ou un service de piratage, pour l'argent."),
+    "amateur": ("Amateur", "Cherche l'amusement ou la reconnaissance. Attaques simples avec des kits en ligne."),
+    "vengeur": ("Vengeur", "Salarié licencié, prestataire mécontent. Déterminé, et connaît les systèmes de l'intérieur."),
+    "malveillant-pathologique": ("Malveillant pathologique", "Concurrent déloyal, escroc, client malhonnête. Agit par opportunisme, seul ou en payant une officine."),
+}
+
+
+def test_actors_page_has_collapsible_typology_with_the_eight_labels_and_definitions(site):
+    html = text_of(site / "acteurs.html")
+    assert "<details" in html and "Typologie des sources de risque (EBIOS RM)" in html
+    assert "<details" in html and "<details open" not in html  # replié par défaut
+    txt = visible_text(html)
+    for label, definition in TYPOLOGIE.values():
+        assert label in txt and definition in txt
+
+
+def test_actors_list_and_actor_page_show_type_label_and_definition(site):
+    listing = visible_text(text_of(site / "acteurs.html"))
+    assert "Étatique" in listing and "Crime organisé" in listing and "Vengeur" in listing
+    for slug, code in (("acteur-a", "etatique"), ("acteur-b", "crime-organise"), ("acteur-vide", "vengeur")):
+        label, definition = TYPOLOGIE[code]
+        page = visible_text(text_of(site / "acteurs" / f"{slug}.html"))
+        assert label in page and definition in page
+        assert "etatique" not in page and "crime-organise" not in page
+
+
+def test_actors_csv_has_type_label_for_each_type():
+    base = {
+        "id": "x", "name": "X", "aliases": [], "status": "draft", "motivation": None, "t_sectors": [], "t_products": [],
+        "t_kinds": [], "vectors": [], "techniques": [], "exploited_cves": [], "likelihood": 1, "sources": [],
+        "last_review": None, "note": None,
+    }
+    out = actors_to_csv([dict(base, type=code) for code in TYPOLOGIE])
+    rows = list(csv.reader(io.StringIO(out.lstrip("\ufeff"), newline=""), delimiter=";"))
+    assert rows[0][3:5] == ["type", "type_label"]
+    assert [(r[3], r[4]) for r in rows[1:]] == [(code, label) for code, (label, _) in TYPOLOGIE.items()]

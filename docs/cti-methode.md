@@ -2,12 +2,29 @@
 
 Cette page explique d'où viennent les acteurs de `cti/actors.yml` et comment on évalue leur vraisemblance. Elle sert à la CTI et à la GRC pour relire, contester ou compléter.
 
+## Typologie : les 8 sources de risque d'EBIOS RM
+
+Sur demande de la GRC (17/12/2026), les acteurs suivent la typologie des sources de risque d'EBIOS RM, et non plus une liste de groupes nommés. Chaque acteur regroupe les groupes réels qui l'illustrent, détaillés dans sa `note` avec leurs sources.
+
+| Acteur | Définition (GRC) | Groupes et sources rattachés | Vraisemblance |
+|---|---|---|---|
+| Étatique | Agences et services de renseignement : professionnels, durables, failles inconnues, chaîne d'approvisionnement | Sandworm, Dragonfly, Volt Typhoon, XENOTIME | 4 (consigne GRC) |
+| Crime organisé | Mafias, gangs : rançongiciel, fraude, botnets | Rançongiciels visant l'industrie (Dragos), CVE du KEV | 4 |
+| Terroriste (cybermilices) | Attaques peu sophistiquées mais déterminées, déstabiliser ou détruire | Milices pro-russes (barrage norvégien) | 3 |
+| Activiste idéologique | Hacktivistes : porter un message | CyberAv3ngers (Unitronics) | 2 |
+| Officine spécialisée | Cybermercenaires : vendent outils ou accès | Courtiers en accès initiaux (SYLVANITE, Ivanti EPMM) | 3 |
+| Amateur | Amusement, reconnaissance, kits en ligne | Profil générique GRC, sans source | 2 |
+| Vengeur | Salarié licencié, prestataire mécontent | Profil générique GRC, sans source | 2 |
+| Malveillant pathologique | Concurrent déloyal, escroc, client malhonnête | Profil générique GRC, sans source | 2 |
+
+Statut : tous les acteurs et tous les scénarios de la matrice sont en `validated` depuis le retour de la GRC du 17/12/2026. C'est une validation provisoire, à revoir à la prochaine revue.
+
 ## Démarche
 
 1. **Sources.** On part des avis officiels (CISA, MITRE ATT&CK, CERT nationaux, éditeurs), puis des bilans sectoriels (Dragos), puis de la presse spécialisée. Une source officielle prime sur un article qui la reprend.
 2. **Lecture.** Chaque page citée est lue en entier quand l'outil le permet. Quand la page est tronquée, vide ou bloquée, on le note dans le tableau ci-dessous et on ne reprend rien qui ne soit pas dans la partie lue.
 3. **Reprise.** Un champ (`techniques`, `exploited_cves`, `targets`) n'est rempli que si une source le dit. Les doutes et les attributions contestées sont écrits dans `note`. Les CVE sont recoupées avec le catalogue KEV de notre propre flux.
-4. **Statut.** Tout acteur reste en `draft` tant que la CTI n'a pas relu et que le service risque n'a pas fixé la vraisemblance.
+4. **Statut.** Un acteur est `validated` quand la CTI a relu et que le service risque a fixé la vraisemblance, avec au moins une source (c'est une règle du validateur). Les acteurs génériques de la GRC (amateur, vengeur, malveillant pathologique) citent la typologie de la GRC comme source.
 
 ## Comment la vraisemblance est évaluée
 

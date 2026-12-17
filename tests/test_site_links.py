@@ -20,6 +20,8 @@ def _make_root(dest: Path) -> Path:
             shutil.copytree(REPO / name, dest / name)
     shutil.copytree(FIXTURES / "inventory", dest / "inventory", dirs_exist_ok=True)
     shutil.copytree(FIXTURES / "data", dest / "data")
+    (dest / "cti").mkdir(exist_ok=True)
+    shutil.copyfile(FIXTURES / "cti" / "actors.yml", dest / "cti" / "actors.yml")  # acteurs figés, indépendants de cti/ réel
     return dest
 
 

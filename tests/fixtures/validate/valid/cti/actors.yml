@@ -1,7 +1,7 @@
 actors:
   - id: ransomware-opportuniste
     name: "Groupes ransomware"
-    type: ransomware
+    type: crime-organise
     status: draft
     motivation: "Gain financier"
     targets:
@@ -18,7 +18,7 @@ actors:
   - id: hacktivistes-ics
     name: "Hacktivistes"
     aliases: [CyberAv3ngers]
-    type: hacktivist
+    type: activiste
     status: validated
     likelihood: 2
     exploited_cves: [CVE-2023-6448]

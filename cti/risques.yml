@@ -1,5 +1,6 @@
 # Matrice des risques légère HydraChems (probabilité x impact, échelles 1 à 4). Format : docs/editer-matrice-risques.md.
-# AMORCE à valider par le service risque (status: draft) : scénarios, impacts et mesures sont des propositions.
+# Scénarios considérés comme validés (status: validated) sur instruction du 17/12/2026, à revoir à la prochaine revue.
+# Acteurs : les 8 sources de risque EBIOS RM de cti/actors.yml.
 # - probabilité : laissée à `null`, donc dérivée de la vraisemblance (likelihood) maximale des acteurs liés
 #   dans cti/actors.yml. Mettre un chiffre de 1 à 5 pour imposer la valeur du service risque.
 # - impact : jugement à justifier dans impact_note (arrêt de production, sécurité des personnes, environnement).
@@ -15,11 +16,11 @@ scenarios:
   - id: R01
     name: "Rançongiciel qui passe de l'IT à l'OT"
     description: "Compromission d'un poste ou d'un serveur IT (accès VPN, bastion, AD), puis rebond vers l'AD industriel et le SCADA, chiffrement des serveurs de supervision."
-    actors: [ransomware-opportuniste, prestataire-maintenance]
+    actors: [crime-organise, officine]
     probability: null
     probability_note: ""
-    impact: 3
-    impact_note: "Perte de vue et de conduite du process, arrêt de la production d'hydrogène le temps de la restauration."
+    impact: 4
+    impact_note: "Perte de vue et de conduite du process, arrêt de la production d'hydrogène le temps de la restauration, sans sauvegarde côté datacenter (Audit). Impact relevé à 4 sur retour de la GRC du 17/12/2026."
     scope:
       assets: [ind-sca01, ind-dc01, ter-dc01, ter-ba01, ter-ba02, ind-sca01-n4, eng-n4-wks01]
       asset_kinds: []
@@ -28,16 +29,16 @@ scenarios:
     existing_controls: ["Pare-feu par zone (fw01-p1, fwi-p1, fwt-p1, fw01-n4)"]
     treatment: "À étudier : correctifs prioritaires sur les serveurs exposés, double authentification sur les bastions, sauvegardes hors ligne de l'AD et du SCADA."
     owner: ""
-    status: draft
-    last_review: null
+    status: validated
+    last_review: 2026-12-17
     sources: []
 
   - id: R02
     name: "Perte ou contournement des fonctions de sécurité (safety)"
     description: "Un attaquant ou une erreur de manipulation modifie ou neutralise l'automate de sécurité ou son poste de programmation, de sorte que les arrêts d'urgence ne jouent plus leur rôle."
-    actors: [xenotime, initie, prestataire-maintenance]
+    actors: [etatique, vengeur]
     probability: 2
-    probability_note: "Imposée, alignée sur la CTI de la GRC (CTI-07 : compromission du SIS, V1 à V2). Dérivée des acteurs elle donnerait 3 à cause du prestataire."
+    probability_note: "Imposée, alignée sur la CTI de la GRC (CTI-07 : compromission du SIS, V1 à V2). Dérivée des acteurs elle donnerait 4 (étatique à 4)."
     impact: 4
     impact_note: "Risque pour les personnes et pour l'installation (hydrogène) si la sécurité est contournée."
     scope:
@@ -48,14 +49,14 @@ scenarios:
     existing_controls: []
     treatment: "À étudier : verrouiller le mode de l'automate de sécurité, isoler son poste de programmation, journaliser les changements de configuration."
     owner: ""
-    status: draft
-    last_review: null
+    status: validated
+    last_review: 2026-12-17
     sources: []
 
   - id: R03
     name: "Compromission d'un pare-feu de bordure ou d'un accès distant"
     description: "Exploitation d'une vulnérabilité d'un équipement de bordure (pare-feu, VPN) pour entrer dans le réseau, puis s'y maintenir discrètement."
-    actors: [volt-typhoon, ransomware-opportuniste, dragonfly-berserk-bear]
+    actors: [etatique, crime-organise, officine]
     probability: null
     probability_note: ""
     impact: 3
@@ -68,14 +69,14 @@ scenarios:
     existing_controls: []
     treatment: "À étudier : correctifs sous 15 jours pour les vulnérabilités exploitées, administration depuis un réseau dédié, journaux vers le SIEM."
     owner: ""
-    status: draft
-    last_review: null
+    status: validated
+    last_review: 2026-12-17
     sources: []
 
   - id: R04
     name: "Rebond par un prestataire ou un accès de maintenance"
     description: "Poste d'un intégrateur ou d'un éditeur compromis, puis accès distant de maintenance ou clé USB utilisés pour atteindre le LAN de maintenance de Normandy-4."
-    actors: [prestataire-maintenance]
+    actors: [etatique, crime-organise, vengeur]
     probability: null
     probability_note: ""
     impact: 3
@@ -88,14 +89,14 @@ scenarios:
     existing_controls: []
     treatment: "À étudier : accès de maintenance à la demande avec enregistrement de session, contrôle des supports USB, comptes nominatifs."
     owner: ""
-    status: draft
-    last_review: null
+    status: validated
+    last_review: 2026-12-17
     sources: []
 
   - id: R05
     name: "Automates et IHM exposés avec des mots de passe par défaut"
     description: "Équipement industriel joignable depuis Internet ou depuis un réseau peu protégé, avec identifiants par défaut, modifié ou défiguré par des hacktivistes."
-    actors: [hacktivistes-ics, hacktivistes-prorusses]
+    actors: [activiste, terroriste, amateur]
     probability: null
     probability_note: "Faible si aucun équipement n'est exposé sur Internet : à vérifier (Shodan)."
     impact: 2
@@ -108,16 +109,16 @@ scenarios:
     existing_controls: []
     treatment: "À étudier : changer les mots de passe par défaut, vérifier l'absence d'exposition, désactiver les accès distants inutiles."
     owner: ""
-    status: draft
-    last_review: null
+    status: validated
+    last_review: 2026-12-17
     sources: []
 
   - id: R06
     name: "Sabotage ciblé des automates par un acteur étatique"
     description: "Attaque préparée de longue date visant à altérer le fonctionnement des automates et des IHM du procédé."
-    actors: [sandworm, volt-typhoon, dragonfly-berserk-bear]
+    actors: [etatique, terroriste]
     probability: null
-    probability_note: "Acteurs documentés surtout pour l'énergie : vraisemblance faible pour la chimie, à valider."
+    probability_note: "Dérivée de l'acteur étatique, à 4 sur consigne de la GRC. Nos sources documentent surtout l'énergie, pas la chimie : à reconsidérer à la prochaine revue."
     impact: 4
     impact_note: "Atteinte au procédé et à l'installation, arrêt prolongé."
     scope:
@@ -128,14 +129,14 @@ scenarios:
     existing_controls: []
     treatment: "À étudier : surveillance des échanges du procédé, sauvegardes des programmes, procédure de reprise manuelle."
     owner: ""
-    status: draft
-    last_review: null
+    status: validated
+    last_review: 2026-12-17
     sources: []
 
   - id: R07
     name: "Erreur ou malveillance d'un initié (manipulation, clé USB)"
     description: "Modification involontaire ou volontaire d'un programme ou d'un paramètre, ou introduction d'un support infecté sur un poste ou un automate."
-    actors: [initie]
+    actors: [vengeur]
     probability: null
     probability_note: ""
     impact: 3
@@ -148,8 +149,8 @@ scenarios:
     existing_controls: []
     treatment: "À étudier : contrôle des supports amovibles, séparation des rôles, journal des modifications de programme."
     owner: ""
-    status: draft
-    last_review: null
+    status: validated
+    last_review: 2026-12-17
     sources: []
 
   - id: R08
@@ -168,16 +169,16 @@ scenarios:
     existing_controls: ["Accès par mot de passe, tunnel Cloudflare, VM en zone sécurité"]
     treatment: "À étudier : mises à jour régulières de la VM, sauvegarde du dépôt, rotation du mot de passe."
     owner: ""
-    status: draft
-    last_review: null
+    status: validated
+    last_review: 2026-12-17
     sources: []
 
   - id: R09
     name: "Espionnage de la R&D et des procédés"
     description: "Intrusion discrète dans les systèmes qui portent les données de recherche et de procédé, pour en voler la propriété intellectuelle."
-    actors: [espionnage-rd]
-    probability: null
-    probability_note: "Vraisemblance 3 proposée par le groupe CTI de la GRC (CTI-07), sans source vérifiée : à confirmer."
+    actors: [etatique, malveillant-pathologique]
+    probability: 3
+    probability_note: "Imposée à 3, vraisemblance proposée par le groupe CTI de la GRC (CTI-07 : espionnage R&D, V3), sans source vérifiée. Dérivée des acteurs elle donnerait 4."
     impact: 3
     impact_note: "Perte de la propriété intellectuelle et de l'avantage concurrentiel ; pas d'effet direct sur le procédé."
     scope:
@@ -188,6 +189,6 @@ scenarios:
     existing_controls: []
     treatment: "À étudier : cloisonner les données de R&D, journaliser les accès, durcir les comptes à privilèges."
     owner: ""
-    status: draft
-    last_review: null
+    status: validated
+    last_review: 2026-12-17
     sources: []

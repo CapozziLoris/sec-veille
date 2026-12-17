@@ -109,7 +109,7 @@ CASES = [
     (ACTORS, "likelihood: 4", "likelihood: 7", ["acteur ransomware-opportuniste", "likelihood", "entre 1 et 4"]),
     (ACTORS, "likelihood: 4", "likelihood: 5", ["acteur ransomware-opportuniste", "likelihood", "valeur 5 hors limites", "entre 1 et 4"]),
     (ACTORS, "likelihood: 4", "likelihood: 0", ["likelihood", "valeur 0 hors limites", "entre 1 et 4"]),
-    (ACTORS, "type: ransomware", "type: malware", ["type", "valeur 'malware' inconnue"]),
+    (ACTORS, "type: crime-organise", "type: malware", ["type", "valeur 'malware' inconnue"]),
     (ACTORS, "status: draft", "status: brouillon", ["status", "draft ou validated"]),
     (ACTORS, "techniques: [T0855, T1190]", "techniques: [0855]", ["techniques[0]", "MITRE ATT&CK"]),
     (ACTORS, "exploited_cves: [CVE-2023-6448]", "exploited_cves: [cve-2023-6448]", ["exploited_cves[0]", "majuscules"]),
@@ -536,3 +536,24 @@ def test_techniques_cli_validate(repo: Path, capsys: pytest.CaptureFixture[str])
     replace(repo, TECHNIQUES, "id: T1190", "id: T0855")
     assert cli_main(["--root", str(repo), "validate"]) == 1
     assert "ERREUR : cti/techniques.yml" in capsys.readouterr().err
+
+# ---------------------------------------------------------------- type d'acteur (typologie EBIOS RM)
+
+TYPES_ACTEUR = [
+    "etatique", "crime-organise", "terroriste", "activiste", "officine", "amateur", "vengeur", "malveillant-pathologique",
+]
+
+
+@pytest.mark.parametrize("code", TYPES_ACTEUR)
+def test_type_acteur_accepte(repo: Path, code: str) -> None:
+    replace(repo, ACTORS, "type: crime-organise", f"type: {code}")
+    assert validate_all(repo) == []
+
+
+@pytest.mark.parametrize("ancien", ["ransomware", "state", "hacktivist", "insider", "supply-chain"])
+def test_ancien_type_acteur_refuse_avec_les_huit_valeurs(repo: Path, ancien: str) -> None:
+    replace(repo, ACTORS, "type: crime-organise", f"type: {ancien}")
+    text = errors_text(repo)
+    assert f"valeur '{ancien}' inconnue" in text
+    for code in TYPES_ACTEUR:
+        assert code in text

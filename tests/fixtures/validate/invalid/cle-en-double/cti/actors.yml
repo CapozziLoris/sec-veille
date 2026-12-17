@@ -1,7 +1,7 @@
 actors:
   - id: initie
     name: "Initié"
-    type: insider
+    type: vengeur
     status: draft
     likelihood: 2
     likelihood: 4

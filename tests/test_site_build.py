@@ -24,6 +24,9 @@ def make_root(dest: Path, with_findings: bool = True, with_status: bool = True) 
         if (REPO / name).is_dir():
             shutil.copytree(REPO / name, dest / name)
     shutil.copytree(FIXTURES / "inventory", dest / "inventory", dirs_exist_ok=True)
+    # acteurs figés (typologie EBIOS RM) : les tests ne dépendent pas du contenu courant de cti/actors.yml
+    (dest / "cti").mkdir(exist_ok=True)
+    shutil.copyfile(FIXTURES / "cti" / "actors.yml", dest / "cti" / "actors.yml")
     (dest / "data" / "feeds").mkdir(parents=True)
     if with_findings:
         shutil.copyfile(FIXTURES / "data" / "findings.json", dest / "data" / "findings.json")

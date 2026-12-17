@@ -9,6 +9,15 @@
 <div class="notice notice-info" role="note" id="methode">
   <p><strong>Comment sont évalués les acteurs.</strong> La vraisemblance (1 à 4) est un jugement du service risque. Elle s'appuie sur des sources publiques datées citées ci-dessous, sur la motivation, les moyens et l'activité récente de l'acteur. Les entrées marquées brouillon attendent une relecture.{% if m.doc_idx.get('cti-methode') %} Détail de la démarche : <a href="{{ rel }}{{ m.doc_idx['cti-methode'] }}">méthode d'évaluation des acteurs</a>.{% endif %}</p>
 </div>
+<details class="notice notice-info typologie" id="typologie">
+  <summary><strong>Typologie des sources de risque (EBIOS RM)</strong></summary>
+  <p>Le type d'un acteur suit la typologie des sources de risque d'EBIOS RM.</p>
+  <dl class="facts">
+{% for code, label, definition in actor_types %}
+    <dt>{{ label }}</dt><dd>{{ definition }}</dd>
+{% endfor %}
+  </dl>
+</details>
 <p><a href="{{ rel }}acteurs.csv">Exporter les acteurs (CSV)</a> (séparateur point-virgule, ouvrable dans un tableur). Les techniques sont aussi regroupées sur la page <a href="{{ rel }}techniques.html">techniques MITRE ATT&amp;CK</a>.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Liste des acteurs">
 <table class="data">

@@ -2,7 +2,7 @@
 
 Ce dossier est fait pour être complété par l'équipe CTI, sans toucher au code.
 
-- `actors.yml` : un acteur par entrée (groupe, famille de ransomware, vecteur comme le prestataire de maintenance).
+- `actors.yml` : un acteur par entrée, classé par `type` selon la typologie des sources de risque d'EBIOS RM (8 valeurs : `etatique` Étatique, `crime-organise` Crime organisé, `terroriste` Terroriste (cybermilices), `activiste` Activiste idéologique, `officine` Officine spécialisée, `amateur` Amateur, `vengeur` Vengeur, `malveillant-pathologique` Malveillant pathologique). Les définitions de la GRC sont dans [docs/editer-acteurs.md](../docs/editer-acteurs.md) et affichées sur la page Acteurs du site.
 - Les entrées `status: draft` sont des amorces à valider. Passer à `status: validated` après relecture, avec au moins une source dans `sources`.
 - `likelihood` (1 à 4, comme la GRC) pilote une partie du score des détections : à ajuster à chaque revue de risque.
 - Le format exact de chaque champ est dans [docs/CONTRAT.md](../docs/CONTRAT.md), section « Acteurs ».

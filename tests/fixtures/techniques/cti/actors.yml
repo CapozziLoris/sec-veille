@@ -3,7 +3,7 @@ actors:
   - id: acteur-a
     name: "Acteur A"
     aliases: [Alpha]
-    type: state
+    type: etatique
     status: draft
     motivation: "Sabotage"
     targets: { sectors: [energy], products: [], asset_kinds: [plc] }
@@ -20,7 +20,7 @@ actors:
     note: "Note avec <b>balise</b>."
   - id: acteur-b
     name: "Acteur B"
-    type: ransomware
+    type: crime-organise
     status: validated
     likelihood: 4
     techniques: [T0855, T0801]
@@ -29,6 +29,6 @@ actors:
     note: "=SOMME(1;2)"
   - id: acteur-vide
     name: "Acteur sans rien"
-    type: insider
+    type: vengeur
     status: draft
     likelihood: 1
