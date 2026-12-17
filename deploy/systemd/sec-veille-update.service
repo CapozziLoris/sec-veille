@@ -1,0 +1,12 @@
+[Unit]
+Description=sec-veille : mise a jour du depot (git pull) puis regeneration du site
+Wants=network-online.target
+After=network-online.target docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/sec-veille
+ExecStart=/opt/sec-veille/deploy/update.sh
+TimeoutStartSec=30min
+Nice=10

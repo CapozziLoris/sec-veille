@@ -1,0 +1,40 @@
+assets:
+  - id: ter-dc01
+    name: "AD tertiaire"
+    site: paris-1
+    kind: server
+    role: "Active Directory"
+    purdue: 3.5
+    interfaces: [ { zone: p1-ter-admin, vlan: 212, ip: 10.101.22.37, fqdn: ter-dc01.paris-1.hydroter.co } ]
+    criticality: 4
+    patchable: true
+    internet_exposed: false
+    reachable_from: [ p1-ind-z1 ]
+    eol: 2029-10-13                 # date non guillemetée : PyYAML en fait un objet date
+    tags: [ad]
+    components:
+      - id: os
+        type: os
+        vendor: microsoft
+        product: windows_server
+        version: "2022"
+        cpe: "cpe:2.3:o:microsoft:windows_server_2022:-:*:*:*:*:*:*:*"
+        source: script
+        confidence: confirmed
+        observed: 2026-12-01
+        note: ""
+      - { id: inconnu, type: application, vendor: null, product: null, version: null, source: docs, confidence: assumed, observed: ~ }
+  - id: ind-sca01
+    name: "SCADA"
+    site: paris-1
+    kind: server
+    interfaces: [ { zone: p1-ind-z1, ip: 10.101.31.52 } ]
+    criticality: 5
+    patchable: unknown
+    components: []
+  - id: net01
+    name: "Équipement sans interface"
+    site: paris-1
+    kind: other
+    criticality: 1
+    patchable: false

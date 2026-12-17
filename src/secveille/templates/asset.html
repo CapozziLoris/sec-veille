@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% from "_macros.html" import findings_table, prio_badge, ctx_tag, counts_line %}
+{% block content %}
+<p class="crumbs"><a href="{{ rel }}equipements.html">Équipements</a> / {{ a.id }}</p>
+<h1>{{ a.name }}</h1>
+<p class="headline">{{ ctx_tag(a.context) }} {{ a.get('kind')|kind }}{% if a.top_priority %} {{ prio_badge(a.top_priority) }} (plus haute priorité non résolue){% endif %}</p>
+
+<section aria-labelledby="h-fiche">
+  <h2 id="h-fiche">Fiche</h2>
+  <dl class="facts">
+    <dt>Identifiant</dt><dd>{{ a.id }}</dd>
+    <dt>Rôle</dt><dd>{{ a.get('role')|dash }}</dd>
+    <dt>Site</dt><dd>{% if a.site_href %}<a href="{{ rel }}{{ a.site_href }}">{{ a.site_name }}</a>{% else %}{{ a.site_name }}{% endif %}</dd>
+    <dt>Zones</dt><dd>{% if a.zones %}{% for z in a.zones %}{% if z.href %}<a href="{{ rel }}{{ z.href }}">{{ z.name }}</a>{% else %}{{ z.name }}{% endif %}{% if z.domain %} ({{ z.domain|domain }}){% endif %}{% if not loop.last %}, {% endif %}{% endfor %}{% else %}aucune interface renseignée{% endif %}</dd>
+    <dt>Niveau Purdue</dt><dd>{{ a.get('purdue')|dash }}</dd>
+    <dt>Criticité</dt><dd>{{ a.get('criticality')|dash }} sur 5{% if a.get('safety_related') %}, lié à la sécurité des personnes{% endif %}</dd>
+    <dt>Correctif applicable à court terme</dt><dd>{{ a.get('patchable')|tri }}</dd>
+    <dt>Exposé sur Internet</dt><dd>{{ 'Oui' if a.get('internet_exposed') else 'Non' }}</dd>
+    <dt>Joignable depuis</dt><dd>{% if a.reach %}{% for z in a.reach %}{% if z.href %}<a href="{{ rel }}{{ z.href }}">{{ z.name }}</a>{% else %}{{ z.name }}{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}{% else %}aucune zone déclarée{% endif %}</dd>
+    <dt>Fin de support</dt><dd>{{ a.get('eol')|dash('non renseignée') }}</dd>
+    <dt>Étiquettes</dt><dd>{{ a.tags|join(', ') if a.tags else 'aucune' }}</dd>
+  </dl>
+{% if a.interfaces %}
+  <h3>Interfaces</h3>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Interfaces réseau">
+  <table class="data">
+    <caption>Interfaces réseau</caption>
+    <thead><tr><th scope="col">Zone</th><th scope="col">VLAN</th><th scope="col">Adresse IP</th><th scope="col">Nom DNS</th></tr></thead>
+    <tbody>
+{% for i in a.interfaces %}
+      <tr><th scope="row">{{ i.get('zone')|dash }}</th><td>{{ i.get('vlan')|dash('') }}</td><td>{{ i.get('ip')|dash('') }}</td><td>{{ i.get('fqdn')|dash('') }}</td></tr>
+{% endfor %}
+    </tbody>
+  </table>
+  </div>
+{% endif %}
+</section>
+
+<section aria-labelledby="h-comp">
+  <h2 id="h-comp">Composants installés</h2>
+{% if a.components %}
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Composants">
+  <table class="data">
+    <caption>Composants de {{ a.name }} (relevé : source, confiance et date)</caption>
+    <thead>
+      <tr>
+        <th scope="col">Composant</th><th scope="col">Type</th><th scope="col">Éditeur</th><th scope="col">Produit</th>
+        <th scope="col">Version</th><th scope="col">Source du relevé</th><th scope="col">Confiance</th>
+        <th scope="col">Date du relevé</th><th scope="col">Remarques</th>
+      </tr>
+    </thead>
+    <tbody>
+{% for c in a.components %}
+      <tr>
+        <th scope="row">{{ c.id }}</th>
+        <td>{{ c.get('type')|ctype }}</td>
+        <td>{{ c.get('vendor')|dash('à identifier') }}</td>
+        <td>{{ c.get('product')|dash('à identifier') }}</td>
+        <td>{{ c.get('version')|dash('inconnue') }}</td>
+        <td>{{ c.get('source')|csource }}</td>
+        <td>{{ c.get('confidence')|confidence }}</td>
+        <td>{{ c.get('observed')|dash('jamais relevé') }}{% if c.stale %} <span class="tag tag-warn">relevé ancien ({{ c.age_days }} j)</span>{% endif %}</td>
+        <td>{% for fl in c.flags %}{% if fl != 'jamais relevé' %}<span class="tag tag-warn">{{ fl }}</span> {% endif %}{% endfor %}{% if c.get('cpe') %}<span class="muted">{{ c.cpe }}</span> {% endif %}{% if c.get('note') %}{{ c.note }}{% endif %}</td>
+      </tr>
+{% endfor %}
+    </tbody>
+  </table>
+  </div>
+{% else %}
+  <p class="notice notice-warn">Aucun composant décrit : cet équipement est un angle mort.</p>
+{% endif %}
+</section>
+
+<section aria-labelledby="h-det">
+  <h2 id="h-det">Détections ({{ a.findings|length }})</h2>
+{% if a.findings %}
+  {{ findings_table(a.findings, rel, 'asset-findings', 'Détections sur ' ~ a.name, []) }}
+{% elif m.findings_state != 'ok' %}
+  <p>Les détections ne sont pas disponibles : lancer <code>secveille analyze</code>.</p>
+{% else %}
+  <p>Aucune détection sur cet équipement{% if a.n_unidentified %} (attention : {{ a.n_unidentified }} composant(s) non identifié(s), donc non rapprochés){% endif %}.</p>
+{% endif %}
+</section>
+
+<section aria-labelledby="h-blind">
+  <h2 id="h-blind">Angles morts</h2>
+{% if a.blind_spots %}
+  <ul>
+{% for b in a.blind_spots %}
+    <li><strong>{{ b.component_id|dash('équipement entier') }}</strong> : {{ b.reason }}</li>
+{% endfor %}
+  </ul>
+{% else %}
+  <p>Aucun angle mort signalé pour cet équipement.</p>
+{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>État des sources</h1>
+{% if m.sources.origin is none %}
+<div class="notice notice-info" role="note">
+  <p><strong>Aucun état de collecte.</strong> Le fichier <code>data/feeds/status.json</code> n'existe pas encore.</p>
+  <p>Lancer <code>secveille fetch</code> (ou <code>secveille all</code>), puis <code>secveille build</code>.</p>
+</div>
+{% else %}
+<p class="lead">Une source est « en retard » quand sa dernière collecte réussie dépasse son seuil (<code>stale_after_hours</code> dans <code>config/sources.yml</code>), « en échec » quand la dernière tentative a échoué : l'ancien cache est alors conservé, les détections reposent sur des données plus anciennes.</p>
+{% if m.sources.generated_at %}<p class="muted">État généré le {{ m.sources.generated_at }}.</p>{% endif %}
+<div class="table-wrap" tabindex="0" role="region" aria-label="Sources de veille">
+<table class="data">
+  <caption>Sources de veille ({{ m.sources.rows|length }})</caption>
+  <thead>
+    <tr><th scope="col">Source</th><th scope="col">État</th><th scope="col">Dernière collecte</th><th scope="col">Âge (heures)</th><th scope="col">Seuil (heures)</th><th scope="col">Enregistrements</th><th scope="col">Erreur</th></tr>
+  </thead>
+  <tbody>
+{% for r in m.sources.rows %}
+    <tr class="src-{{ r.state }}">
+      <th scope="row">{{ r.name }}<br><span class="muted">{{ r.id }}</span></th>
+      <td><span class="badge src-badge-{{ r.state }}">{{ r.state|sstate }}</span>{% if r.state == 'echec' and r.stale %} <span class="tag tag-warn">et en retard</span>{% endif %}</td>
+      <td>{{ r.fetched_at|dash('jamais') }}</td>
+      <td>{{ r.age_hours|num if r.age_hours is not none else 'inconnu' }}</td>
+      <td>{{ r.stale_after_hours|dash('non défini') }}</td>
+      <td>{{ r.count|dash('') }}</td>
+      <td>{{ r.error|dash('') }}</td>
+    </tr>
+{% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}

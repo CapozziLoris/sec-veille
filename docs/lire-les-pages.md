@@ -1,0 +1,48 @@
+# Lire les pages
+
+Les pages sont générées par l'outil dans `site/` et servies en HTTPS sur la VM (adresse et mot de passe donnés par l'équipe qui l'installe). Elles se lisent dans un navigateur, sans JavaScript pour l'essentiel, et ne chargent rien depuis Internet.
+
+Ce document décrit les pages prévues par le contrat de l'outil (`docs/CONTRAT.md`, section 10). Les intitulés exacts peuvent différer légèrement : en cas de doute, la page d'aide du site fait foi.
+
+## Ce que nous allons faire
+
+Lire l'accueil, ouvrir une détection, comprendre son score et savoir si les données sont fraîches.
+
+## 1. Le bandeau de fraîcheur
+
+En tête de chaque page, un bandeau signale toute source de veille en retard ou en échec. Une source est « en retard » quand sa dernière récupération réussie date de plus de `stale_after_hours` (voir `config/sources.yml`). Tant que ce bandeau est rouge, les détections peuvent être incomplètes : on le lit avant de conclure qu'il n'y a rien. Le détail est dans la page d'état des sources.
+
+## 2. L'accueil : « à regarder maintenant »
+
+Les détections ouvertes les plus prioritaires, les compteurs par priorité (`critique`, `elevee`, `moyenne`, `faible`) et le nombre d'angles morts.
+
+## 3. Une détection
+
+Une détection est un couple (vulnérabilité, composant d'un équipement). Sa fiche indique :
+
+- **Pertinence** : **A, touché** : la version du composant est dans une plage affectée ; **B, à vérifier** : le produit correspond mais la version est inconnue ou non comparable ; **C, mention** : le produit est seulement cité (avis sans CVE). Une version connue hors des plages affectées ne produit aucune détection.
+- **Score et priorité** : de 0 à 100. Le détail (exploitation, sévérité, criticité de l'équipement, exposition, acteurs, multiplicateur de pertinence) est affiché pour que le score soit vérifiable. Les poids se règlent dans `config/risk.yml` ([editer-parametres-risque.md](editer-parametres-risque.md)).
+- **Exploitation** : présence dans les catalogues KEV de la CISA et de l'ENISA, probabilité EPSS, usage par des ransomwares (voir [sources.md](sources.md) pour la différence entre ces sources).
+- **Acteurs** : acteurs de menace rattachés et pourquoi ; ceux en brouillon sont marqués « à valider » (voir [editer-acteurs.md](editer-acteurs.md)).
+- **Action** : `patch` (IT patchable), `maintenance_window` (OT patchable ou inconnu : fenêtre de maintenance planifiée), `compensate` (équipement non patchable : segmentation, filtrage, correctif virtuel, supervision), `investigate` (pertinence B ou C : vérifier d'abord). Avec un délai cible quand la politique en prévoit un.
+- **Statut de remédiation** : celui de `remediation/status.yml` ([remediation.md](remediation.md)).
+- **Première apparition** : date à laquelle l'outil a vu le couple pour la première fois.
+
+## 4. Les autres pages
+
+| Page | Contenu |
+|---|---|
+| Détections | tableau filtrable par priorité, site, zone, statut, acteur ; export `findings.csv` |
+| Équipement | composants, détections, angles morts d'un équipement |
+| Sites et zones | l'inventaire vu par site et par zone |
+| Acteurs | les acteurs et les détections qu'ils visent |
+| Angles morts | composants sans éditeur ni produit, relevés anciens, équipements sans composant, **versions inconnues** (nombre de vulnérabilités potentielles non listées, hors exploitées) : c'est la qualité de l'inventaire |
+| Sources | état de chaque source : dernier succès, âge, nombre d'enregistrements, erreur éventuelle |
+| Paramètres de risque | les poids et seuils en vigueur |
+| Aide | liens vers cette documentation |
+
+## 5. Ce que les pages ne disent pas
+
+- Une page vide ne prouve pas l'absence de vulnérabilité : il faut regarder les angles morts. Un composant à identifier n'est comparé à rien.
+- Les pages se mettent à jour toutes les 2 heures environ (l'âge de chaque source se lit dans le bandeau et dans la page des sources) : un changement du dépôt n'y apparaît pas immédiatement.
+- L'outil ne scanne rien : il compare ce que l'inventaire déclare. Voir [releve-inventaire.md](releve-inventaire.md).

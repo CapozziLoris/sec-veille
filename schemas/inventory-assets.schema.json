@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "inventory/assets/*.yml : équipements et composants",
+  "type": "object",
+  "required": ["assets"],
+  "additionalProperties": false,
+  "properties": {
+    "assets": {"type": "array", "items": {"$ref": "#/$defs/asset"}}
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*$",
+      "x-hint": "identifiant en minuscules : lettres a-z, chiffres, point, tiret ou underscore, sans espace"
+    },
+    "date_or_null": {
+      "type": ["string", "null"],
+      "format": "iso-date",
+      "x-hint": "date ISO 8601, par exemple 2026-12-18 ou 2026-12-18T10:00:00Z, ou null"
+    },
+    "cpe_part": {
+      "type": ["string", "null"],
+      "pattern": "^[a-z0-9*][a-z0-9._+~*-]*$",
+      "x-hint": "minuscules sans espace, vocabulaire CPE si possible (microsoft, windows_server_2022), joker * accepté (simatic_s7-1500*), ou null si inconnu"
+    },
+    "asset": {
+      "type": "object",
+      "required": ["id", "name", "site", "kind", "criticality", "patchable"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"type": "string", "minLength": 1},
+        "site": {"$ref": "#/$defs/id"},
+        "kind": {"enum": ["server", "workstation", "plc", "hmi", "safety-plc", "firewall", "switch", "proxy", "siem", "field-device", "other"]},
+        "role": {"type": ["string", "null"]},
+        "purdue": {"enum": [0, 1, 2, 3, 3.5, 4, 5, null]},
+        "interfaces": {"type": "array", "items": {"$ref": "#/$defs/interface"}},
+        "criticality": {"type": "integer", "minimum": 1, "maximum": 5},
+        "safety_related": {"type": "boolean"},
+        "patchable": {"enum": [true, false, "unknown"]},
+        "internet_exposed": {"type": "boolean"},
+        "reachable_from": {"type": "array", "items": {"$ref": "#/$defs/id"}},
+        "eol": {"$ref": "#/$defs/date_or_null"},
+        "tags": {"type": "array", "items": {"type": "string"}},
+        "components": {"type": "array", "items": {"$ref": "#/$defs/component"}}
+      }
+    },
+    "interface": {
+      "type": "object",
+      "required": ["zone"],
+      "additionalProperties": false,
+      "properties": {
+        "zone": {"$ref": "#/$defs/id"},
+        "vlan": {"type": ["integer", "null"], "minimum": 1, "maximum": 4094},
+        "ip": {"type": ["string", "null"], "x-hint": "adresse IP au format 10.101.31.52"},
+        "fqdn": {
+          "type": ["string", "null"],
+          "pattern": "^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$",
+          "x-hint": "nom de machine complet sans espace, par exemple ind-sca01.paris-1.hydrodus.co"
+        }
+      }
+    },
+    "component": {
+      "type": "object",
+      "required": ["id", "type", "source", "confidence"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "type": {"enum": ["os", "firmware", "application", "hardware"]},
+        "vendor": {"$ref": "#/$defs/cpe_part"},
+        "product": {"$ref": "#/$defs/cpe_part"},
+        "version": {"type": ["string", "null"], "minLength": 1, "x-hint": "version non vide, ou null si inconnue"},
+        "cpe": {
+          "type": ["string", "null"],
+          "pattern": "^cpe:2\\.3:[aoh*-](:([^:\\\\]|\\\\.)*){10}$",
+          "x-hint": "CPE 2.3 complet, par exemple cpe:2.3:o:microsoft:windows_server_2022:-:*:*:*:*:*:*:*"
+        },
+        "source": {"enum": ["script", "manual", "docs", "passive", "active-window"]},
+        "confidence": {"enum": ["confirmed", "declared", "assumed"]},
+        "observed": {"$ref": "#/$defs/date_or_null"},
+        "note": {"type": ["string", "null"]}
+      }
+    }
+  }
+}

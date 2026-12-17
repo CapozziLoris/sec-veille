@@ -1,0 +1,11 @@
+[Unit]
+Description=sec-veille : mise a jour toutes les 2 heures
+
+[Timer]
+OnCalendar=*-*-* 00/2:15:00
+RandomizedDelaySec=300
+Persistent=true
+Unit=sec-veille-update.service
+
+[Install]
+WantedBy=timers.target

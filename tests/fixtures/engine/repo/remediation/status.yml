@@ -1,0 +1,3 @@
+items:
+  - { vuln_id: CVE-2024-0001, asset_id: srv-it01, status: planned, owner: "alice", due: 2026-12-30, note: "Patch au prochain cycle", updated: 2026-12-10 }
+  - { vuln_id: CVE-2024-0004, asset_id: plc-ot01, status: patched, owner: "bob", due: "2026-12-20", note: "Fait en fenetre", updated: "2026-12-15" }

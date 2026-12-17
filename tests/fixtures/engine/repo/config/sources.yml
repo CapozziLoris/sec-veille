@@ -1,0 +1,6 @@
+schema_version: 1
+sources:
+  - { id: nvd,      name: "NVD",      kind: nvd,   enabled: true, stale_after_hours: 36 }
+  - { id: kev-cisa, name: "CISA KEV", kind: kev,   enabled: true, stale_after_hours: 48 }
+  - { id: epss,     name: "EPSS",     kind: epss,  enabled: true, stale_after_hours: 72 }
+  - { id: disabled, name: "Desactivee", kind: rss, enabled: false }

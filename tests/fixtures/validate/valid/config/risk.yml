@@ -1,0 +1,28 @@
+schema_version: 1
+updated: "2026-12-18"
+updated_by: "test"
+reason: "Jeu de test"
+scoring:
+  exploitation:
+    kev_cisa: 40
+    kev_enisa: 40
+    ransomware_known: 10
+    epss:
+      - { min: 0.50, points: 25 }
+      - { min: 0.10, points: 15 }
+  severity: { cvss_points_per_unit: 2, cvss_max_points: 20 }
+  asset: { criticality_points_per_level: 4, safety_related_bonus: 10 }
+  exposure:
+    internet_exposed: 15
+    reachable_from_domain: { internet: 15, it: 8, industrial: 8, ot-site: 5 }
+    cap: 15
+  actors: { points_per_likelihood_level: 2, cap: 10 }
+  relevance_multiplier: { A: 1.0, B: 0.7, C: 0.4 }
+thresholds: { critique: 80, elevee: 60, moyenne: 40 }
+remediation_policy:
+  it:
+    critique: { target_days: 7, note: "Patch" }
+    faible: { target_days: null, note: "Suivi" }
+  ot:
+    critique: { target_days: null, note: "Fenêtre de maintenance" }
+ot_domains: [industrial, ot-site]

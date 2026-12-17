@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_macros.html" import counts_line %}
+{% block content %}
+<h1>Sites et zones</h1>
+{% if not m.sites %}
+<div class="notice notice-info" role="note"><p><strong>Aucun site défini.</strong> Renseigner <code>inventory/sites.yml</code> (voir l'<a href="{{ rel }}aide.html">aide</a>).</p></div>
+{% else %}
+<p class="lead">Un site se découpe en zones réseau. Ouvrir un site pour voir ses zones, leurs équipements et leurs détections.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Liste des sites">
+<table class="data">
+  <caption>Sites</caption>
+  <thead>
+    <tr><th scope="col">Site</th><th scope="col">Dans le lab</th><th scope="col">Zones</th><th scope="col">Équipements</th><th scope="col">Détections non résolues</th><th scope="col">Angles morts</th></tr>
+  </thead>
+  <tbody>
+{% for s in m.sites %}
+    <tr>
+      <th scope="row"><a href="{{ rel }}{{ s.href }}">{{ s.name }}</a><br><span class="muted">{{ s.id }}</span></th>
+      <td>{{ 'Oui' if s.get('in_lab') else 'Non' }}</td>
+      <td>{{ s.zones|length }}</td>
+      <td>{{ s.assets|length }}</td>
+      <td>{{ s.summary.open }}{% if s.summary.open %} ({{ counts_line(s.summary) }}){% endif %}</td>
+      <td>{{ s.n_blind }}</td>
+    </tr>
+{% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}

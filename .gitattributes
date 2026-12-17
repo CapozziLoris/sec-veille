@@ -1,0 +1,6 @@
+# Les scripts et unités destinés à Debian doivent rester en fins de ligne LF (jamais CRLF).
+*.sh text eol=lf
+*.service text eol=lf
+*.timer text eol=lf
+Caddyfile text eol=lf
+Dockerfile text eol=lf

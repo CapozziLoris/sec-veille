@@ -1,0 +1,12 @@
+assets:
+  - id: plc-n4-01
+    name: "Automate 01"
+    site: normandy-4
+    kind: plc
+    purdue: 1
+    interfaces: [ { zone: n4-process, vlan: 541, ip: 10.105.41.21 } ]
+    criticality: 5
+    safety_related: true
+    patchable: false
+    components:
+      - { id: firmware, type: firmware, vendor: siemens, product: simatic_s7-1500, version: "V2.9", source: passive, confidence: declared, observed: "2026-11-20T10:00:00Z" }

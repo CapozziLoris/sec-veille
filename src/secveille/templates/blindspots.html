@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% set q = m.quality %}
+{% block content %}
+<h1>Angles morts et qualité de l'inventaire</h1>
+<p class="lead">Un angle mort est un composant dont on ne connaît ni la marque ni le produit, un équipement sans composant, ou un relevé de plus de {{ m.stale_inventory_days }} jours. Tant qu'il n'est pas relevé, aucune vulnérabilité ne peut lui être rapprochée : l'absence de détection ne veut pas dire absence de risque.</p>
+
+<section aria-labelledby="h-qual">
+  <h2 id="h-qual">Qualité de l'inventaire</h2>
+{% if not q.components %}
+  <p class="notice notice-info">Aucun composant dans l'inventaire.</p>
+{% else %}
+  <dl class="facts">
+    <dt>Équipements</dt><dd>{{ q.assets }}{% if q.no_component %}, dont {{ q.no_component }} sans composant décrit{% endif %}</dd>
+    <dt>Composants</dt><dd>{{ q.components }}</dd>
+    <dt>Composants identifiés (éditeur et produit connus)</dt><dd>{{ q.identified }} sur {{ q.components }} ({{ q.identified_pct }} %)</dd>
+    <dt>Identifiés avec une version</dt><dd>{{ q.versioned }} sur {{ q.components }} ({{ q.versioned_pct }} %)</dd>
+    <dt>Jamais relevés</dt><dd>{{ q.never }}</dd>
+    <dt>Relevé ancien (plus de {{ m.stale_inventory_days }} jours)</dt><dd>{{ q.stale }}</dd>
+    <dt>Niveau de confiance</dt><dd>{% for k, v in q.confidence|dictsort %}{{ k|confidence }} : {{ v }}{% if not loop.last %} ; {% endif %}{% endfor %}</dd>
+    <dt>Sources des relevés</dt><dd>{% for k, v in q.sources|dictsort %}{{ k|csource }} : {{ v }}{% if not loop.last %} ; {% endif %}{% endfor %}</dd>
+  </dl>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Qualité par site">
+  <table class="data">
+    <caption>Qualité de l'inventaire par site</caption>
+    <thead><tr><th scope="col">Site</th><th scope="col">Équipements</th><th scope="col">Composants</th><th scope="col">Identifiés</th><th scope="col">Avec version</th><th scope="col">Jamais relevés</th><th scope="col">Relevé ancien</th></tr></thead>
+    <tbody>
+{% for r in q.per_site %}
+      <tr>
+        <th scope="row"><a href="{{ rel }}{{ r.site.href }}">{{ r.site.name }}</a></th>
+        <td>{{ r.assets }}</td><td>{{ r.components }}</td>
+        <td>{{ r.identified }} ({{ r.identified_pct }} %)</td><td>{{ r.versioned }} ({{ r.versioned_pct }} %)</td>
+        <td>{{ r.never }}</td><td>{{ r.stale }}</td>
+      </tr>
+{% endfor %}
+    </tbody>
+  </table>
+  </div>
+{% endif %}
+</section>
+
+<section aria-labelledby="h-liste">
+  <h2 id="h-liste">Liste des angles morts ({{ m.blind_spots|length }})</h2>
+{% if m.blind_spots %}
+  <p class="muted">Liste établie par {{ 'le moteur d\'analyse' if m.blind_origin == 'moteur' else 'lecture directe de l\'inventaire (aucune analyse disponible)' }}. Pour lever un angle mort : relever la marque, le produit et la version, puis les saisir dans l'inventaire (voir l'<a href="{{ rel }}aide.html">aide</a>). En OT, jamais de scan actif hors fenêtre de maintenance planifiée.</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Angles morts">
+  <table class="data">
+    <caption>Angles morts</caption>
+    <thead><tr><th scope="col">Équipement</th><th scope="col">Site</th><th scope="col">Composant</th><th scope="col">Raison</th></tr></thead>
+    <tbody>
+{% for b in m.blind_spots %}
+      <tr>
+        <th scope="row">{% if b.asset_href %}<a href="{{ rel }}{{ b.asset_href }}">{{ b.asset_name }}</a>{% else %}{{ b.asset_name }}{% endif %}</th>
+        <td>{{ b.site_name }}</td>
+        <td>{{ b.component_id|dash('équipement entier') }}</td>
+        <td>{{ b.reason }}</td>
+      </tr>
+{% endfor %}
+    </tbody>
+  </table>
+  </div>
+{% else %}
+  <p class="notice notice-ok">Aucun angle mort signalé.</p>
+{% endif %}
+</section>
+{% endblock %}

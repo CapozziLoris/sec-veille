@@ -1,0 +1,20 @@
+{
+  "source": "cisa-ics",
+  "fetched_at": "2026-12-17T06:00:00Z",
+  "ok": true,
+  "error": null,
+  "count": 1,
+  "records": [
+    {
+      "id": "ICSA-24-100-01", "aliases": ["CVE-2024-0004", "CVE-2024-0011"], "source_ids": {"cisa-ics": "ICSA-24-100-01"},
+      "title": "Siemens SIMATIC S7-1500 CPU",
+      "cvss": {"score": 7.0, "vector": null, "version": "3.1"},
+      "affected": [
+        {"vendor": "siemens", "product": "simatic_s7-1500", "ranges": [{"start_incl": "V2.0", "start_excl": null, "end_incl": null, "end_excl": "V2.9.4"}], "text": "SIMATIC S7-1500 CPU < V2.9.4"}
+      ],
+      "fixed_in": ["V2.9.4"],
+      "mitigations": ["Restreindre l'acces au port 102"],
+      "references": [{"source": "cisa-ics", "id": "ICSA-24-100-01", "url": "https://cisa.example/ICSA-24-100-01"}]
+    }
+  ]
+}

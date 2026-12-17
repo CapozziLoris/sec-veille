@@ -1,0 +1,270 @@
+# Contrat technique de sec-veille
+
+Document de référence partagé. Tout le code et toute la documentation s'y conforment. Si un besoin oblige à le changer, on modifie ce fichier d'abord, puis le code.
+
+## 1. But
+
+Outil de veille et de gestion des vulnérabilités IT et OT pour HydraChems (TP), sur le datacenter de Paris-1 (IT, sécurité, industriel) et le site OT de Normandy-4.
+
+- Il **tient un inventaire éditable** (équipements, composants, versions).
+- Il **collecte des sources de veille**, les **rapproche de l'inventaire**, **priorise** selon l'exploitation, la criticité, l'atteignabilité et les acteurs de menace (CTI).
+- Il **suit la remédiation à la main**. **Il n'applique aucun correctif.**
+- Il **produit un site statique** lisible dans un navigateur, plus des données JSON pour le rapport du TP.
+- Il ne scanne rien en OT et ne se connecte à aucun équipement. L'inventaire se renseigne à la main (YAML) ou par un script de relevé exécuté par un humain.
+
+Tout doit pouvoir changer dans le temps sans toucher au code : inventaire, acteurs, paramètres de risque, sources sont des fichiers YAML dans le dépôt.
+
+## 2. Organisation du dépôt
+
+```
+config/risk.yml            paramètres de risque (modifiables)
+config/sources.yml         sources de veille activées, URLs, fraîcheur
+inventory/sites.yml        sites et zones réseau
+inventory/assets/*.yml     équipements et composants (un fichier par site ou par zone)
+cti/actors.yml             acteurs de menace (alimenté par la CTI)
+remediation/status.yml     suivi de remédiation tenu à la main
+schemas/*.schema.json      JSON Schema de chacun des fichiers ci-dessus, lus par `validate` depuis la racine du dépôt (voir §11)
+src/secveille/             code Python
+tests/                     tests et jeux de test hors ligne (tests/fixtures/)
+docs/                      documentation (dont éditer inventaire, acteurs, paramètres, pages)
+deploy/                    Docker et installation Debian
+data/                      GÉNÉRÉ, ignoré par git : cache des sources, findings.json
+site/                      GÉNÉRÉ, ignoré par git : pages HTML
+```
+
+`data/` et `site/` sont recréés à chaque exécution. Le code ne doit jamais écrire ailleurs que dans `data/` et `site/`.
+
+## 3. Contraintes techniques
+
+- Python **3.11 et plus** (image Docker `python:3.13-slim` ; développement local en 3.14).
+- Dépendances d'exécution **uniquement** : `PyYAML`, `jsonschema`, `Jinja2`. Tout le reste en bibliothèque standard (`urllib`, `json`, `csv`, `argparse`, `gzip`, `xml.etree`...). Pas de `requests`.
+- Test : `pytest`. **Aucun test ne touche le réseau** : les sources sont simulées par des jeux de test dans `tests/fixtures/`.
+- Réseau sortant en HTTPS uniquement, via le proxy des variables d'environnement `HTTPS_PROXY` / `HTTP_PROXY` / `NO_PROXY` (`urllib` les lit). Délai maximal par requête, nouvelle tentative limitée, `User-Agent: sec-veille/<version>`.
+- Aucun secret dans le dépôt. La clé NVD optionnelle vient de la variable `NVD_API_KEY`.
+- Pages web : **aucune ressource externe** (pas de CDN, pas de police distante). CSS et JS (facultatif) en fichiers locaux. Lisible sans JavaScript pour l'essentiel.
+- Textes de l'interface, messages et documentation en **français**. Identifiants du code et clés YAML/JSON en anglais.
+- Dates en ISO 8601 (`2026-12-18` ou `2026-12-18T10:00:00Z`). Identifiants en minuscules, `[a-z0-9._-]`.
+- Pas de caractères exotiques dans les textes affichés : apostrophe droite, pas de tiret long, pas d'emoji.
+
+## 4. Commandes (CLI) et fonctions d'entrée
+
+`python -m secveille [--root CHEMIN] <commande>`. `--root` : racine du dépôt (par défaut le dossier courant).
+
+| Commande | Rôle | Fonction appelée |
+|---|---|---|
+| `validate` | contrôle des YAML contre les schémas et cohérence croisée ; code retour 1 si erreur | `secveille.validate.validate_all(root: Path) -> list[str]` (liste d'erreurs lisibles, vide si OK) |
+| `fetch [--offline] [--source ID]` | télécharge les sources vers `data/feeds/` | `secveille.sources.fetch_all(root: Path, offline: bool = False, only: list[str] \| None = None) -> dict` (état par source) |
+| `analyze` | rapproche inventaire et sources, calcule score et actions | `secveille.engine.analyze(root: Path) -> Path` (écrit `data/findings.json`) |
+| `build` | génère `site/` | `secveille.site.build(root: Path) -> Path` |
+| `all [--offline]` | validate, fetch, analyze, build dans cet ordre | |
+
+`--offline` : n'utilise que le cache de `data/feeds/` (ou, en test, les jeux de `tests/fixtures/`). `fetch` ne doit jamais effacer un cache valide quand une source est en échec : il garde l'ancien et note l'échec.
+
+Chaque module est autonome pour ses tests. Le module `secveille.cli` (écrit une fois) appelle ces fonctions ; ne pas le modifier sans mettre ce contrat à jour.
+
+## 5. Inventaire (`inventory/assets/*.yml`)
+
+Racine : `assets:` (liste). Un équipement :
+
+```yaml
+- id: ind-sca01                 # unique dans tout l'inventaire
+  name: "SCADA Paris-1"
+  site: paris-1                 # id dans inventory/sites.yml
+  kind: server                  # server | workstation | plc | hmi | safety-plc | firewall | switch | proxy | siem | field-device | other
+  role: "SCADA central"
+  purdue: 3                     # facultatif : 0 à 5 (3.5 autorisé pour une DMZ)
+  interfaces:                   # liste, éventuellement vide ; zone = id dans inventory/sites.yml
+    - { zone: p1-ind-z1, vlan: 311, ip: 10.101.31.52, fqdn: ind-sca01.paris-1.hydrodus.co }
+  criticality: 5                # 1 (faible) à 5 (process critique)
+  safety_related: false         # facultatif (défaut false) : lié à la sécurité des personnes
+  patchable: unknown            # true | false | unknown : un correctif peut-il être appliqué à court terme
+  internet_exposed: false       # facultatif (défaut false)
+  reachable_from: [p1-ter-ix]   # facultatif : zones (ids) depuis lesquelles l'équipement est joignable
+  eol: null                     # facultatif : date de fin de support
+  tags: []                      # facultatif
+  components:                   # ce qui est installé : sert au rapprochement avec les vulnérabilités
+    - id: os                    # unique dans l'équipement
+      type: os                  # os | firmware | application | hardware
+      vendor: microsoft         # minuscules, vocabulaire CPE si possible ; null si inconnu
+      product: windows_server   # idem
+      version: "2022"           # texte ; null si inconnue
+      cpe: null                 # facultatif : CPE 2.3 complet ; prioritaire sur vendor/product/version s'il est donné
+      source: docs              # script | manual | docs | passive | active-window
+      confidence: assumed       # confirmed | declared | assumed
+      observed: null            # date du relevé ; null si jamais relevé
+      note: ""                  # facultatif
+```
+
+Règles :
+- `vendor` et `product` à `null` : le composant est « à identifier » ; il n'est rapproché d'aucune vulnérabilité et apparaît dans la liste des **angles morts** (inventaire incomplet).
+- `version: null` avec vendor et product connus : pertinence **B** au mieux, et **uniquement si la CVE est exploitée (KEV CISA ou ENISA)**. Sinon aucune détection n'est créée : elles sont comptées dans un angle mort de type `unknown_version` (champs `count` et `vuln_ids`, 20 premiers identifiants). Raison : sans version, un produit ancien générerait des centaines de détections non qualifiables.
+- `product` peut contenir le joker `*` (`simatic_s7-1500*`, comparaison sans casse, `fnmatch`) : il est rapproché des produits des avis dont le nom correspond. Une détection n'est créée qu'une fois par CVE et composant (meilleure pertinence conservée), le produit de l'avis est cité dans `relevance_reason`. Un produit avec joker n'est pas interrogé sur le NVD.
+- `observed` vieux de plus de `stale_inventory_days` (90 par défaut, constante du code) : signalé « relevé ancien ».
+- Les composants sont décrits au niveau où un correctif s'applique (OS, firmware, application).
+
+### Sites et zones (`inventory/sites.yml`)
+Racines `sites:` (id, name, in_lab, note) et `zones:` (id, site, name, domain, cidr, vlan, note). `domain` : `internet | exchange | security | it | industrial | ot-site`.
+
+## 6. Acteurs de menace (`cti/actors.yml`)
+
+Racine `actors:` (liste). Champs : `id`, `name`, `aliases[]`, `type` (`ransomware | state | hacktivist | insider | supply-chain`), `status` (`draft | validated`), `motivation`, `targets{sectors[], products[], asset_kinds[]}`, `vectors[]` (`remote_access | supply_chain | it_to_ot | usb | insider`), `techniques[]` (identifiants MITRE ATT&CK, ex. `T0855`), `exploited_cves[]`, `likelihood` (1 à 5), `sources[]` (URLs ou références), `last_review` (date ou null), `note`.
+
+Un acteur est **rattaché** à une détection si l'une de ces conditions est vraie :
+1. la CVE est dans `exploited_cves` ;
+2. `vendor:product` du composant concerné (minuscules) est dans `targets.products` ;
+3. le `kind` de l'équipement est dans `targets.asset_kinds` **et** (la CVE est exploitée (KEV) **ou** le composant est de type `firmware`) ;
+4. l'équipement est `internet_exposed` ou a des `reachable_from`, et l'acteur a le vecteur `remote_access` ou `it_to_ot` **et** la détection est de pertinence A ou KEV.
+
+Les acteurs `draft` comptent mais sont marqués « à valider » dans l'interface.
+
+## 7. Paramètres de risque (`config/risk.yml`)
+
+Voir le fichier : il est la référence des clés (`scoring`, `thresholds`, `remediation_policy`, `ot_domains`). Le moteur lit **toutes** ses valeurs dans ce fichier ; aucun poids en dur dans le code. Valeur absente : défaut documenté dans le code, signalé dans l'état.
+
+Score d'une détection (0 à 100, plafonné) = (exploitation + sévérité + criticité + exposition + acteurs) × multiplicateur de pertinence, où :
+- exploitation = max(kev_cisa, kev_enisa, palier EPSS) + ransomware_known si applicable ;
+- sévérité = min(cvss × cvss_points_per_unit, cvss_max_points), CVSS absent = 0 ;
+- criticité = criticality × criticality_points_per_level + safety_related_bonus si safety_related ;
+- exposition = min(cap, max(internet_exposed si exposé, max des reachable_from_domain des zones de `reachable_from`)) ;
+- acteurs = min(cap, points_per_likelihood_level × likelihood maximal des acteurs rattachés) ;
+- priorité = premier seuil de `thresholds` atteint (`critique`, `elevee`, `moyenne`), sinon `faible`.
+
+Le détail de chaque terme est conservé dans `score_detail` pour l'audit.
+
+## 8. Sources : format normalisé
+
+Chaque source écrit `data/feeds/<id>.json` :
+
+```json
+{
+  "source": "nvd",
+  "fetched_at": "2026-12-18T10:00:00Z",
+  "ok": true,
+  "error": null,
+  "count": 123,
+  "records": [ <enregistrement de vulnérabilité> ]
+}
+```
+
+et `data/feeds/status.json` : `{ "generated_at": ..., "sources": { "<id>": { "ok": bool, "fetched_at": ..., "age_hours": ..., "stale": bool, "count": int, "error": str|null } } }`. `stale` = âgée de plus de `stale_after_hours` (config/sources.yml). Une source désactivée est absente.
+
+### Enregistrement de vulnérabilité (commun à toutes les sources)
+
+```json
+{
+  "id": "CVE-2024-12345",            // ou identifiant propre (ICSA-24-100-01, EUVD-2024-1234, avis CERT-FR)
+  "aliases": ["CVE-2024-12345"],     // CVE associées quand l'id n'en est pas une
+  "source_ids": {"nvd": "CVE-2024-12345"},
+  "title": "…",
+  "summary": "…",
+  "published": "2024-05-01T00:00:00Z",
+  "modified": "2024-05-10T00:00:00Z",
+  "cvss": {"score": 9.8, "vector": "CVSS:3.1/…", "version": "3.1"},    // null si absent
+  "exploited": {"kev_cisa": true, "kev_enisa": false, "ransomware": false, "date_added": "2024-05-02"},   // clés absentes = inconnu
+  "epss": {"score": 0.42, "percentile": 0.97},                          // null si absent
+  "affected": [
+    {
+      "vendor": "siemens", "product": "simatic_s7-1500",              // minuscules, vocabulaire CPE si possible
+      "cpe": "cpe:2.3:o:siemens:…",                                   // facultatif
+      "versions": ["V2.9"],                                            // versions exactes affectées (facultatif)
+      "ranges": [ {"start_incl": "V2.0", "start_excl": null, "end_incl": null, "end_excl": "V2.9.4"} ],
+      "text": "SIMATIC S7-1500 CPU < V2.9.4"                          // texte brut de l'éditeur
+    }
+  ],
+  "fixed_in": ["V2.9.4"],
+  "mitigations": ["…"],
+  "references": [{"source": "cisa-ics", "id": "ICSA-24-100-01", "url": "https://…"}]
+}
+```
+
+Le moteur **fusionne par CVE** (ou par alias) les enregistrements de plusieurs sources : `exploited` en OU logique, `cvss` du NVD sinon de la CISA ICS, `affected` en union, `mitigations`, `fixed_in` et `references` en union. Un enregistrement sans CVE (avis CERT-FR) reste séparé, rattaché par produit seulement (pertinence C).
+
+## 9. Rapprochement et pertinence
+
+Pour chaque composant avec `vendor` et `product` (ou `cpe`) connus, chercher les enregistrements dont un `affected` correspond (vendor et product normalisés ; ou CPE).
+
+| Pertinence | Condition |
+|---|---|
+| **A, touché** | version connue du composant **dans** une plage ou une liste de versions affectées |
+| **B, à vérifier** | produit correspond mais version inconnue, plage non comparable ou ouverte, ou version non analysable |
+| **C, mention** | produit seulement cité (texte, avis sans CVE), pas de donnée de version |
+
+Version connue **hors** de toutes les plages : **pas de détection**. Comparaison de versions : tolérante aux formats industriels (`V2.9`, `v20`, `21H2`, `9.1R14`, `17.6.3`) par découpage en segments numériques et alphabétiques ; en cas de doute, pertinence B (jamais A).
+
+## 10. Sorties
+
+### `data/findings.json`
+
+```json
+{
+  "generated_at": "…",
+  "inputs": { "inventory_assets": 33, "actors": 7, "feeds": { "<id>": {"ok": true, "age_hours": 3.2, "stale": false} } },
+  "summary": { "total": 0, "by_priority": {"critique": 0, "elevee": 0, "moyenne": 0, "faible": 0}, "blind_spots": 0 },
+  "findings": [
+    {
+      "id": "CVE-2024-12345::ind-sca01::os",
+      "vuln_id": "CVE-2024-12345",
+      "aliases": [],
+      "title": "…",
+      "asset_id": "ind-sca01",
+      "component_id": "os",
+      "relevance": "A",
+      "relevance_reason": "Version 2022 dans la plage [2019, 2023[",
+      "cvss": 9.8, "epss": 0.42,
+      "kev": {"cisa": true, "enisa": false, "ransomware": false},
+      "references": [{"source": "nvd", "id": "…", "url": "…"}],
+      "fixed_in": [], "mitigations": [],
+      "score": 87, "priority": "critique",
+      "score_detail": { "exploitation": 40, "severity": 20, "asset": 24, "exposure": 8, "actors": 6, "relevance_multiplier": 1.0 },
+      "actors": [ {"id": "sandworm", "status": "draft", "reason": "CVE exploitée"} ],
+      "context": "it | ot",
+      "action": "patch | compensate | maintenance_window | investigate",
+      "action_text": "…",
+      "target_days": 7,
+      "status": "open",
+      "status_detail": { "owner": null, "due": null, "note": null, "updated": null },
+      "first_seen": "2026-12-18"
+    }
+  ],
+  "blind_spots": [ { "asset_id": "plc-n4-emu01", "component_id": "firmware", "reason": "marque et version inconnues" } ]
+}
+```
+
+- `context` : `ot` si une interface de l'équipement est dans une zone dont le `domain` est dans `ot_domains`, sinon `it`.
+- `action` : `compensate` si `patchable: false` ; sinon `patch` pour `it` ; `maintenance_window` pour `ot` patchable ou inconnu ; `investigate` si pertinence B ou C.
+- `status` vient de `remediation/status.yml` (`open` par défaut). Un statut `patched`, `accepted` ou `not_applicable` retire la détection de « à regarder » mais la garde visible.
+- `first_seen` : date de la première apparition de la paire ; conservée dans `data/history.json` entre les exécutions (créé par le moteur).
+- `blind_spots` : composants sans vendor/product, ou dont le relevé est ancien ; un équipement sans composant est un angle mort. Type `unknown_version` : composant identifié sans version, avec `count` (vulnérabilités potentielles non listées) et `vuln_ids`.
+
+### Remédiation (`remediation/status.yml`)
+Racine `items:` : `vuln_id`, `asset_id`, `status` (`open | planned | mitigated | patched | accepted | not_applicable`), `owner`, `due`, `note`, `updated`.
+
+### Site (`site/`)
+Pages (HTML + CSS locaux) : accueil (« à regarder maintenant », compteurs, bandeau de fraîcheur des sources), détections (tableau filtrable par priorité, site, zone, statut, acteur), fiche d'une détection, fiche d'un équipement (composants, détections, angles morts), vue par site et par zone, acteurs (et les détections qu'ils visent), angles morts et qualité de l'inventaire, état des sources, paramètres de risque en vigueur, aide (liens vers docs). Un fichier `site/findings.csv` pour export. Une source en retard ou en échec est signalée en tête de **chaque** page.
+
+## 11. Validation (`validate`)
+
+Contrôle de format par JSON Schema (`schemas/`) puis cohérence croisée : identifiants uniques, `site`/`zone` existants, IP dans le CIDR de la zone quand les deux sont connus, `reachable_from` dans des zones connues, valeurs d'énumération, `likelihood` 1 à 5, `criticality` 1 à 5, entrées de remédiation qui visent un équipement existant (avertissement sinon). Messages en français, avec fichier et chemin de la clé fautive.
+
+## 12. Déploiement (Debian, Docker, `/opt/sec-veille`)
+
+Machine : VM Debian sans interface graphique, Security Zone de Paris-1. Tout vit dans `/opt/sec-veille`.
+
+Composants installés sur l'hôte (peu) :
+- Docker Engine et le plugin Compose, `git`, `ca-certificates`, `curl` ; `systemd` (déjà là).
+
+Conteneurs (`deploy/docker-compose.yml`) :
+- `builder` : image construite depuis `deploy/Dockerfile` (base `python:3.13-slim`, installe le paquet avec PyYAML, jsonschema, Jinja2), utilisateur non root, dépôt monté en lecture seule, `data/` et `site/` en écriture. Lancé à la demande par `docker compose run --rm builder` (commande `all`). Reçoit `HTTPS_PROXY`, `NO_PROXY`, `NVD_API_KEY` depuis `/opt/sec-veille/.env` (non versionné).
+- `web` : image `caddy:2-alpine`, sert `site/` en lecture seule, TLS interne, authentification de base ; nom d'hôte et mot de passe dans `.env`.
+
+Planification : une unité `systemd` timer sur l'hôte lance, toutes les 2 h, `git pull --ff-only` puis `docker compose run --rm builder`. Le dépôt est public : le clone Git se fait en HTTPS sans authentification (une clé de déploiement en lecture seule ne sert que si le dépôt devient privé).
+
+Dépendances réseau : accès sortant HTTPS via le proxy vers GitHub, les sources de `config/sources.yml` ; à l'installation, accès au registre d'images (Docker Hub) et aux dépôts Debian, ou repli `docker save` / `docker load` et `git bundle` par transfert Guacamole. Entrant : HTTPS 443 depuis les bastions, SSH 22 depuis les bastions uniquement.
+
+Tous les scripts d'installation sont **copiables dans une console Guacamole** : courts, idempotents, qui s'arrêtent à la première erreur (`set -euo pipefail`), qui affichent ce qu'ils font.
+
+## 13. Qualité
+
+- Chaque fonction publique a un test hors ligne. `pytest` doit passer sans réseau.
+- Aucun poids de risque, aucune URL de source en dur ailleurs que dans `config/`.
+- Documentation (`docs/`) : éditer l'inventaire, les acteurs, les paramètres de risque, la remédiation ; lire les pages ; ajouter une source ; installer et exploiter. Tutoriels à la première personne du pluriel, exemples réels du dépôt, pour quelqu'un qui n'a jamais ouvert le code.

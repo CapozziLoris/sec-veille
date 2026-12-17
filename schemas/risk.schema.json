@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "config/risk.yml : paramètres de risque",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"enum": [1]},
+    "updated": {
+      "type": ["string", "null"],
+      "format": "iso-date",
+      "x-hint": "date ISO 8601, par exemple 2026-12-18"
+    },
+    "updated_by": {"type": ["string", "null"]},
+    "reason": {"type": ["string", "null"]},
+    "scoring": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "exploitation": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kev_cisa": {"$ref": "#/$defs/points"},
+            "kev_enisa": {"$ref": "#/$defs/points"},
+            "ransomware_known": {"$ref": "#/$defs/points"},
+            "epss": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["min", "points"],
+                "additionalProperties": false,
+                "properties": {
+                  "min": {"type": "number", "minimum": 0, "maximum": 1},
+                  "points": {"$ref": "#/$defs/points"}
+                }
+              }
+            }
+          }
+        },
+        "severity": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "cvss_points_per_unit": {"$ref": "#/$defs/points"},
+            "cvss_max_points": {"$ref": "#/$defs/points"}
+          }
+        },
+        "asset": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "criticality_points_per_level": {"$ref": "#/$defs/points"},
+            "safety_related_bonus": {"$ref": "#/$defs/points"}
+          }
+        },
+        "exposure": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "internet_exposed": {"$ref": "#/$defs/points"},
+            "reachable_from_domain": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "internet": {"$ref": "#/$defs/points"},
+                "exchange": {"$ref": "#/$defs/points"},
+                "security": {"$ref": "#/$defs/points"},
+                "it": {"$ref": "#/$defs/points"},
+                "industrial": {"$ref": "#/$defs/points"},
+                "ot-site": {"$ref": "#/$defs/points"}
+              }
+            },
+            "cap": {"$ref": "#/$defs/points"}
+          }
+        },
+        "actors": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "points_per_likelihood_level": {"$ref": "#/$defs/points"},
+            "cap": {"$ref": "#/$defs/points"}
+          }
+        },
+        "relevance_multiplier": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "A": {"$ref": "#/$defs/points"},
+            "B": {"$ref": "#/$defs/points"},
+            "C": {"$ref": "#/$defs/points"}
+          }
+        }
+      }
+    },
+    "thresholds": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "critique": {"type": "number", "minimum": 0, "maximum": 100},
+        "elevee": {"type": "number", "minimum": 0, "maximum": 100},
+        "moyenne": {"type": "number", "minimum": 0, "maximum": 100}
+      }
+    },
+    "remediation_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "it": {"$ref": "#/$defs/policy_by_priority"},
+        "ot": {"$ref": "#/$defs/policy_by_priority"}
+      }
+    },
+    "ot_domains": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"enum": ["internet", "exchange", "security", "it", "industrial", "ot-site"]}
+    }
+  },
+  "$defs": {
+    "points": {"type": "number", "minimum": 0},
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "target_days": {"type": ["integer", "null"], "minimum": 1},
+        "note": {"type": ["string", "null"]}
+      }
+    },
+    "policy_by_priority": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "critique": {"$ref": "#/$defs/policy"},
+        "elevee": {"$ref": "#/$defs/policy"},
+        "moyenne": {"$ref": "#/$defs/policy"},
+        "faible": {"$ref": "#/$defs/policy"}
+      }
+    }
+  }
+}

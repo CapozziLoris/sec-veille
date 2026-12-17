@@ -1,0 +1,64 @@
+# Paramètres de risque. Modifiables sans toucher au code, par exemple après une analyse de risque
+# de l'autre service. Chaque changement : un commit avec la raison (updated_by, updated, reason).
+# Le score d'une détection va de 0 à 100 (plafonné). Détail du calcul visible sur la fiche de chaque détection.
+
+schema_version: 1
+updated: "2026-12-18"
+updated_by: "initial"
+reason: "Valeurs de départ proposées, à valider avec l'analyse de risque."
+
+scoring:
+  exploitation:                 # exploitation constatée ou probable (on prend le plus haut, sauf ransomware)
+    kev_cisa: 40                # présent dans le catalogue KEV de la CISA
+    kev_enisa: 40               # présent dans le catalogue KEV de l'ENISA (EUVD)
+    ransomware_known: 10        # KEV : utilisé par des ransomwares (s'ajoute)
+    epss:                       # probabilité d'exploitation (FIRST). Premier palier atteint, en partant du haut.
+      - { min: 0.50, points: 25 }
+      - { min: 0.10, points: 15 }
+      - { min: 0.01, points: 5 }
+  severity:
+    cvss_points_per_unit: 2     # points par point de CVSS, plafonné à cvss_max_points
+    cvss_max_points: 20
+  asset:
+    criticality_points_per_level: 4     # criticité 1 à 5, plafonné à 20
+    safety_related_bonus: 10            # équipement lié à la sécurité des personnes
+  exposure:
+    internet_exposed: 15                # équipement exposé sur Internet
+    reachable_from_domain:              # joignable depuis une zone de ce domaine (champ reachable_from de l'inventaire)
+      internet: 15
+      exchange: 5
+      security: 3
+      it: 8
+      industrial: 8
+      ot-site: 5
+    cap: 15                             # plafond de l'ensemble de l'exposition
+  actors:
+    points_per_likelihood_level: 2      # par niveau de likelihood de l'acteur concerné, on garde le plus haut
+    cap: 10
+  relevance_multiplier:                 # A : version dans une plage vulnérable ; B : produit présent, à vérifier ; C : simple mention
+    A: 1.0
+    B: 0.7
+    C: 0.4
+
+thresholds:                     # score minimum pour chaque priorité
+  critique: 80
+  elevee: 60
+  moyenne: 40
+
+# Délais cibles et action selon le contexte (affichés, jamais appliqués automatiquement).
+remediation_policy:
+  it:
+    critique: { target_days: 7,   note: "Patch selon le SLA IT" }
+    elevee:   { target_days: 30,  note: "Patch selon le SLA IT" }
+    moyenne:  { target_days: 90,  note: "Prochain cycle de patch" }
+    faible:   { target_days: null, note: "Suivi" }
+  ot:
+    critique: { target_days: null, note: "Fenêtre de maintenance planifiée au plus tôt, mesures compensatoires immédiates" }
+    elevee:   { target_days: null, note: "Prochaine fenêtre de maintenance, mesures compensatoires" }
+    moyenne:  { target_days: null, note: "À planifier à l'arrêt annuel" }
+    faible:   { target_days: null, note: "Suivi" }
+  # Équipement non patchable (patchable: false) : l'action proposée est toujours « mesure compensatoire »
+  # (segmentation, filtrage strict, correctif virtuel, supervision), puis le patch à planifier à l'arrêt.
+
+# Équipements OT : domaines de zone considérés comme OT pour choisir la politique ci-dessus.
+ot_domains: [industrial, ot-site]

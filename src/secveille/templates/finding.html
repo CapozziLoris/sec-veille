@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% from "_macros.html" import prio_badge, status_badge, ctx_tag, kev_tags %}
+{% block content %}
+<p class="crumbs"><a href="{{ rel }}detections.html">Détections</a> / {{ f.vuln_id }}</p>
+<h1>{{ f.title }}</h1>
+<p class="headline">{{ prio_badge(f.prio) }} <strong>Score {{ f.score }} sur 100</strong> {{ ctx_tag(f.ctx) }} {{ status_badge(f.status) }}</p>
+
+<section aria-labelledby="h-id">
+  <h2 id="h-id">Identification</h2>
+  <dl class="facts">
+    <dt>Vulnérabilité</dt><dd>{{ f.vuln_id }}{% if f.aliases %} (alias : {{ f.aliases|join(', ') }}){% endif %}</dd>
+    <dt>Équipement</dt><dd>{% if f.asset_href %}<a href="{{ rel }}{{ f.asset_href }}">{{ f.asset_name }}</a>{% else %}{{ f.asset_name }}{% endif %}{% if f.asset %} ({{ f.asset.get('kind')|kind }}){% endif %}</dd>
+    <dt>Site</dt><dd>{% if f.site_href %}<a href="{{ rel }}{{ f.site_href }}">{{ f.site_name }}</a>{% else %}{{ f.site_name }}{% endif %}</dd>
+    <dt>Zone</dt><dd>{% if f.zones %}{% for z in f.zones %}{% if z.href %}<a href="{{ rel }}{{ z.href }}">{{ z.name }}</a>{% else %}{{ z.name }}{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}{% else %}non renseignée{% endif %}</dd>
+    <dt>Composant concerné</dt>
+    <dd>{{ f.component_id|dash }}{% if f.component %} : {{ f.component.get('vendor')|dash }} {{ f.component.get('product')|dash }}, version {{ f.component.get('version')|dash('inconnue') }}
+      <span class="muted">(relevé : {{ f.component.get('source')|csource }}, confiance {{ f.component.get('confidence')|confidence|lower }}, date {{ f.component.get('observed')|dash('jamais relevé') }})</span>{% endif %}</dd>
+    <dt>Première apparition</dt><dd>{{ f.first_seen|dash }}</dd>
+    <dt>Exploitation</dt><dd>{{ kev_tags(f) }}</dd>
+    <dt>CVSS</dt><dd>{% if f.cvss_v is not none %}{{ f.cvss_v|num }}{% else %}non renseigné{% endif %}</dd>
+    <dt>EPSS</dt><dd>{% if f.epss_v is not none %}{{ (f.epss_v * 100)|round(1)|num }} %{% else %}non renseigné{% endif %}</dd>
+  </dl>
+</section>
+
+<section aria-labelledby="h-rel">
+  <h2 id="h-rel">Pertinence {{ f.relevance }}</h2>
+  <p>{{ f.relevance_explained }}</p>
+{% if f.relevance_reason %}
+  <p><strong>Raison du rapprochement :</strong> {{ f.relevance_reason }}</p>
+{% endif %}
+</section>
+
+<section aria-labelledby="h-score">
+  <h2 id="h-score">Score détaillé</h2>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Détail du score">
+  <table class="data">
+    <caption>Termes du score (la somme est multipliée par la pertinence, plafonnée à 100)</caption>
+    <thead><tr><th scope="col">Terme</th><th scope="col">Points</th><th scope="col">Explication</th></tr></thead>
+    <tbody>
+{% for r in f.score_rows %}
+      <tr>
+        <th scope="row">{{ r.label }}</th>
+        <td>{% if r.key == 'relevance_multiplier' %}x {{ r.multiplier|num }}{% else %}{{ r.points|num }}{% endif %}</td>
+        <td>{{ r.text }}</td>
+      </tr>
+{% endfor %}
+    </tbody>
+    <tfoot><tr><th scope="row">Score final</th><td>{{ f.score }}</td><td>Priorité {{ f.prio|prio|lower }} d'après les seuils en vigueur (<a href="{{ rel }}parametres.html">paramètres de risque</a>).</td></tr></tfoot>
+  </table>
+  </div>
+{% if not f.get('score_detail') %}
+  <p class="notice notice-info">Le détail du score n'est pas présent dans les données de cette détection.</p>
+{% endif %}
+</section>
+
+<section aria-labelledby="h-actors">
+  <h2 id="h-actors">Acteurs de menace rattachés</h2>
+{% if f.actors %}
+  <ul>
+{% for a in f.actors %}
+    <li>{% if a.href %}<a href="{{ rel }}{{ a.href }}">{{ a.name }}</a>{% else %}{{ a.name }}{% endif %}
+      <span class="badge actor-{{ a.status }}">{{ a.status|astatus }}</span>
+{% if a.likelihood is not none %} vraisemblance {{ a.likelihood }} sur 5{% endif %}
+{% if a.reason %} : {{ a.reason }}{% endif %}</li>
+{% endfor %}
+  </ul>
+  <p class="muted">Un acteur « à valider » (draft) compte dans le score mais n'a pas encore été validé par la CTI.</p>
+{% else %}
+  <p>Aucun acteur de menace rattaché à cette détection.</p>
+{% endif %}
+</section>
+
+<section aria-labelledby="h-action">
+  <h2 id="h-action">Action et délai</h2>
+  <dl class="facts">
+    <dt>Action proposée</dt><dd><strong>{{ f.action|action }}</strong>{% if f.action_text %} : {{ f.action_text }}{% endif %}</dd>
+    <dt>Délai cible</dt><dd>{% if f.target_days %}{{ f.target_days }} jours{% if f.due %}, soit avant le {{ f.due }}{% if f.overdue %} <strong class="late">(dépassé)</strong>{% endif %}{% endif %}{% else %}pas de délai chiffré{% endif %}</dd>
+{% if f.policy_note %}
+    <dt>Politique en vigueur</dt><dd>{{ f.policy_note }} <span class="muted">({{ f.ctx|upper }}, priorité {{ f.prio|prio|lower }})</span></dd>
+{% endif %}
+  </dl>
+  <p class="muted">Le site propose, il n'applique rien : le correctif ou la mesure est traité à la main.</p>
+</section>
+
+<section aria-labelledby="h-fix">
+  <h2 id="h-fix">Correctif et mitigations</h2>
+  <h3>Versions corrigées</h3>
+{% if f.fixed_in %}
+  <ul>{% for v in f.fixed_in %}<li>{{ v }}</li>{% endfor %}</ul>
+{% else %}
+  <p>Aucune version corrigée publiée dans les sources.</p>
+{% endif %}
+  <h3>Mitigations</h3>
+{% if f.mitigations %}
+  <ul>{% for t in f.mitigations %}<li>{{ t }}</li>{% endfor %}</ul>
+{% else %}
+  <p>Aucune mitigation publiée dans les sources.</p>
+{% endif %}
+</section>
+
+<section aria-labelledby="h-refs">
+  <h2 id="h-refs">Références</h2>
+{% if f.references %}
+  <ul>
+{% for r in f.references %}
+    <li>{{ r.get('source')|dash('source inconnue') }} : {% if r.get('url')|safe_url %}<a href="{{ r.url|safe_url }}" rel="noopener noreferrer">{{ r.get('id') or r.url }}</a>{% else %}{{ r.get('id')|dash('sans identifiant') }}{% endif %}</li>
+{% endfor %}
+  </ul>
+  <p class="muted">Les liens ouvrent des sites externes.</p>
+{% else %}
+  <p>Aucune référence.</p>
+{% endif %}
+</section>
+
+<section aria-labelledby="h-rem">
+  <h2 id="h-rem">Suivi de remédiation</h2>
+  <dl class="facts">
+    <dt>Statut</dt><dd>{{ status_badge(f.status) }}{% if f.resolved %} (résolue : sortie de la liste « à regarder maintenant », reste visible){% endif %}</dd>
+    <dt>Responsable</dt><dd>{{ f.status_detail.get('owner')|dash }}</dd>
+    <dt>Échéance saisie</dt><dd>{{ f.status_detail.get('due')|dash }}</dd>
+    <dt>Note</dt><dd>{{ f.status_detail.get('note')|dash }}</dd>
+    <dt>Dernière mise à jour</dt><dd>{{ f.status_detail.get('updated')|dash }}</dd>
+  </dl>
+  <p>Le suivi se tient à la main dans <code>remediation/status.yml</code> (voir l'<a href="{{ rel }}aide.html">aide</a>).</p>
+</section>
+{% endblock %}

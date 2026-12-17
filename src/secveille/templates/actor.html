@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_macros.html" import findings_table %}
+{% block content %}
+<p class="crumbs"><a href="{{ rel }}acteurs.html">Acteurs</a> / {{ ac.id }}</p>
+<h1>{{ ac.name }}</h1>
+<p class="headline"><span class="badge actor-{{ ac.status }}">{{ ac.status|astatus }}</span> {{ ac.get('type')|atype }}, vraisemblance {{ ac.get('likelihood')|dash }} sur 5</p>
+{% if ac.status != 'validated' %}
+<p class="notice notice-warn">Cet acteur n'est pas encore validé par la CTI (statut draft). Il est pris en compte dans les scores mais ses données sont à confirmer.</p>
+{% endif %}
+
+<section aria-labelledby="h-fiche">
+  <h2 id="h-fiche">Fiche</h2>
+  <dl class="facts">
+    <dt>Alias</dt><dd>{{ ac.aliases|join(', ') if ac.aliases else 'aucun' }}</dd>
+    <dt>Motivation</dt><dd>{{ ac.get('motivation')|dash }}</dd>
+    <dt>Secteurs visés</dt><dd>{{ ac.t_sectors|join(', ') if ac.t_sectors else 'non précisés' }}</dd>
+    <dt>Produits visés</dt><dd>{{ ac.t_products|join(', ') if ac.t_products else 'non précisés' }}</dd>
+    <dt>Types d'équipement visés</dt><dd>{% for k in ac.t_kinds %}{{ k|kind }}{% if not loop.last %}, {% endif %}{% else %}non précisés{% endfor %}</dd>
+    <dt>Vecteurs</dt><dd>{% for v in ac.vectors %}{{ v|vector }}{% if not loop.last %}, {% endif %}{% else %}aucun{% endfor %}</dd>
+    <dt>Techniques MITRE ATT&amp;CK</dt><dd>{{ ac.techniques|join(', ') if ac.techniques else 'non renseignées' }}</dd>
+    <dt>CVE exploitées connues</dt><dd>{{ ac.exploited_cves|join(', ') if ac.exploited_cves else 'aucune renseignée' }}</dd>
+    <dt>Dernière revue</dt><dd>{{ ac.get('last_review')|dash('jamais') }}</dd>
+    <dt>Note</dt><dd>{{ ac.get('note')|dash('aucune') }}</dd>
+  </dl>
+  <h3>Sources</h3>
+{% if ac.sources %}
+  <ul>
+{% for s in ac.sources %}
+    <li>{% if s|safe_url %}<a href="{{ s|safe_url }}" rel="noopener noreferrer">{{ s }}</a>{% else %}{{ s }}{% endif %}</li>
+{% endfor %}
+  </ul>
+{% else %}
+  <p>Aucune source renseignée : à compléter par la CTI avant validation.</p>
+{% endif %}
+</section>
+
+<section aria-labelledby="h-det">
+  <h2 id="h-det">Détections visées ({{ ac.findings|length }})</h2>
+{% if ac.findings %}
+  {{ findings_table(ac.findings, rel, 'actor-findings', 'Détections rattachées à ' ~ ac.name, ['asset', 'site']) }}
+{% elif m.findings_state != 'ok' %}
+  <p>Les détections ne sont pas disponibles : lancer <code>secveille analyze</code>.</p>
+{% else %}
+  <p>Aucune détection n'est rattachée à cet acteur pour le moment.</p>
+{% endif %}
+</section>
+{% endblock %}

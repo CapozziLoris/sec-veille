@@ -1,0 +1,206 @@
+# Inventaire Paris-1 (datacenter : IT, sécurité, industriel). Source : plan d'adressage et schémas HydraChems.
+# À compléter pendant l'audit : marque, produit, version (components), puis `source` et `observed`.
+# Une version inconnue reste `version: null` : l'outil ne liste alors que les vulnérabilités exploitées (pertinence B) et compte les autres dans les angles morts.
+# Format complet : docs/CONTRAT.md, section « Inventaire ».
+#
+# confidence : confirmed (relevé sur la machine) | declared (doc, intégrateur) | assumed (hypothèse à vérifier)
+# source     : script | manual | docs | passive | active-window
+
+assets:
+  # ---------------- Exchange Zone
+  - id: fw01-p1
+    name: "Pare-feu cœur Paris-1"
+    site: paris-1
+    kind: firewall
+    role: "Pare-feu cœur, relie Exchange, Security, Industrial, Tertiary et les sites distants"
+    interfaces: [ { zone: p1-exchange } ]
+    criticality: 5
+    patchable: unknown
+    internet_exposed: true
+    components:
+      - { id: firmware, type: firmware, vendor: null, product: null, version: null, source: docs, confidence: assumed, note: "Marque et version à relever sur la console fw01" }
+
+  - id: dns01-p1
+    name: "DNS / proxy Exchange"
+    site: paris-1
+    kind: proxy
+    role: "DNS et proxy de sortie (flux de veille, GitHub)"
+    interfaces: [ { zone: p1-exchange } ]
+    criticality: 3
+    patchable: true
+    components:
+      - { id: os, type: os, vendor: null, product: null, version: null, source: docs, confidence: assumed, note: "OS et logiciel proxy à relever" }
+
+  # ---------------- Security Zone
+  - id: sec-se01
+    name: "SIEM"
+    site: paris-1
+    kind: siem
+    role: "SIEM (Elastic, sans interface, à confirmer)"
+    interfaces: [ { zone: p1-security } ]
+    criticality: 3
+    patchable: true
+    components:
+      - { id: siem, type: application, vendor: elastic, product: elasticsearch, version: null, source: docs, confidence: assumed, note: "Elastic à confirmer, version à relever" }
+
+  - id: sec-vei01
+    name: "VM de veille (sec-veille)"
+    site: paris-1
+    kind: server
+    role: "Héberge l'outil de veille : Docker, Caddy, tâche de mise à jour (auto-surveillance de l'outil)"
+    interfaces: [ { zone: p1-security, ip: 10.101.40.22 } ]
+    criticality: 2
+    patchable: true
+    components:
+      - { id: os, type: os, vendor: debian, product: debian_linux, version: "12", source: docs, confidence: declared, note: "Debian 12 headless. Relever la version de noyau et les paquets avec apt" }
+      - { id: docker, type: application, vendor: docker, product: docker, version: null, source: docs, confidence: assumed, note: "Docker Engine et Compose : version à relever (docker version)" }
+      - { id: caddy, type: application, vendor: caddyserver, product: caddy, version: null, source: docs, confidence: assumed, note: "Image caddy:2-alpine : relever le digest et la version (docker exec ... caddy version)" }
+      - { id: python, type: application, vendor: python, product: python, version: null, source: docs, confidence: assumed, note: "Image python:3.13-slim : relever la version exacte" }
+
+  # ---------------- Industrial Zone (datacenter)
+  - id: fwi-p1
+    name: "Pare-feu industriel Paris-1"
+    site: paris-1
+    kind: firewall
+    role: "Pare-feu de la zone industrielle du datacenter"
+    interfaces:
+      - { zone: p1-ind-z1, vlan: 311, ip: 10.101.31.1 }
+      - { zone: p1-ind-z2, vlan: 312, ip: 10.101.32.1 }
+    criticality: 5
+    patchable: unknown
+    components:
+      - { id: firmware, type: firmware, vendor: null, product: null, version: null, source: docs, confidence: assumed, note: "Console d'administration du pare-feu : marque et version à relever" }
+
+  - id: ind-dc01
+    name: "AD industriel Paris-1"
+    site: paris-1
+    kind: server
+    role: "Active Directory industriel"
+    purdue: 3
+    interfaces: [ { zone: p1-ind-z1, vlan: 311, ip: 10.101.31.37, fqdn: ind-dc01.paris-1.hydrodus.co } ]
+    criticality: 4
+    patchable: true
+    components:
+      - { id: os, type: os, vendor: microsoft, product: windows_server, version: null, source: docs, confidence: assumed, note: "Édition et build à relever" }
+
+  - id: ind-sca01
+    name: "SCADA Paris-1"
+    site: paris-1
+    kind: server
+    role: "SCADA central"
+    purdue: 3
+    interfaces: [ { zone: p1-ind-z1, vlan: 311, ip: 10.101.31.52, fqdn: ind-sca01.paris-1.hydrodus.co } ]
+    criticality: 5
+    patchable: unknown
+    reachable_from: [ p1-ter-ix, p1-remote-ind ]
+    components:
+      - { id: os, type: os, vendor: microsoft, product: windows_server, version: null, source: docs, confidence: assumed }
+      - { id: scada, type: application, vendor: null, product: null, version: null, source: docs, confidence: assumed, note: "Logiciel SCADA : éditeur et version à relever (console web du SCADA)" }
+
+  # ---------------- Tertiary
+  - id: fwt-p1
+    name: "Pare-feu tertiaire Paris-1"
+    site: paris-1
+    kind: firewall
+    role: "Pare-feu de la zone tertiaire"
+    interfaces:
+      - { zone: p1-ter-ix,    vlan: 211, ip: 10.101.21.1 }
+      - { zone: p1-ter-admin, vlan: 212, ip: 10.101.22.1 }
+      - { zone: p1-ter-app,   vlan: 213, ip: 10.101.23.1 }
+    criticality: 4
+    patchable: unknown
+    components:
+      - { id: firmware, type: firmware, vendor: null, product: null, version: null, source: docs, confidence: assumed, note: "Console d'administration du pare-feu : marque et version à relever" }
+
+  - id: ter-dh01
+    name: "Data Historian"
+    site: paris-1
+    kind: server
+    role: "Data Historian (échange DH / SCADA)"
+    purdue: 3
+    interfaces: [ { zone: p1-ter-ix, vlan: 211, ip: 10.101.21.12, fqdn: ter-dh01.paris-1.hydroter.co } ]
+    criticality: 3
+    patchable: true
+    reachable_from: [ p1-ind-z1 ]
+    components:
+      - { id: os, type: os, vendor: microsoft, product: windows_server, version: null, source: docs, confidence: assumed }
+      - { id: historian, type: application, vendor: null, product: null, version: null, source: docs, confidence: assumed, note: "Produit historian à relever" }
+
+  - id: ter-ba01
+    name: "Bastion Guacamole"
+    site: paris-1
+    kind: server
+    role: "Bastion d'administration (Guacamole)"
+    interfaces: [ { zone: p1-ter-admin, vlan: 212, ip: 10.101.22.20, fqdn: ter-ba01.paris-1.hydroter.co } ]
+    criticality: 4
+    patchable: true
+    components:
+      - { id: guacamole, type: application, vendor: apache, product: guacamole, version: null, source: docs, confidence: assumed }
+
+  - id: ter-ba02
+    name: "Bastion RDS"
+    site: paris-1
+    kind: server
+    role: "Bastion d'administration (RDS)"
+    interfaces: [ { zone: p1-ter-admin, vlan: 212, ip: 10.101.22.21, fqdn: ter-ba02.paris-1.hydroter.co } ]
+    criticality: 4
+    patchable: true
+    components:
+      - { id: os, type: os, vendor: microsoft, product: windows_server, version: null, source: docs, confidence: assumed }
+
+  - id: ter-up01
+    name: "WSUS tertiaire"
+    site: paris-1
+    kind: server
+    role: "WSUS (mises à jour Windows)"
+    interfaces: [ { zone: p1-ter-admin, vlan: 212, ip: 10.101.22.54, fqdn: ter-up01.paris-1.hydroter.co } ]
+    criticality: 3
+    patchable: true
+    components:
+      - { id: os, type: os, vendor: microsoft, product: windows_server, version: null, source: docs, confidence: assumed }
+
+  - id: ter-dc01
+    name: "AD tertiaire Paris-1"
+    site: paris-1
+    kind: server
+    role: "Active Directory tertiaire"
+    interfaces: [ { zone: p1-ter-admin, vlan: 212, ip: 10.101.22.37, fqdn: ter-dc01.paris-1.hydroter.co } ]
+    criticality: 4
+    patchable: true
+    components:
+      - { id: os, type: os, vendor: microsoft, product: windows_server, version: null, source: docs, confidence: assumed }
+
+  - id: ter-ep01
+    name: "ERP"
+    site: paris-1
+    kind: server
+    role: "ERP"
+    interfaces: [ { zone: p1-ter-app, vlan: 213, ip: 10.101.23.47, fqdn: ter-ep01.paris-1.hydroter.co } ]
+    criticality: 3
+    patchable: true
+    components:
+      - { id: erp, type: application, vendor: null, product: null, version: null, source: docs, confidence: assumed, note: "Produit ERP à relever" }
+
+  - id: ter-db01
+    name: "Base de données ERP"
+    site: paris-1
+    kind: server
+    role: "Base de données de l'ERP"
+    interfaces: [ { zone: p1-ter-app, vlan: 213, ip: 10.101.23.52, fqdn: ter-db01.paris-1.hydroter.co } ]
+    criticality: 3
+    patchable: true
+    components:
+      - { id: db, type: application, vendor: null, product: null, version: null, source: docs, confidence: assumed, note: "SGBD à relever" }
+
+  # ---------------- Hors zone documentée
+  - id: net01-p1
+    name: "NetBox (net01)"
+    site: paris-1
+    kind: server
+    role: "NetBox : inventaire réseau du lab (zone non précisée dans le plan, périmètre à confirmer)"
+    interfaces: []
+    criticality: 2
+    patchable: true
+    components:
+      - { id: netbox, type: application, vendor: null, product: netbox, version: null, source: docs, confidence: assumed }
+      - { id: webmin, type: application, vendor: webmin, product: webmin, version: null, source: docs, confidence: assumed, note: "Webmin présent sur net01 d'après le dossier de lab" }

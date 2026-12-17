@@ -1,0 +1,78 @@
+# Sources de veille. L'ordre n'a pas d'importance. `enabled: false` désactive une source sans la supprimer.
+# Toutes les requêtes sortantes passent par le proxy défini par HTTPS_PROXY / HTTP_PROXY (variables d'environnement).
+# Les URLs sont à vérifier en ligne par l'implémentation : les formats changent (voir docs/sources.md).
+
+schema_version: 1
+
+sources:
+  - id: kev-cisa
+    name: "CISA KEV (vulnérabilités exploitées)"
+    kind: kev
+    enabled: true
+    url: "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
+    refresh_hours: 12
+    stale_after_hours: 48
+
+  - id: kev-enisa
+    name: "ENISA / EUVD (vulnérabilités exploitées, base européenne)"
+    kind: kev
+    enabled: true
+    url: "https://euvdservices.enisa.europa.eu/api/exploitedvulnerabilities"
+    refresh_hours: 12
+    stale_after_hours: 48
+    note: "API EUVD à vérifier : le flux KEV ENISA a changé de format et d'adresse en novembre 2026."
+
+  - id: nvd
+    name: "NVD (CVE, CVSS, CPE)"
+    kind: nvd
+    enabled: true
+    url: "https://services.nvd.nist.gov/rest/json/cves/2.0"
+    refresh_hours: 6
+    stale_after_hours: 36
+    api_key_env: NVD_API_KEY    # optionnel : 50 requêtes / 30 s au lieu de 5
+    note: "Interrogé par produit de l'inventaire (CPE), pas en masse."
+
+  - id: cisa-ics
+    name: "Avis ICS de la CISA (CSAF)"
+    kind: csaf
+    enabled: true
+    url: "https://github.com/cisagov/CSAF"
+    feed_url: "https://raw.githubusercontent.com/cisagov/CSAF/develop/csaf_files/OT/white/cisa-csaf-ot-feed-tlp-white.json"
+    window_days: 730            # premier passage : avis des 2 dernières années (3 à 4 minutes), puis seulement les nouveaux
+    refresh_hours: 12
+    stale_after_hours: 72
+    note: "Avis industriels avec versions affectées et mitigations (ICSA-AA-JJJ-NN). Flux ROLIE de la CISA."
+
+  - id: certfr
+    name: "CERT-FR (alertes et avis)"
+    kind: rss
+    enabled: true
+    urls:
+      - "https://cert.cyber.gouv.fr/alerte/feed/"
+      - "https://cert.cyber.gouv.fr/avis/feed/"
+    refresh_hours: 6
+    stale_after_hours: 36
+    note: "Titres sans CVE : rapprochement par nom de produit uniquement (pertinence C)."
+
+  - id: epss
+    name: "EPSS (FIRST)"
+    kind: epss
+    enabled: true
+    url: "https://api.first.org/data/v1/epss"
+    refresh_hours: 24
+    stale_after_hours: 72
+
+  # Éditeurs industriels : à activer quand les marques de l'inventaire sont connues.
+  # Générique CSAF : provider-metadata.json de l'éditeur.
+  - id: csaf-siemens
+    name: "Siemens ProductCERT (CSAF)"
+    kind: csaf
+    enabled: false
+    url: ""
+    note: "À renseigner quand Siemens est confirmé dans l'inventaire."
+  - id: csaf-schneider
+    name: "Schneider Electric (CSAF)"
+    kind: csaf
+    enabled: false
+    url: ""
+    note: "À renseigner quand Schneider est confirmé dans l'inventaire."

@@ -1,0 +1,8 @@
+items:
+  - vuln_id: CVE-2024-0001
+    asset_id: ter-dc01
+    status: planned
+    owner: "prénom"
+    due: 2026-12-20
+    note: "Patch prévu lors de la fenêtre du samedi"
+    updated: 2026-12-18

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_macros.html" import prio_badge, ctx_tag, counts_line %}
+{% block content %}
+<h1>Équipements</h1>
+{% if not m.assets %}
+<div class="notice notice-info" role="note"><p><strong>Aucun équipement dans l'inventaire.</strong> Renseigner <code>inventory/assets/*.yml</code> (voir l'<a href="{{ rel }}aide.html">aide</a>).</p></div>
+{% else %}
+<p class="lead">{{ m.assets|length }} équipements. Chaque fiche donne les composants, leurs versions, la source du relevé, les détections et les angles morts.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Liste des équipements">
+<table class="data">
+  <caption>Équipements de l'inventaire</caption>
+  <thead>
+    <tr>
+      <th scope="col">Équipement</th><th scope="col">Site</th><th scope="col">Type</th><th scope="col">Contexte</th>
+      <th scope="col">Criticité</th><th scope="col">Correctif possible</th><th scope="col">Composants</th>
+      <th scope="col">Détections non résolues</th>
+    </tr>
+  </thead>
+  <tbody>
+{% for a in m.assets %}
+    <tr>
+      <th scope="row"><a href="{{ rel }}{{ a.href }}">{{ a.name }}</a><br><span class="muted">{{ a.id }}</span></th>
+      <td>{{ a.site_name }}</td>
+      <td>{{ a.get('kind')|kind }}</td>
+      <td>{{ ctx_tag(a.context) }}</td>
+      <td>{{ a.get('criticality')|dash }}</td>
+      <td>{{ a.get('patchable')|tri }}</td>
+      <td>{{ a.n_components }}{% if a.n_unidentified %}, dont {{ a.n_unidentified }} à identifier{% endif %}</td>
+      <td>{% if a.summary.open %}{{ prio_badge(a.top_priority) }} {{ counts_line(a.summary) }}{% else %}aucune{% endif %}</td>
+    </tr>
+{% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}

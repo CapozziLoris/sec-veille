@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Aide</h1>
+<p class="lead">Tout ce que montre ce site vient de fichiers YAML du dépôt. On les modifie, on relance l'analyse, et le site se régénère : aucun code à toucher.</p>
+
+<section aria-labelledby="h-how">
+  <h2 id="h-how">Comment modifier ce qui s'affiche</h2>
+  <dl class="facts facts-wide">
+    <dt>L'inventaire (équipements, composants, versions)</dt>
+    <dd>Éditer <code>inventory/assets/*.yml</code> : un fichier par site ou par zone. Pour lever un angle mort, renseigner <code>vendor</code>, <code>product</code> et <code>version</code> du composant, avec sa <code>source</code>, sa <code>confidence</code> et la date <code>observed</code>. Les sites et zones sont dans <code>inventory/sites.yml</code>.</dd>
+    <dt>Les acteurs de menace (CTI)</dt>
+    <dd>Éditer <code>cti/actors.yml</code> : un acteur par entrée, avec ses produits et types d'équipement visés, ses vecteurs, ses CVE exploitées et sa vraisemblance. Passer <code>status</code> de <code>draft</code> à <code>validated</code> après relecture, avec au moins une source.</dd>
+    <dt>Les paramètres de risque</dt>
+    <dd>Éditer <code>config/risk.yml</code> : poids du score, seuils de priorité, délais cibles. Noter la raison du changement (<code>updated</code>, <code>updated_by</code>, <code>reason</code>).</dd>
+    <dt>Les sources de veille</dt>
+    <dd>Éditer <code>config/sources.yml</code> : activer ou désactiver une source, régler sa fraîcheur.</dd>
+    <dt>Le suivi de remédiation</dt>
+    <dd>Éditer <code>remediation/status.yml</code> : statut, responsable, échéance et note, par vulnérabilité et par équipement. Le suivi est manuel.</dd>
+  </dl>
+  <p>Après une modification : <code>secveille validate</code> contrôle les fichiers, puis <code>secveille all</code> (ou <code>secveille analyze</code> et <code>secveille build</code>) régénère les données et ce site.</p>
+</section>
+
+<section aria-labelledby="h-read">
+  <h2 id="h-read">Lire une détection</h2>
+  <ul>
+    <li><strong>Priorité</strong> : critique, élevée, moyenne ou faible, d'après le score (0 à 100) et les seuils de <a href="{{ rel }}parametres.html">paramètres de risque</a>.</li>
+    <li><strong>Pertinence A</strong> : version connue dans la plage affectée. <strong>B</strong> : produit présent, version à vérifier. <strong>C</strong> : simple mention.</li>
+    <li><strong>KEV</strong> : vulnérabilité confirmée comme exploitée (catalogues de la CISA et de l'ENISA).</li>
+    <li><strong>Statut</strong> : ouvert, planifié, atténué, corrigé, risque accepté, non applicable. Les trois derniers sortent la détection de « à regarder maintenant » sans la masquer.</li>
+    <li><strong>Contexte IT ou OT</strong> : OT si l'équipement est dans une zone industrielle ou de site OT. En OT, pas de scan actif : l'inventaire se renseigne à la main ou par un relevé en fenêtre planifiée.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="h-docs">
+  <h2 id="h-docs">Documentation du dépôt</h2>
+{% if m.docs %}
+  <ul>
+{% for d in m.docs %}
+    <li><a href="{{ rel }}{{ d.href }}">{{ d.title }}</a> <span class="muted">(docs/{{ d.name }})</span></li>
+{% endfor %}
+  </ul>
+{% else %}
+  <p>Aucun document trouvé dans <code>docs/</code>.</p>
+{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,93 @@
+{
+  "source": "nvd",
+  "fetched_at": "2026-12-17T08:00:00Z",
+  "ok": true,
+  "error": null,
+  "count": 9,
+  "records": [
+    {
+      "id": "CVE-2024-0001", "aliases": [], "source_ids": {"nvd": "CVE-2024-0001"},
+      "title": "Windows Server : elevation de privileges", "summary": "",
+      "published": "2024-05-01T00:00:00Z", "modified": "2024-05-10T00:00:00Z",
+      "cvss": {"score": 8.0, "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H", "version": "3.1"},
+      "exploited": {}, "epss": null,
+      "affected": [
+        {"vendor": "microsoft", "product": "windows_server", "ranges": [{"start_incl": "2019", "start_excl": null, "end_incl": null, "end_excl": "2023"}], "text": "Windows Server 2019 a 2022"}
+      ],
+      "fixed_in": [], "mitigations": [],
+      "references": [{"source": "nvd", "id": "CVE-2024-0001", "url": "https://nvd.example/CVE-2024-0001"}]
+    },
+    {
+      "id": "CVE-2024-0002", "aliases": [], "source_ids": {"nvd": "CVE-2024-0002"},
+      "title": "Apache HTTP Server : deni de service", "summary": "",
+      "cvss": {"score": 5.0, "vector": null, "version": "3.1"},
+      "affected": [
+        {"vendor": "apache", "product": "http_server", "ranges": [{"start_incl": "2.4.0", "start_excl": null, "end_incl": null, "end_excl": "2.4.60"}], "text": "Apache httpd < 2.4.60"}
+      ],
+      "fixed_in": ["2.4.60"], "mitigations": [], "references": []
+    },
+    {
+      "id": "CVE-2024-0003", "aliases": [], "source_ids": {"nvd": "CVE-2024-0003"},
+      "title": "FortiOS : execution de code a distance",
+      "cvss": {"score": 9.8, "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", "version": "3.1"},
+      "affected": [
+        {"vendor": "fortinet", "product": "fortios", "cpe": "cpe:2.3:o:fortinet:fortios:7.0.5:*:*:*:*:*:*:*", "text": "FortiOS 7.0.5"}
+      ],
+      "fixed_in": ["7.0.6"], "mitigations": [], "references": []
+    },
+    {
+      "id": "CVE-2024-0004", "aliases": [], "source_ids": {"nvd": "CVE-2024-0004"},
+      "title": "",
+      "cvss": {"score": 9.1, "vector": null, "version": "3.1"},
+      "affected": [
+        {"vendor": "siemens", "product": "simatic_s7-1500", "ranges": [{"start_incl": "V2.0", "start_excl": null, "end_incl": null, "end_excl": "V2.9.4"}], "text": "SIMATIC S7-1500 CPU >= V2.0 < V2.9.4"}
+      ],
+      "fixed_in": [], "mitigations": [], "references": []
+    },
+    {
+      "id": "CVE-2024-0005", "aliases": [], "source_ids": {"nvd": "CVE-2024-0005"},
+      "title": "Windows Server ancien",
+      "cvss": {"score": 9.0, "vector": null, "version": "3.1"},
+      "affected": [
+        {"vendor": "microsoft", "product": "windows_server", "ranges": [{"start_incl": "2008", "start_excl": null, "end_incl": null, "end_excl": "2016"}], "text": "Windows Server 2008 a 2012"}
+      ],
+      "fixed_in": [], "mitigations": [], "references": []
+    },
+    {
+      "id": "CVE-2024-0006", "aliases": [], "source_ids": {"nvd": "CVE-2024-0006"},
+      "title": "Firmware HMI ACME",
+      "cvss": {"score": 7.5, "vector": null, "version": "3.1"},
+      "affected": [
+        {"vendor": "acme", "product": "hmi_fw", "versions": ["9.1R14", "9.1R15"], "text": "ACME HMI 9.1R14 et 9.1R15"}
+      ],
+      "fixed_in": [], "mitigations": [], "references": []
+    },
+    {
+      "id": "CVE-2024-0007", "aliases": [], "source_ids": {"nvd": "CVE-2024-0007"},
+      "title": "Cisco IOS XE plage ouverte",
+      "cvss": {"score": 8.8, "vector": null, "version": "3.1"},
+      "affected": [
+        {"vendor": "cisco", "product": "ios_xe", "ranges": [{"start_incl": "17.6.0", "start_excl": null, "end_incl": null, "end_excl": null}], "text": "IOS XE >= 17.6.0, correctif inconnu"}
+      ],
+      "fixed_in": [], "mitigations": [], "references": []
+    },
+    {
+      "id": "CVE-2024-0008", "aliases": [], "source_ids": {"nvd": "CVE-2024-0008"},
+      "title": "ACME Widget",
+      "cvss": {"score": 6.0, "vector": null, "version": "3.1"},
+      "affected": [
+        {"vendor": "acme", "product": "widget", "versions": ["1.0"], "text": "Widget 1.0"}
+      ],
+      "fixed_in": [], "mitigations": [], "references": []
+    },
+    {
+      "id": "CVE-2024-0009", "aliases": [], "source_ids": {"nvd": "CVE-2024-0009"},
+      "title": "Windows Server, produit seulement cite",
+      "cvss": null,
+      "affected": [
+        {"vendor": "microsoft", "product": "windows_server", "text": "Windows Server (versions non precisees)"}
+      ],
+      "fixed_in": [], "mitigations": [], "references": []
+    }
+  ]
+}

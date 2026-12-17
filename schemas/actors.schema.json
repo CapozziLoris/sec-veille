@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "cti/actors.yml : acteurs de menace",
+  "type": "object",
+  "required": ["actors"],
+  "additionalProperties": false,
+  "properties": {
+    "actors": {"type": "array", "items": {"$ref": "#/$defs/actor"}}
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*$",
+      "x-hint": "identifiant en minuscules : lettres a-z, chiffres, point, tiret ou underscore, sans espace"
+    },
+    "string_list": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "actor": {
+      "type": "object",
+      "required": ["id", "name", "type", "status", "likelihood"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"type": "string", "minLength": 1},
+        "aliases": {"$ref": "#/$defs/string_list"},
+        "type": {"enum": ["ransomware", "state", "hacktivist", "insider", "supply-chain"]},
+        "status": {"enum": ["draft", "validated"]},
+        "motivation": {"type": ["string", "null"]},
+        "targets": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "sectors": {"$ref": "#/$defs/string_list"},
+            "products": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9._+~-]*:[a-z0-9][a-z0-9._+~-]*$",
+                "x-hint": "forme vendor:product en minuscules, par exemple fortinet:fortios"
+              }
+            },
+            "asset_kinds": {
+              "type": "array",
+              "items": {"enum": ["server", "workstation", "plc", "hmi", "safety-plc", "firewall", "switch", "proxy", "siem", "field-device", "other"]}
+            }
+          }
+        },
+        "vectors": {
+          "type": "array",
+          "items": {"enum": ["remote_access", "supply_chain", "it_to_ot", "usb", "insider"]}
+        },
+        "techniques": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^T[0-9]{4}(\\.[0-9]{3})?$",
+            "x-hint": "identifiant MITRE ATT&CK, par exemple T0855 ou T1190.001"
+          }
+        },
+        "exploited_cves": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^CVE-[0-9]{4}-[0-9]{4,}$",
+            "x-hint": "identifiant CVE en majuscules, par exemple CVE-2023-6448"
+          }
+        },
+        "likelihood": {"type": "integer", "minimum": 1, "maximum": 5},
+        "sources": {"$ref": "#/$defs/string_list"},
+        "last_review": {
+          "type": ["string", "null"],
+          "format": "iso-date",
+          "x-hint": "date ISO 8601, par exemple 2026-12-18, ou null si jamais relu"
+        },
+        "note": {"type": ["string", "null"]}
+      }
+    }
+  }
+}

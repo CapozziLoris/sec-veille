@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% from "_macros.html" import prio_badge, ctx_tag, counts_line %}
+{% macro asset_rows(assets, rel) %}
+{% for a in assets %}
+        <tr>
+          <th scope="row"><a href="{{ rel }}{{ a.href }}">{{ a.name }}</a><br><span class="muted">{{ a.id }}</span></th>
+          <td>{{ a.get('kind')|kind }}</td>
+          <td>{{ a.get('criticality')|dash }}</td>
+          <td>{{ a.n_components }}{% if a.n_unidentified %}, dont {{ a.n_unidentified }} à identifier{% endif %}</td>
+          <td>{% if a.summary.open %}{{ prio_badge(a.top_priority) }} {{ counts_line(a.summary) }}{% else %}aucune{% endif %}</td>
+        </tr>
+{% endfor %}
+{% endmacro %}
+{% block content %}
+<p class="crumbs"><a href="{{ rel }}sites.html">Sites et zones</a> / {{ s.id }}</p>
+<h1>{{ s.name }}</h1>
+{% if s.get('note') %}<p class="muted">{{ s.note }}</p>{% endif %}
+<p class="headline">{{ s.assets|length }} équipement(s), {{ s.summary.open }} détection(s) non résolue(s){% if s.summary.open %} ({{ counts_line(s.summary) }}){% endif %}, {{ s.n_blind }} angle(s) mort(s).</p>
+
+<nav aria-label="Zones de ce site" class="toc">
+  <p><strong>Zones</strong></p>
+  <ul>
+{% for z in s.zones %}
+    <li><a href="#{{ z.anchor }}">{{ z.name }}</a></li>
+{% endfor %}
+{% if s.no_zone_assets %}
+    <li><a href="#sans-zone">Sans zone renseignée</a></li>
+{% endif %}
+  </ul>
+</nav>
+
+{% for z in s.zones %}
+<section id="{{ z.anchor }}" aria-labelledby="{{ z.anchor }}-h">
+  <h2 id="{{ z.anchor }}-h">{{ z.name }}</h2>
+  <dl class="facts">
+    <dt>Domaine</dt><dd>{{ z.domain|domain }}</dd>
+    <dt>Plage réseau</dt><dd>{{ z.get('cidr')|dash }}{% if z.get('vlan') %}, VLAN {{ z.vlan }}{% endif %}</dd>
+    {% if z.get('note') %}<dt>Note</dt><dd>{{ z.note }}</dd>{% endif %}
+    <dt>Détections non résolues</dt><dd>{{ z.summary.open }}{% if z.summary.open %} ({{ counts_line(z.summary) }}){% endif %}</dd>
+  </dl>
+{% if z.assets %}
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Équipements de la zone {{ z.name }}">
+  <table class="data">
+    <caption>Équipements de la zone {{ z.name }}</caption>
+    <thead><tr><th scope="col">Équipement</th><th scope="col">Type</th><th scope="col">Criticité</th><th scope="col">Composants</th><th scope="col">Détections non résolues</th></tr></thead>
+    <tbody>
+{{ asset_rows(z.assets, rel) }}
+    </tbody>
+  </table>
+  </div>
+{% else %}
+  <p>Aucun équipement déclaré dans cette zone.</p>
+{% endif %}
+</section>
+{% endfor %}
+
+{% if s.no_zone_assets %}
+<section id="sans-zone" aria-labelledby="sans-zone-h">
+  <h2 id="sans-zone-h">Sans zone renseignée</h2>
+  <p>Équipements du site sans interface réseau décrite dans l'inventaire.</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Équipements sans zone">
+  <table class="data">
+    <caption>Équipements sans zone</caption>
+    <thead><tr><th scope="col">Équipement</th><th scope="col">Type</th><th scope="col">Criticité</th><th scope="col">Composants</th><th scope="col">Détections non résolues</th></tr></thead>
+    <tbody>
+{{ asset_rows(s.no_zone_assets, rel) }}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

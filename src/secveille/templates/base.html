@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{{ page_title }} - sec-veille</title>
+<link rel="stylesheet" href="{{ rel }}static/style.css">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header class="site-header">
+  <p class="brand"><a href="{{ rel }}index.html">sec-veille</a> <span class="brand-sub">Veille de vulnérabilités IT/OT, HydraChems (TP)</span></p>
+  <nav aria-label="Navigation principale">
+    <ul>
+{% set items = [
+  ('home', 'index.html', 'Accueil'),
+  ('findings', 'detections.html', 'Détections'),
+  ('assets', 'equipements.html', 'Équipements'),
+  ('sites', 'sites.html', 'Sites et zones'),
+  ('actors', 'acteurs.html', 'Acteurs'),
+  ('blind', 'angles-morts.html', 'Angles morts'),
+  ('sources', 'sources.html', 'Sources'),
+  ('params', 'parametres.html', 'Paramètres'),
+  ('help', 'aide.html', 'Aide'),
+] %}
+{% for key, href, label in items %}
+      <li><a href="{{ rel }}{{ href }}"{% if nav == key %} aria-current="page"{% endif %}>{{ label }}</a></li>
+{% endfor %}
+    </ul>
+  </nav>
+</header>
+{% include "_banner.html" %}
+<main id="contenu" tabindex="-1">
+{% block content %}{% endblock %}
+</main>
+<footer class="site-footer">
+  <p>Page générée à partir des fichiers du dépôt (inventaire, CTI, paramètres de risque) et des sources de veille.
+  {% if m.generated_at %}Détections calculées le {{ m.generated_at }}.{% endif %}
+  L'outil n'applique aucun correctif : la remédiation reste manuelle. <a href="{{ rel }}findings.csv">Exporter les détections (CSV)</a>.</p>
+</footer>
+{% block scripts %}{% endblock %}
+</body>
+</html>

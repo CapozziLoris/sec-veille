@@ -1,0 +1,320 @@
+"""Tests de secveille.validate : hors ligne, sur des copies temporaires du jeu de test."""
+from __future__ import annotations
+
+import json
+import logging
+import shutil
+from pathlib import Path
+
+import pytest
+from jsonschema import Draft202012Validator
+
+from secveille.cli import main as cli_main
+from secveille.validate import validate_all, validate_report
+
+REPO = Path(__file__).resolve().parents[1]
+FIXTURES = Path(__file__).parent / "fixtures" / "validate"
+
+ASSETS_P1 = "inventory/assets/paris-1.yml"
+ASSETS_N4 = "inventory/assets/normandy-4.yml"
+SITES = "inventory/sites.yml"
+ACTORS = "cti/actors.yml"
+RISK = "config/risk.yml"
+SOURCES = "config/sources.yml"
+REMED = "remediation/status.yml"
+
+
+@pytest.fixture
+def repo(tmp_path: Path) -> Path:
+    target = tmp_path / "depot"
+    shutil.copytree(FIXTURES / "valid", target)
+    return target
+
+
+def replace(root: Path, rel: str, old: str, new: str) -> None:
+    path = root / rel
+    text = path.read_text(encoding="utf-8")
+    assert old in text, f"jeu de test modifié : '{old}' introuvable dans {rel}"
+    path.write_text(text.replace(old, new, 1), encoding="utf-8")
+
+
+def append(root: Path, rel: str, text: str) -> None:
+    path = root / rel
+    path.write_text(path.read_text(encoding="utf-8") + text, encoding="utf-8")
+
+
+def errors_text(root: Path) -> str:
+    return "\n".join(validate_all(root))
+
+
+# ---------------------------------------------------------------- cas valides
+
+
+def test_jeu_valide(repo: Path) -> None:
+    errors, warnings = validate_report(repo)
+    assert errors == []
+    assert warnings == []
+
+
+def test_depot_reel() -> None:
+    """Les schémas acceptent les vraies données du dépôt."""
+    assert validate_all(REPO) == []
+
+
+def test_schemas_sont_des_schemas_valides() -> None:
+    files = sorted((REPO / "schemas").glob("*.schema.json"))
+    assert len(files) == 6
+    for f in files:
+        Draft202012Validator.check_schema(json.loads(f.read_text(encoding="utf-8")))
+
+
+def test_dates_non_guillemetees_acceptees(repo: Path) -> None:
+    # eol, observed, due, last_review sont écrites sans guillemets dans le jeu valide.
+    text = (repo / ASSETS_P1).read_text(encoding="utf-8")
+    assert "eol: 2029-10-13" in text and "observed: 2026-12-01" in text
+    assert validate_all(repo) == []
+
+
+def test_avertissements_journalises(repo: Path, caplog: pytest.LogCaptureFixture) -> None:
+    replace(repo, REMED, "asset_id: ter-dc01", "asset_id: fantome")
+    with caplog.at_level(logging.WARNING, logger="secveille.validate"):
+        assert validate_all(repo) == []
+    assert any("fantome" in r.getMessage() for r in caplog.records)
+
+
+# ---------------------------------------------------------------- erreurs de format et de valeur
+
+CASES = [
+    # (fichier, ancien texte, nouveau texte, morceaux attendus dans les erreurs)
+    (ASSETS_P1, "confidence: confirmed", "confidence: sur",
+     ["inventory/assets/paris-1.yml", "équipement ter-dc01", "components[0].confidence",
+      "valeur 'sur' inconnue, attendu confirmed, declared ou assumed"]),
+    (ASSETS_P1, "criticality: 4", "criticality: 9", ["équipement ter-dc01", "criticality", "entre 1 et 5"]),
+    (ASSETS_P1, "criticality: 4", "criticality: 3.5", ["criticality", "doit être un nombre entier"]),
+    (ASSETS_P1, "kind: server\n    role", "kind: serveur\n    role", ["kind", "valeur 'serveur' inconnue"]),
+    (ASSETS_P1, "    criticality: 4\n", "", ["équipement ter-dc01", "clé obligatoire absente : 'criticality'"]),
+    (ASSETS_P1, "patchable: true", "patchabel: true", ["clé inconnue 'patchabel'", "faute de frappe pour 'patchable'"]),
+    (ASSETS_P1, "patchable: true", "patchable: peut-etre", ["patchable", "valeur 'peut-etre' inconnue", "true, false ou unknown"]),
+    (ASSETS_P1, "internet_exposed: false", 'internet_exposed: "non"', ["internet_exposed", "true ou false"]),
+    (ASSETS_P1, "purdue: 3.5", "purdue: 6", ["purdue", "valeur '6' inconnue"]),
+    (ASSETS_P1, 'version: "2022"', "version: 2022", ["components[0].version", "du texte", "guillemets"]),
+    (ASSETS_P1, "vendor: microsoft", "vendor: Microsoft", ["components[0].vendor", "minuscules"]),
+    (ASSETS_P1, '"cpe:2.3:o:microsoft:windows_server_2022:-:*:*:*:*:*:*:*"', '"cpe:2.3:o:microsoft"', ["components[0].cpe", "CPE 2.3 complet"]),
+    (ASSETS_P1, "eol: 2029-10-13", 'eol: "13/10/2029"', ["eol", "date ISO 8601"]),
+    (ASSETS_P1, "observed: 2026-12-01", 'observed: "2026-02-30"', ["components[0].observed", "date ISO 8601"]),
+    (ASSETS_P1, "ter-dc01.paris-1.hydroter.co", "ter dc01", ["interfaces[0].fqdn", "sans espace"]),
+    (ASSETS_P1, "id: ter-dc01", "id: Ter-DC01", ["id", "identifiant en minuscules"]),
+    (ASSETS_N4, "confidence: declared", "confidence: declared, extra: 1", ["inventory/assets/normandy-4.yml"]),
+    (ACTORS, "likelihood: 4", "likelihood: 7", ["acteur ransomware-opportuniste", "likelihood", "entre 1 et 5"]),
+    (ACTORS, "type: ransomware", "type: malware", ["type", "valeur 'malware' inconnue"]),
+    (ACTORS, "status: draft", "status: brouillon", ["status", "draft ou validated"]),
+    (ACTORS, "techniques: [T0855, T1190]", "techniques: [0855]", ["techniques[0]", "MITRE ATT&CK"]),
+    (ACTORS, "exploited_cves: [CVE-2023-6448]", "exploited_cves: [cve-2023-6448]", ["exploited_cves[0]", "majuscules"]),
+    (ACTORS, "[microsoft:windows_server, fortinet:fortios]", "[microsoft]", ["products[0]", "vendor:product"]),
+    (ACTORS, "asset_kinds: [server, workstation]", "asset_kinds: [serveur]", ["asset_kinds[0]", "inconnue"]),
+    (ACTORS, "vectors: [remote_access, it_to_ot]", "vectors: [wifi]", ["vectors[0]", "inconnue"]),
+    (ACTORS, "last_review: 2026-12-10", "last_review: hier", ["last_review", "date ISO 8601"]),
+    (ACTORS, "id: hacktivistes-ics", "id: ransomware-opportuniste", ["acteur", "déjà utilisé"]),
+    (ACTORS, 'sources: ["https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-335a"]', "sources: []",
+     ["acteur hacktivistes-ics", "au moins une source"]),
+    (ACTORS, "    name: \"Groupes ransomware\"\n", "", ["clé obligatoire absente : 'name'"]),
+    (REMED, "status: planned", "status: fait", ["status", "valeur 'fait' inconnue", "open, planned, mitigated, patched, accepted ou not_applicable"]),
+    (REMED, "due: 2026-12-20", 'due: "bientot"', ["entrée n°1 (CVE-2024-0001, ter-dc01)", "due", "date ISO 8601"]),
+    (RISK, "kev_cisa: 40", "kev_cisa: -5", ["scoring.exploitation.kev_cisa", "trop petite"]),
+    (RISK, "thresholds:", "threshold:", ["clé inconnue 'threshold'", "faute de frappe pour 'thresholds'"]),
+    (RISK, "ot-site: 5", "ot_site: 5", ["clé inconnue 'ot_site'"]),
+    (RISK, "elevee: 60", "elevee: 85", ["les seuils doivent décroître", "elevee (85)"]),
+    (RISK, "elevee: 60", "elevee: 160", ["thresholds.elevee", "entre 0 et 100"]),
+    (RISK, "min: 0.10", "min: 0.90", ["les paliers EPSS", "du plus haut seuil au plus bas"]),
+    (RISK, "min: 0.50", "min: 50", ["epss[0].min", "entre 0 et 1"]),
+    (RISK, "ot_domains: [industrial, ot-site]", "ot_domains: [industrial, ot]", ["ot_domains[1]", "valeur 'ot' inconnue"]),
+    (RISK, "target_days: 7", "target_days: sept", ["remediation_policy.it.critique.target_days", "nombre entier"]),
+    (RISK, "schema_version: 1", "schema_version: 2", ["schema_version", "valeur '2' inconnue"]),
+    (SOURCES, 'url: "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"', 'url: ""',
+     ["source kev-cisa", "source activée sans adresse"]),
+    (SOURCES, 'url: "https://www.cisa.gov', 'url: "http://www.cisa.gov', ["source kev-cisa", "url", "https://"]),
+    (SOURCES, "id: certfr", "id: kev-cisa", ["déjà utilisé par la source n°1"]),
+    (SOURCES, "enabled: true\n    url", "enabled: oui\n    url", ["enabled", "true ou false"]),
+    (SOURCES, "api_key_env: NVD_API_KEY", "api_key_env: nvd-api-key", ["api_key_env", "majuscules"]),
+    (SOURCES, "refresh_hours: 12", "refresh_hours: 0", ["refresh_hours"]),
+    (SITES, 'site: normandy-4, name: "Process LAN"', 'site: normandie-4, name: "Process LAN"', ["zone n4-process", "site 'normandie-4' inconnu"]),
+    (SITES, "cidr: 10.101.22.0/24", "cidr: 10.101.22.5/24", ["zone p1-ter-admin", "cidr", "bits d'hôte"]),
+    (SITES, "cidr: 10.101.22.0/24", "cidr: dix-point-un", ["cidr", "invalide"]),
+    (SITES, "vlan: 212", "vlan: 5000", ["zone p1-ter-admin", "vlan", "entre 1 et 4094"]),
+    (SITES, "domain: it,", "domain: lan,", ["domain", "valeur 'lan' inconnue", "internet, exchange, security, it, industrial ou ot-site"]),
+    (SITES, "id: p1-ind-z1", "id: p1-ter-admin", ["zone", "déjà utilisé"]),
+    (SITES, "id: normandy-4", "id: paris-1", ["site", "déjà utilisé"]),
+]
+
+
+@pytest.mark.parametrize("rel,old,new,expected", CASES, ids=[f"{c[0].split('/')[-1]}:{i}" for i, c in enumerate(CASES)])
+def test_erreurs(repo: Path, rel: str, old: str, new: str, expected: list[str]) -> None:
+    replace(repo, rel, old, new)
+    errors = validate_all(repo)
+    assert errors, "une erreur était attendue"
+    text = "\n".join(errors)
+    for piece in expected:
+        assert piece in text, f"'{piece}' absent de :\n{text}"
+
+
+# ---------------------------------------------------------------- cohérence croisée
+
+
+def test_site_inconnu(repo: Path) -> None:
+    replace(repo, ASSETS_P1, "site: paris-1\n    kind: server\n    role", "site: pariss-1\n    kind: server\n    role")
+    assert "équipement ter-dc01, site : site 'pariss-1' inconnu dans inventory/sites.yml" in errors_text(repo)
+
+
+def test_zone_inconnue(repo: Path) -> None:
+    replace(repo, ASSETS_P1, "zone: p1-ter-admin", "zone: p1-ter-adm")
+    text = errors_text(repo)
+    assert "interfaces[0].zone" in text and "zone 'p1-ter-adm' inconnue" in text
+
+
+def test_ip_hors_cidr(repo: Path) -> None:
+    replace(repo, ASSETS_P1, "ip: 10.101.22.37", "ip: 10.101.23.37")
+    text = errors_text(repo)
+    assert "interfaces[0].ip" in text and "hors du réseau 10.101.22.0/24" in text
+
+
+def test_ip_invalide(repo: Path) -> None:
+    replace(repo, ASSETS_P1, "ip: 10.101.22.37", "ip: 10.101.22.999")
+    assert "adresse IP '10.101.22.999' invalide" in errors_text(repo)
+
+
+def test_ip_sans_cidr_connu_acceptee(repo: Path) -> None:
+    """Zone sans CIDR : aucune vérification d'appartenance."""
+    replace(repo, ASSETS_P1, "{ zone: p1-ter-admin, vlan: 212, ip: 10.101.22.37,", "{ zone: p1-sans-plan, ip: 192.168.1.5,")
+    assert validate_all(repo) == []
+
+
+def test_ip_en_double_dans_la_zone(repo: Path) -> None:
+    replace(repo, ASSETS_P1, "{ zone: p1-ind-z1, ip: 10.101.31.52 }", "{ zone: p1-ter-admin, ip: 10.101.22.37 }")
+    assert "déjà utilisée dans la zone 'p1-ter-admin' par l'équipement 'ter-dc01'" in errors_text(repo)
+
+
+def test_reachable_from_inconnu(repo: Path) -> None:
+    replace(repo, ASSETS_P1, "reachable_from: [ p1-ind-z1 ]", "reachable_from: [ p1-nope ]")
+    text = errors_text(repo)
+    assert "reachable_from[0]" in text and "zone 'p1-nope' inconnue" in text
+
+
+def test_id_equipement_en_double_entre_fichiers(repo: Path) -> None:
+    replace(repo, ASSETS_N4, "id: plc-n4-01", "id: ter-dc01")
+    text = errors_text(repo)
+    # normandy-4.yml est lu avant paris-1.yml : l'erreur est signalée sur le second fichier lu.
+    assert "inventory/assets/paris-1.yml" in text
+    assert "identifiant 'ter-dc01' déjà utilisé (inventory/assets/normandy-4.yml" in text
+
+
+def test_id_composant_en_double(repo: Path) -> None:
+    replace(repo, ASSETS_P1, "id: inconnu", "id: os")
+    text = errors_text(repo)
+    assert "components[1].id" in text and "composant 'os' déjà utilisé" in text
+
+
+def test_remediation_en_double(repo: Path) -> None:
+    append(repo, REMED, "  - { vuln_id: CVE-2024-0001, asset_id: ter-dc01, status: open }\n")
+    assert "le couple CVE-2024-0001 / ter-dc01 existe déjà (entrée n°1)" in errors_text(repo)
+
+
+# ---------------------------------------------------------------- avertissements
+
+
+@pytest.mark.parametrize(
+    "rel,old,new,expected",
+    [
+        (REMED, "asset_id: ter-dc01", "asset_id: fantome", "équipement 'fantome' absent de l'inventaire"),
+        (REMED, "vuln_id: CVE-2024-0001", "vuln_id: cve-2024-0001", "en majuscules"),
+        (ASSETS_P1, "vlan: 212", "vlan: 213", "VLAN 213 différent de celui de la zone 'p1-ter-admin' (212)"),
+        (ASSETS_P1, "observed: 2026-12-01", "observed: null", "confidence 'confirmed' sans date de relevé"),
+        (ASSETS_P1, "vendor: microsoft", "vendor: null", "éditeur (vendor) absent"),
+        (ASSETS_N4, "zone: n4-process", "zone: p1-ind-z1", "appartient au site 'paris-1'"),
+        (RISK, "{ A: 1.0, B: 0.7, C: 0.4 }", "{ A: 0.5, B: 0.7, C: 0.4 }", "A >= B >= C"),
+        (SOURCES, "stale_after_hours: 48", "stale_after_hours: 6", "toujours signalée en retard"),
+    ],
+)
+def test_avertissements_sans_erreur(repo: Path, rel: str, old: str, new: str, expected: str) -> None:
+    replace(repo, rel, old, new)
+    errors, warnings = validate_report(repo)
+    assert errors == [] or rel == ASSETS_N4  # la zone d'un autre site déclenche aussi une VLAN/IP éventuelle
+    assert any(expected in w for w in warnings), warnings
+
+
+# ---------------------------------------------------------------- YAML qui parse mal
+
+
+def overlay(root: Path, case: str) -> None:
+    src = FIXTURES / "invalid" / case
+    for f in src.rglob("*"):
+        if f.is_file():
+            dest = root / f.relative_to(src)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(f, dest)
+
+
+def test_tabulation(repo: Path) -> None:
+    overlay(repo, "tabulation")
+    text = errors_text(repo)
+    assert "inventory/assets/paris-1.yml, ligne 3" in text and "tabulation interdite" in text
+
+
+def test_date_impossible(repo: Path) -> None:
+    overlay(repo, "date-impossible")
+    text = errors_text(repo)
+    assert "remediation/status.yml, ligne 5" in text and "due" in text and "date ISO 8601" in text
+
+
+def test_cle_en_double(repo: Path) -> None:
+    overlay(repo, "cle-en-double")
+    text = errors_text(repo)
+    assert "cti/actors.yml, ligne 7" in text and "clé 'likelihood' écrite deux fois" in text
+
+
+def test_fichier_vide(repo: Path) -> None:
+    overlay(repo, "fichier-vide")
+    assert "config/sources.yml : fichier vide" in errors_text(repo)
+
+
+def test_guillemet_non_ferme(repo: Path) -> None:
+    overlay(repo, "yaml-non-ferme")
+    text = errors_text(repo)
+    assert "config/sources.yml, ligne" in text
+
+
+def test_fichier_manquant(repo: Path) -> None:
+    (repo / ACTORS).unlink()
+    assert "cti/actors.yml : fichier introuvable" in errors_text(repo)
+
+
+def test_inventaire_absent(repo: Path) -> None:
+    shutil.rmtree(repo / "inventory" / "assets")
+    assert "inventory/assets/ : aucun fichier" in errors_text(repo)
+
+
+def test_encodage_invalide(repo: Path) -> None:
+    (repo / SITES).write_bytes(b"sites: [\xe9]\n")
+    assert "inventory/sites.yml : lecture impossible" in errors_text(repo)
+
+
+def test_racine_du_mauvais_type(repo: Path) -> None:
+    (repo / ACTORS).write_text("- id: x\n", encoding="utf-8")
+    text = errors_text(repo)
+    assert "cti/actors.yml" in text and "doit être un bloc" in text
+
+
+def test_liste_vide_au_lieu_de_null(repo: Path) -> None:
+    (repo / REMED).write_text("items:\n", encoding="utf-8")
+    text = errors_text(repo)
+    assert "remediation/status.yml" in text and "items" in text and "une liste" in text
+
+
+# ---------------------------------------------------------------- ligne de commande
+
+
+def test_cli_validate(repo: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    assert cli_main(["--root", str(repo), "validate"]) == 0
+    assert "Validation : OK" in capsys.readouterr().out
+    replace(repo, ASSETS_P1, "confidence: confirmed", "confidence: sur")
+    assert cli_main(["--root", str(repo), "validate"]) == 1
+    assert "ERREUR : inventory/assets/paris-1.yml" in capsys.readouterr().err

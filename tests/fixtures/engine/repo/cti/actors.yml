@@ -1,0 +1,41 @@
+actors:
+  - id: a-cve
+    name: "Acteur par CVE"
+    type: state
+    status: validated
+    targets: { sectors: [], products: [], asset_kinds: [] }
+    vectors: []
+    exploited_cves: [CVE-2024-0004]
+    likelihood: 3
+  - id: a-prod
+    name: "Acteur par produit"
+    type: ransomware
+    status: draft
+    targets: { sectors: [], products: ["Fortinet:FortiOS"], asset_kinds: [] }
+    vectors: []
+    exploited_cves: []
+    likelihood: 4
+  - id: a-kind
+    name: "Acteur par type d'equipement"
+    type: state
+    status: draft
+    targets: { sectors: [], products: [], asset_kinds: [plc] }
+    vectors: []
+    exploited_cves: []
+    likelihood: 2
+  - id: a-remote
+    name: "Acteur par acces distant"
+    type: hacktivist
+    status: draft
+    targets: { sectors: [], products: [], asset_kinds: [] }
+    vectors: [remote_access]
+    exploited_cves: []
+    likelihood: 3
+  - id: a-none
+    name: "Acteur sans cible"
+    type: insider
+    status: draft
+    targets: { sectors: [], products: [], asset_kinds: [] }
+    vectors: [insider]
+    exploited_cves: []
+    likelihood: 1

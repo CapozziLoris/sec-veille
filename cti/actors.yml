@@ -1,0 +1,133 @@
+# Acteurs de menace (CTI). Fichier alimenté par l'équipe CTI : voir cti/README.md.
+# Les entrées ci-dessous sont une AMORCE (status: draft) à valider et compléter par la CTI.
+# Aucune valeur n'est reprise telle quelle sans source : renseigner `sources` à la validation.
+#
+# Lien avec les détections (voir docs/CONTRAT.md, « Acteurs ») : un acteur est rattaché à une détection si
+#  - la CVE est dans exploited_cves, ou
+#  - le produit du composant est dans targets.products (vendor:product, minuscules), ou
+#  - le type d'équipement est dans targets.asset_kinds, ou
+#  - l'équipement est joignable par un de ses vecteurs (vectors) : remote_access, supply_chain, it_to_ot, usb, insider.
+# likelihood (1 à 5) : probabilité qu'il nous cible. Modifiable à chaque revue de risque.
+
+actors:
+  - id: ransomware-opportuniste
+    name: "Groupes ransomware (opportunistes)"
+    type: ransomware
+    status: draft
+    motivation: "Gain financier : chiffrement et extorsion, y compris de sites industriels"
+    targets:
+      sectors: [manufacturing, chemical, energy]
+      products: [microsoft:windows_server, microsoft:active_directory, fortinet:fortios, ivanti:connect_secure]
+      asset_kinds: [server, workstation]
+    vectors: [remote_access, it_to_ot]
+    techniques: []
+    exploited_cves: []
+    likelihood: 4
+    sources: []
+    last_review: null
+    note: "Pivot IT vers OT typique : AD, VPN et bastions exposés. À préciser par la CTI avec des familles nommées."
+
+  - id: sandworm
+    name: "Sandworm"
+    aliases: []
+    type: state
+    status: draft
+    motivation: "Sabotage et perturbation d'infrastructures énergétiques"
+    targets:
+      sectors: [energy]
+      products: []
+      asset_kinds: [plc, hmi, server]
+    vectors: [it_to_ot, supply_chain]
+    techniques: []
+    exploited_cves: []
+    likelihood: 2
+    sources: []
+    last_review: null
+    note: "À documenter : malwares ICS connus et CVE associées (CTI)."
+
+  - id: volt-typhoon
+    name: "Volt Typhoon"
+    aliases: []
+    type: state
+    status: draft
+    motivation: "Prépositionnement discret dans des infrastructures critiques"
+    targets:
+      sectors: [energy, water, transport]
+      products: [fortinet:fortios, ivanti:connect_secure, cisco:ios_xe]
+      asset_kinds: [firewall, switch]
+    vectors: [remote_access]
+    techniques: []
+    exploited_cves: []
+    likelihood: 2
+    sources: []
+    last_review: null
+    note: "Équipements de bordure et comptes valides. À compléter par la CTI."
+
+  - id: xenotime
+    name: "XENOTIME"
+    aliases: [TRITON]
+    type: state
+    status: draft
+    motivation: "Attaque des systèmes instrumentés de sécurité (safety)"
+    targets:
+      sectors: [oil-gas, chemical]
+      products: []
+      asset_kinds: [safety-plc, workstation]
+    vectors: [it_to_ot, supply_chain]
+    techniques: []
+    exploited_cves: []
+    likelihood: 2
+    sources: []
+    last_review: null
+    note: "Pertinent pour l'unité safety de Normandy-4 : impact maximal si la sécurité est contournée."
+
+  - id: hacktivistes-ics
+    name: "Hacktivistes ciblant les équipements industriels exposés"
+    type: hacktivist
+    status: draft
+    motivation: "Visibilité et revendication politique : HMI et automates exposés, mots de passe par défaut"
+    targets:
+      sectors: [water, energy, manufacturing]
+      products: [unitronics:vision]
+      asset_kinds: [plc, hmi]
+    vectors: [remote_access]
+    techniques: []
+    exploited_cves: [CVE-2023-6448]
+    likelihood: 2
+    sources: []
+    last_review: null
+    note: "Faible si aucun équipement n'est exposé sur Internet (à vérifier avec Shodan)."
+
+  - id: prestataire-maintenance
+    name: "Compromission via prestataire ou accès de maintenance"
+    type: supply-chain
+    status: draft
+    motivation: "Rebond depuis un intégrateur, un éditeur ou un accès distant de maintenance"
+    targets:
+      sectors: [manufacturing, chemical, energy]
+      products: []
+      asset_kinds: [workstation, hmi, plc]
+    vectors: [supply_chain, remote_access, usb]
+    techniques: []
+    exploited_cves: []
+    likelihood: 3
+    sources: []
+    last_review: null
+    note: "Poste d'ingénierie et LAN maintenance de Normandy-4."
+
+  - id: initie
+    name: "Malveillance ou erreur d'un initié"
+    type: insider
+    status: draft
+    motivation: "Sabotage, erreur de manipulation, contournement"
+    targets:
+      sectors: []
+      products: []
+      asset_kinds: [plc, hmi, safety-plc, workstation]
+    vectors: [insider, usb]
+    techniques: []
+    exploited_cves: []
+    likelihood: 2
+    sources: []
+    last_review: null
+    note: ""

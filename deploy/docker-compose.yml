@@ -1,0 +1,75 @@
+# À lancer depuis la VM avec :
+#   docker compose -f /opt/sec-veille/deploy/docker-compose.yml --env-file /opt/sec-veille/.env <commande>
+# Les chemins relatifs ci-dessous partent du dossier deploy/.
+
+name: sec-veille
+
+x-logging: &journal
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  # Régénère le site. À la demande : docker compose ... run --rm builder   (commande « all »)
+  builder:
+    profiles: ["builder"]
+    image: sec-veille-builder:local
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      args:
+        HTTPS_PROXY: ${HTTPS_PROXY:-}
+        HTTP_PROXY: ${HTTP_PROXY:-}
+        NO_PROXY: ${NO_PROXY:-}
+    environment:
+      HTTPS_PROXY: ${HTTPS_PROXY:-}
+      HTTP_PROXY: ${HTTP_PROXY:-}
+      NO_PROXY: ${NO_PROXY:-}
+      NVD_API_KEY: ${NVD_API_KEY:-}
+      SECVEILLE_LOG_LEVEL: ${SECVEILLE_LOG_LEVEL:-DEBUG}
+      # Le code du dépôt (déjà à jour après git pull) passe avant celui de l'image :
+      # pas de reconstruction d'image à chaque modification du code.
+      PYTHONPATH: /repo/src
+      HOME: /tmp
+    volumes:
+      - ..:/repo:ro
+      - ../data:/repo/data
+      - ../site:/repo/site
+    tmpfs:
+      - /tmp
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *journal
+
+  # Sert site/ en lecture seule, avec mot de passe :
+  #  - HTTPS sur le port 443 (certificat de l'autorité interne de Caddy) pour les accès depuis les bastions ;
+  #  - HTTP sur 127.0.0.1:8080 seulement, pour le tunnel Cloudflare (cloudflared sur la même VM : http://localhost:8080).
+  web:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "443:443"
+      - "127.0.0.1:8080:8080"
+    environment:
+      SITE_HOST: ${SITE_HOST:?renseigner SITE_HOST dans /opt/sec-veille/.env}
+      WEB_USER: ${WEB_USER:?renseigner WEB_USER dans /opt/sec-veille/.env}
+      WEB_PASSWORD_HASH: ${WEB_PASSWORD_HASH:?renseigner WEB_PASSWORD_HASH dans /opt/sec-veille/.env}
+      CADDY_LOG_LEVEL: ${CADDY_LOG_LEVEL:-DEBUG}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../site:/srv/site:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    logging: *journal
+
+volumes:
+  caddy_data:     # contient l'autorité interne : à conserver pour que les navigateurs gardent leur confiance
+  caddy_config:

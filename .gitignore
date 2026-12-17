@@ -1,0 +1,19 @@
+# Environnement local
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# Générés (reconstruits à chaque exécution, jamais commités)
+data/
+site/
+
+# Secrets et configuration de la machine
+.env
+*.key
+*.pem
+*.token
+
+# Contexte du TP (contient des identifiants du lab : ne jamais commiter)
+contexte/

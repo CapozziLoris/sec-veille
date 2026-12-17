@@ -1,0 +1,7 @@
+actors:
+  - id: initie
+    name: "Initié"
+    type: insider
+    status: draft
+    likelihood: 2
+    likelihood: 5

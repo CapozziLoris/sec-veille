@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_macros.html" import counts_line %}
+{% block content %}
+<h1>Acteurs de menace</h1>
+{% if not m.actors %}
+<div class="notice notice-info" role="note"><p><strong>Aucun acteur défini.</strong> Les acteurs se renseignent dans <code>cti/actors.yml</code> (voir l'<a href="{{ rel }}aide.html">aide</a>).</p></div>
+{% else %}
+<p class="lead">Les acteurs viennent de la CTI. Un acteur « à valider » est une amorce : il compte dans le score mais reste à confirmer. La vraisemblance (1 à 5) pilote une partie du score.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Liste des acteurs">
+<table class="data">
+  <caption>Acteurs de menace ({{ m.actors|length }})</caption>
+  <thead>
+    <tr><th scope="col">Acteur</th><th scope="col">Type</th><th scope="col">Statut</th><th scope="col">Vraisemblance</th><th scope="col">Vecteurs</th><th scope="col">Dernière revue</th><th scope="col">Détections visées</th></tr>
+  </thead>
+  <tbody>
+{% for ac in m.actors %}
+    <tr>
+      <th scope="row"><a href="{{ rel }}{{ ac.href }}">{{ ac.name }}</a></th>
+      <td>{{ ac.get('type')|atype }}</td>
+      <td><span class="badge actor-{{ ac.status }}">{{ ac.status|astatus }}</span></td>
+      <td>{{ ac.get('likelihood')|dash }} sur 5</td>
+      <td>{% for v in ac.vectors %}{{ v|vector }}{% if not loop.last %}, {% endif %}{% else %}aucun{% endfor %}</td>
+      <td>{{ ac.get('last_review')|dash('jamais') }}</td>
+      <td>{{ ac.summary.total }}{% if ac.summary.open %} ({{ counts_line(ac.summary) }}){% endif %}</td>
+    </tr>
+{% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}

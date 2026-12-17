@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% set r = m.risk %}
+{% set sc = r.get('scoring') or {} %}
+{% block content %}
+<h1>Paramètres de risque en vigueur</h1>
+{% if not r %}
+<div class="notice notice-info" role="note"><p><strong>Aucun paramètre lu.</strong> Le fichier <code>config/risk.yml</code> est absent ou illisible. Le moteur utilise alors ses valeurs par défaut.</p></div>
+{% else %}
+<p class="lead">Ces valeurs viennent de <code>config/risk.yml</code>. Elles se modifient sans toucher au code, par exemple après une analyse de risque de l'autre service. Le score d'une détection va de 0 à 100 : (exploitation + sévérité + criticité + exposition + acteurs) x multiplicateur de pertinence.</p>
+
+<section aria-labelledby="h-meta">
+  <h2 id="h-meta">Dernière modification</h2>
+  <dl class="facts">
+    <dt>Date</dt><dd>{{ r.get('updated')|dash }}</dd>
+    <dt>Par</dt><dd>{{ r.get('updated_by')|dash }}</dd>
+    <dt>Raison</dt><dd>{{ r.get('reason')|dash }}</dd>
+  </dl>
+</section>
+
+<section aria-labelledby="h-seuils">
+  <h2 id="h-seuils">Seuils de priorité</h2>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Seuils">
+  <table class="data">
+    <caption>Score minimum pour chaque priorité (en dessous : faible)</caption>
+    <thead><tr><th scope="col">Priorité</th><th scope="col">Score minimum</th></tr></thead>
+    <tbody>
+{% for p in ['critique', 'elevee', 'moyenne'] %}
+      <tr><th scope="row">{{ p|prio }}</th><td>{{ (r.get('thresholds') or {}).get(p)|dash }}</td></tr>
+{% endfor %}
+      <tr><th scope="row">Faible</th><td>en dessous des seuils précédents</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section aria-labelledby="h-score">
+  <h2 id="h-score">Barème du score</h2>
+  {% set ex = sc.get('exploitation') or {} %}
+  {% set sv = sc.get('severity') or {} %}
+  {% set sa = sc.get('asset') or {} %}
+  {% set se = sc.get('exposure') or {} %}
+  {% set sac = sc.get('actors') or {} %}
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Barème">
+  <table class="data">
+    <caption>Points par terme</caption>
+    <thead><tr><th scope="col">Terme</th><th scope="col">Paramètre</th><th scope="col">Valeur</th></tr></thead>
+    <tbody>
+      <tr><th scope="row" rowspan="{{ 3 + (ex.get('epss') or [])|length }}">Exploitation</th><td>Présent dans le KEV de la CISA</td><td>{{ ex.get('kev_cisa')|dash }}</td></tr>
+      <tr><td>Présent dans le KEV de l'ENISA</td><td>{{ ex.get('kev_enisa')|dash }}</td></tr>
+      <tr><td>Utilisé par des ransomwares (s'ajoute)</td><td>{{ ex.get('ransomware_known')|dash }}</td></tr>
+{% for t in ex.get('epss') or [] %}
+      <tr><td>EPSS à partir de {{ t.get('min')|num }}</td><td>{{ t.get('points')|dash }}</td></tr>
+{% endfor %}
+      <tr><th scope="row" rowspan="2">Sévérité</th><td>Points par point de CVSS</td><td>{{ sv.get('cvss_points_per_unit')|dash }}</td></tr>
+      <tr><td>Plafond</td><td>{{ sv.get('cvss_max_points')|dash }}</td></tr>
+      <tr><th scope="row" rowspan="2">Criticité de l'équipement</th><td>Points par niveau de criticité (1 à 5)</td><td>{{ sa.get('criticality_points_per_level')|dash }}</td></tr>
+      <tr><td>Bonus si lié à la sécurité des personnes</td><td>{{ sa.get('safety_related_bonus')|dash }}</td></tr>
+      <tr><th scope="row" rowspan="{{ 2 + (se.get('reachable_from_domain') or {})|length }}">Exposition</th><td>Exposé sur Internet</td><td>{{ se.get('internet_exposed')|dash }}</td></tr>
+{% for dom, pts in (se.get('reachable_from_domain') or {}).items() %}
+      <tr><td>Joignable depuis une zone du domaine {{ dom|domain }}</td><td>{{ pts }}</td></tr>
+{% endfor %}
+      <tr><td>Plafond</td><td>{{ se.get('cap')|dash }}</td></tr>
+      <tr><th scope="row" rowspan="2">Acteurs de menace</th><td>Points par niveau de vraisemblance (acteur le plus haut)</td><td>{{ sac.get('points_per_likelihood_level')|dash }}</td></tr>
+      <tr><td>Plafond</td><td>{{ sac.get('cap')|dash }}</td></tr>
+      <tr><th scope="row" rowspan="3">Multiplicateur de pertinence</th><td>A, touché</td><td>{{ (sc.get('relevance_multiplier') or {}).get('A')|dash }}</td></tr>
+      <tr><td>B, à vérifier</td><td>{{ (sc.get('relevance_multiplier') or {}).get('B')|dash }}</td></tr>
+      <tr><td>C, mention</td><td>{{ (sc.get('relevance_multiplier') or {}).get('C')|dash }}</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section aria-labelledby="h-pol">
+  <h2 id="h-pol">Politique de remédiation</h2>
+  <p>Délais cibles et consignes affichés par priorité et par contexte. Ils sont indicatifs : l'outil n'applique rien. Un équipement non patchable reçoit toujours la mesure compensatoire d'abord, puis un correctif à planifier à l'arrêt.</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Politique de remédiation">
+  <table class="data">
+    <caption>Délai cible et consigne par contexte et priorité</caption>
+    <thead><tr><th scope="col">Contexte</th><th scope="col">Priorité</th><th scope="col">Délai cible (jours)</th><th scope="col">Consigne</th></tr></thead>
+    <tbody>
+{% for ctx in ['it', 'ot'] %}
+{% for p in ['critique', 'elevee', 'moyenne', 'faible'] %}
+{% set e = ((r.get('remediation_policy') or {}).get(ctx) or {}).get(p) or {} %}
+      <tr><th scope="row">{{ ctx|upper }}</th><td>{{ p|prio }}</td><td>{{ e.get('target_days')|dash('pas de délai chiffré') }}</td><td>{{ e.get('note')|dash('') }}</td></tr>
+{% endfor %}
+{% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p>Domaines de zone considérés comme OT : {{ (r.get('ot_domains') or [])|map('domain')|join(', ') if r.get('ot_domains') else 'non définis' }}.</p>
+</section>
+{% endif %}
+{% endblock %}

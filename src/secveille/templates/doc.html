@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="crumbs"><a href="{{ rel }}aide.html">Aide</a> / docs/{{ d.name }}</p>
+<h1>{{ d.title }}</h1>
+<article class="doc">
+{{ body|safe }}
+</article>
+{% endblock %}

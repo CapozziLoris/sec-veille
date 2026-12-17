@@ -1,0 +1,45 @@
+# Site statique de sec-veille, deux entrées vers le même contenu, toutes deux avec mot de passe :
+#  1. {$SITE_HOST} : HTTPS avec le certificat de l'autorité interne de Caddy (accès depuis les bastions) ;
+#  2. :8080 : HTTP, publié uniquement sur 127.0.0.1 de la VM (voir docker-compose.yml). Sert de cible
+#     au tunnel Cloudflare : le tunnel chiffre le trajet public, ce port n'est pas joignable depuis le réseau.
+# Journaux : niveau réglé par CADDY_LOG_LEVEL (DEBUG au début, INFO ensuite), accès écrits sur la sortie standard.
+{
+	admin off
+	auto_https disable_redirects
+	log {
+		output stdout
+		level {$CADDY_LOG_LEVEL:INFO}
+	}
+}
+
+(site) {
+	basic_auth {
+		{$WEB_USER} {$WEB_PASSWORD_HASH}
+	}
+
+	root * /srv/site
+	file_server
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy no-referrer
+		Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:"
+		-Server
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}
+
+{$SITE_HOST} {
+	tls internal
+	import site
+}
+
+:8080 {
+	import site
+}

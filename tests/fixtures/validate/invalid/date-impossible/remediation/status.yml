@@ -1,0 +1,5 @@
+items:
+  - vuln_id: CVE-2024-0001
+    asset_id: ter-dc01
+    status: planned
+    due: 2026-13-45

@@ -1,0 +1,8 @@
+sites:
+  - { id: site-a,  name: "Site A (IT)",  in_lab: true }
+  - { id: site-ot, name: "Site OT",      in_lab: true }
+zones:
+  - { id: z-inet, site: site-a,  name: "Internet",   domain: internet,   cidr: 192.0.2.0/24 }
+  - { id: z-it,   site: site-a,  name: "IT",         domain: it,         cidr: 10.0.1.0/24 }
+  - { id: z-ind,  site: site-a,  name: "Industriel", domain: industrial, cidr: 10.0.2.0/24 }
+  - { id: z-ot,   site: site-ot, name: "Process",    domain: ot-site,    cidr: 10.9.1.0/24 }

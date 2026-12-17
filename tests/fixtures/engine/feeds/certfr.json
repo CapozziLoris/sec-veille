@@ -1,0 +1,16 @@
+{
+  "source": "certfr",
+  "fetched_at": "2026-12-17T09:00:00Z",
+  "ok": true,
+  "error": null,
+  "count": 1,
+  "records": [
+    {
+      "id": "CERTFR-2024-AVI-0001", "aliases": [], "source_ids": {"certfr": "CERTFR-2024-AVI-0001"},
+      "title": "Multiples vulnerabilites dans Fortinet FortiOS",
+      "cvss": null,
+      "affected": [{"vendor": "fortinet", "product": "fortios", "text": "Fortinet FortiOS"}],
+      "references": [{"source": "certfr", "id": "CERTFR-2024-AVI-0001", "url": "https://cert.example/AVI-0001"}]
+    }
+  ]
+}

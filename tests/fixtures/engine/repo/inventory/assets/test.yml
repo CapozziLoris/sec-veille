@@ -1,0 +1,76 @@
+assets:
+  - id: srv-it01
+    name: "Serveur IT"
+    site: site-a
+    kind: server
+    interfaces: [ { zone: z-it, ip: 10.0.1.10 } ]
+    criticality: 3
+    patchable: true
+    reachable_from: [ z-inet ]
+    components:
+      - { id: os,  type: os,          vendor: microsoft, product: windows_server, version: "2022", source: manual, confidence: confirmed, observed: "2026-12-01" }
+      - { id: web, type: application, vendor: apache,    product: http_server,    version: null,   source: docs,   confidence: assumed }
+      - { id: old, type: application, vendor: acme,      product: widget,         version: "1.0",  source: manual, confidence: confirmed, observed: "2025-01-01" }
+
+  - id: fw-edge
+    name: "Pare-feu de bordure"
+    site: site-a
+    kind: firewall
+    interfaces: [ { zone: z-it, ip: 10.0.1.1 } ]
+    criticality: 5
+    patchable: unknown
+    internet_exposed: true
+    components:
+      # identité fournie uniquement par le CPE complet
+      - { id: firmware, type: firmware, vendor: null, product: null, version: null, cpe: "cpe:2.3:o:fortinet:fortios:7.0.5:*:*:*:*:*:*:*", source: manual, confidence: confirmed, observed: "2026-12-10" }
+
+  - id: plc-ot01
+    name: "Automate OT"
+    site: site-ot
+    kind: plc
+    interfaces: [ { zone: z-ot, ip: 10.9.1.21 } ]
+    criticality: 5
+    safety_related: true
+    patchable: false
+    reachable_from: [ z-ind ]
+    components:
+      - { id: firmware, type: firmware, vendor: siemens, product: simatic_s7-1500, version: "V2.9", source: passive, confidence: declared, observed: "2026-12-05" }
+
+  - id: hmi-ot02
+    name: "HMI OT"
+    site: site-ot
+    kind: hmi
+    interfaces: [ { zone: z-ot, ip: 10.9.1.22 } ]
+    criticality: 3
+    patchable: unknown
+    components:
+      - { id: firmware, type: firmware, vendor: acme, product: hmi_fw, version: "9.1R14", source: docs, confidence: declared }
+
+  - id: sw-ot03
+    name: "Switch OT sans interface decrite"
+    site: site-ot
+    kind: switch
+    interfaces: []
+    criticality: 2
+    patchable: unknown
+    components:
+      - { id: firmware, type: firmware, vendor: cisco, product: ios_xe, version: "17.6.3", source: docs, confidence: assumed }
+
+  - id: blind-ot04
+    name: "Automate inconnu"
+    site: site-ot
+    kind: plc
+    interfaces: [ { zone: z-ot, ip: 10.9.1.23 } ]
+    criticality: 4
+    patchable: false
+    components:
+      - { id: firmware, type: firmware, vendor: null, product: null, version: null, source: docs, confidence: assumed }
+
+  - id: empty-05
+    name: "Equipement sans composant"
+    site: site-a
+    kind: other
+    interfaces: [ { zone: z-it } ]
+    criticality: 1
+    patchable: unknown
+    components: []

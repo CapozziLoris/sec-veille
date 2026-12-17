@@ -1,0 +1,8 @@
+sites:
+  - { id: paris-1, name: "Paris-1", in_lab: true }
+  - { id: normandy-4, name: "Normandy-4", in_lab: true, note: ~ }
+zones:
+  - { id: p1-ter-admin, site: paris-1, name: "Tertiary - Administration", domain: it, cidr: 10.101.22.0/24, vlan: 212 }
+  - { id: p1-ind-z1, site: paris-1, name: "Industrial Zone 1", domain: industrial, cidr: 10.101.31.0/24, vlan: 311 }
+  - { id: n4-process, site: normandy-4, name: "Process LAN", domain: ot-site, cidr: 10.105.41.0/24, vlan: 541 }
+  - { id: p1-sans-plan, site: paris-1, name: "Zone sans plan", domain: security, cidr: null, vlan: null }

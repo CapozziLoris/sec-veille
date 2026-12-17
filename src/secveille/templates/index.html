@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_macros.html" import findings_table, no_data, prio_badge %}
+{% block content %}
+<h1>À regarder maintenant</h1>
+{% if m.findings_state != 'ok' %}
+{{ no_data(m) }}
+{% else %}
+<p class="lead">Détections critiques et vulnérabilités connues comme exploitées (KEV CISA ou ENISA) qui ne sont pas encore résolues, triées par score décroissant.</p>
+
+<section aria-labelledby="h-compteurs">
+  <h2 id="h-compteurs">Compteurs par priorité</h2>
+  <ul class="counters">
+{% for p in ['critique', 'elevee', 'moyenne', 'faible'] %}
+    <li class="counter prio-{{ p }}">
+      <a href="{{ rel }}detections.html?priority={{ p }}">
+        <span class="counter-n">{{ m.summary.by[p].open }}</span>
+        <span class="counter-l">{{ p|prio }}</span>
+        <span class="counter-s">non résolue{{ 's' if m.summary.by[p].open > 1 else '' }}, {{ m.summary.by[p].total }} au total</span>
+      </a>
+    </li>
+{% endfor %}
+  </ul>
+  <p class="muted">Une détection est résolue quand son statut est corrigé, risque accepté ou non applicable.</p>
+</section>
+
+<section aria-labelledby="h-watch">
+  <h2 id="h-watch">Liste de surveillance ({{ m.watch|length }})</h2>
+{% if m.watch %}
+  {{ findings_table(m.watch, rel, 'watch-table', 'Détections critiques ou exploitées non résolues', ['asset', 'site']) }}
+{% else %}
+  <p class="notice notice-ok">Rien à regarder maintenant : aucune détection critique ou exploitée n'est ouverte.{% if m.summary.total == 0 %} Aucune détection n'a été produite par la dernière analyse.{% endif %}</p>
+{% endif %}
+  <p><a href="{{ rel }}detections.html">Voir toutes les détections ({{ m.summary.total }})</a></p>
+</section>
+{% endif %}
+
+<section aria-labelledby="h-apercu">
+  <h2 id="h-apercu">Vue d'ensemble</h2>
+  <dl class="facts">
+    <dt>Équipements inventoriés</dt><dd><a href="{{ rel }}equipements.html">{{ m.assets|length }}</a></dd>
+    <dt>Acteurs de menace</dt><dd><a href="{{ rel }}acteurs.html">{{ m.actors|length }}</a></dd>
+    <dt>Angles morts</dt><dd><a href="{{ rel }}angles-morts.html">{{ m.blind_spots|length }}</a> composants ou équipements à relever ou à identifier</dd>
+    <dt>Sources à problème</dt><dd><a href="{{ rel }}sources.html">{{ m.sources.problems|length }}</a></dd>
+    <dt>Paramètres de risque</dt><dd><a href="{{ rel }}parametres.html">en vigueur</a>{% if m.risk.get('updated') %}, mis à jour le {{ m.risk.get('updated') }}{% endif %}</dd>
+  </dl>
+</section>
+{% endblock %}

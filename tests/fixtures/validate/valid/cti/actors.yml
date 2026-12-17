@@ -1,0 +1,26 @@
+actors:
+  - id: ransomware-opportuniste
+    name: "Groupes ransomware"
+    type: ransomware
+    status: draft
+    motivation: "Gain financier"
+    targets:
+      sectors: [manufacturing]
+      products: [microsoft:windows_server, fortinet:fortios]
+      asset_kinds: [server, workstation]
+    vectors: [remote_access, it_to_ot]
+    techniques: [T0855, T1190]
+    exploited_cves: []
+    likelihood: 4
+    sources: []
+    last_review: null
+    note: ""
+  - id: hacktivistes-ics
+    name: "Hacktivistes"
+    aliases: [CyberAv3ngers]
+    type: hacktivist
+    status: validated
+    likelihood: 2
+    exploited_cves: [CVE-2023-6448]
+    sources: ["https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-335a"]
+    last_review: 2026-12-10

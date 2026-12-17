@@ -1,0 +1,227 @@
+# Inventaire Normandy-4 (site OT : production et stockage d'hydrogène).
+# Source : plan d'adressage et schémas HydraChems. Marques, modèles et firmwares inconnus à ce stade :
+# à relever via le poste d'ingénierie ENG-N4-WKS01, la documentation de l'intégrateur,
+# l'écoute passive ou, en fenêtre de maintenance planifiée, une interrogation en lecture seule.
+# Pas de scan actif en production. Format complet : docs/CONTRAT.md, section « Inventaire ».
+#
+# Anomalies du plan à vérifier : HMI-N4-H2IU01 apparaît deux fois (.42 et .43), le schéma nomme
+# la seconde H2IU02 ; le poste d'ingénierie est sur le LAN 541 dans le tableau, côté maintenance sur le schéma.
+
+assets:
+  - id: fw01-n4
+    name: "Pare-feu Normandy-4"
+    site: normandy-4
+    kind: firewall
+    role: "Pare-feu du site, lien vers le datacenter"
+    interfaces:
+      - { zone: n4-process, vlan: 541, ip: 10.105.41.1 }
+      - { zone: n4-safety,  vlan: 542, ip: 10.105.42.1 }
+      - { zone: n4-maint,   vlan: 543, ip: 10.105.43.1 }
+    criticality: 5
+    patchable: unknown
+    reachable_from: [ p1-remote-ind ]
+    components:
+      - { id: firmware, type: firmware, vendor: null, product: null, version: null, source: docs, confidence: assumed, note: "Console d'administration du pare-feu : marque et version à relever" }
+
+  - id: ind-sca01-n4
+    name: "SCADA local Normandy-4"
+    site: normandy-4
+    kind: server
+    role: "SCADA local, interface maître sur le LAN maintenance, présent sur process, safety et maintenance"
+    purdue: 2
+    interfaces:
+      - { zone: n4-maint,   vlan: 543, ip: 10.105.43.52, fqdn: ind-sca01.normandy-4.hydrox.co }
+      - { zone: n4-process, vlan: 541, ip: 10.105.41.52 }
+      - { zone: n4-safety,  vlan: 542, ip: 10.105.42.52 }
+    criticality: 5
+    patchable: false
+    reachable_from: [ p1-remote-ind ]
+    components:
+      - { id: os, type: os, vendor: null, product: null, version: null, source: docs, confidence: assumed, note: "OS à relever" }
+      - { id: scada, type: application, vendor: null, product: null, version: null, source: docs, confidence: assumed, note: "Logiciel SCADA à relever" }
+
+  - id: eng-n4-wks01
+    name: "Poste d'ingénierie Normandy-4"
+    site: normandy-4
+    kind: workstation
+    role: "Programmation des automates (outils d'ingénierie) : source privilégiée des versions de firmware"
+    purdue: 2
+    interfaces: [ { zone: n4-process, vlan: 541, ip: 10.105.41.30 } ]
+    criticality: 4
+    patchable: false
+    components:
+      - { id: os, type: os, vendor: null, product: null, version: null, source: docs, confidence: assumed }
+      - { id: eng-tool, type: application, vendor: null, product: null, version: null, source: docs, confidence: assumed, note: "Outil d'ingénierie des automates à relever" }
+
+  # ---------------- Unité EPCU : production et conversion d'énergie
+  - id: plc-n4-epcu01
+    name: "Automate EPCU01"
+    site: normandy-4
+    kind: plc
+    role: "Production et conversion d'énergie : tension, stockage batterie, énergie"
+    purdue: 1
+    interfaces: [ { zone: n4-process, vlan: 541, ip: 10.105.41.21 } ]
+    criticality: 4
+    patchable: false
+    components:
+      - { id: firmware, type: firmware, vendor: null, product: null, version: null, source: docs, confidence: assumed, note: "Marque, modèle et firmware à relever" }
+  - id: hmi-n4-epcu01
+    name: "HMI EPCU01"
+    site: normandy-4
+    kind: hmi
+    role: "Interface opérateur de l'unité EPCU"
+    purdue: 2
+    interfaces: [ { zone: n4-process, vlan: 541, ip: 10.105.41.22 } ]
+    criticality: 3
+    patchable: unknown
+    components:
+      - { id: hmi, type: firmware, vendor: null, product: null, version: null, source: docs, confidence: assumed }
+
+  # ---------------- Unité EMU : électrolyse
+  - id: plc-n4-emu01
+    name: "Automate EMU01"
+    site: normandy-4
+    kind: plc
+    role: "Électrolyse : débit d'eau, courant, température, qualité de l'H2"
+    purdue: 1
+    interfaces: [ { zone: n4-process, vlan: 541, ip: 10.105.41.31 } ]
+    criticality: 5
+    patchable: false
+    components:
+      - { id: firmware, type: firmware, vendor: null, product: null, version: null, source: docs, confidence: assumed, note: "Marque, modèle et firmware à relever" }
+  - id: hmi-n4-emu01
+    name: "HMI EMU01"
+    site: normandy-4
+    kind: hmi
+    role: "Interface opérateur de l'unité EMU"
+    purdue: 2
+    interfaces: [ { zone: n4-process, vlan: 541, ip: 10.105.41.32 } ]
+    criticality: 3
+    patchable: unknown
+    components:
+      - { id: hmi, type: firmware, vendor: null, product: null, version: null, source: docs, confidence: assumed }
+
+  # ---------------- Unité H2IU : infrastructure H2
+  - id: plc-n4-h2iu01
+    name: "Automate H2IU01"
+    site: normandy-4
+    kind: plc
+    role: "Infrastructure H2 : vannes, compresseur HP, pression, stockage"
+    purdue: 1
+    interfaces: [ { zone: n4-process, vlan: 541, ip: 10.105.41.41 } ]
+    criticality: 5
+    patchable: false
+    components:
+      - { id: firmware, type: firmware, vendor: null, product: null, version: null, source: docs, confidence: assumed, note: "Marque, modèle et firmware à relever" }
+  - id: hmi-n4-h2iu01
+    name: "HMI H2IU01"
+    site: normandy-4
+    kind: hmi
+    role: "Interface opérateur de l'unité H2IU"
+    purdue: 2
+    interfaces: [ { zone: n4-process, vlan: 541, ip: 10.105.41.42 } ]
+    criticality: 3
+    patchable: unknown
+    components:
+      - { id: hmi, type: firmware, vendor: null, product: null, version: null, source: docs, confidence: assumed }
+  - id: hmi-n4-h2iu02
+    name: "HMI H2IU02"
+    site: normandy-4
+    kind: hmi
+    role: "Seconde interface opérateur de l'unité H2IU (nommée H2IU01 dans le plan d'adressage)"
+    purdue: 2
+    interfaces: [ { zone: n4-process, vlan: 541, ip: 10.105.41.43 } ]
+    criticality: 3
+    patchable: unknown
+    components:
+      - { id: hmi, type: firmware, vendor: null, product: null, version: null, source: docs, confidence: assumed }
+
+  # ---------------- Unité de sécurité (safety)
+  - id: pss-n4-su01
+    name: "Automate de sécurité SU01"
+    site: normandy-4
+    kind: safety-plc
+    role: "Safety : détection de fuite H2, arrêts d'urgence, purges, ventilation, incendie"
+    purdue: 1
+    interfaces: [ { zone: n4-safety, vlan: 542, ip: 10.105.42.21 } ]
+    criticality: 5
+    safety_related: true
+    patchable: false
+    components:
+      - { id: firmware, type: firmware, vendor: null, product: null, version: null, source: docs, confidence: assumed, note: "Marque, modèle et firmware à relever. Ne jamais interroger hors fenêtre planifiée." }
+  - id: saf-n4-su01
+    name: "Poste de sécurité SU01"
+    site: normandy-4
+    kind: workstation
+    role: "Poste d'ingénierie de l'automate de sécurité"
+    purdue: 2
+    interfaces: [ { zone: n4-safety, vlan: 542, ip: 10.105.42.22 } ]
+    criticality: 4
+    safety_related: true
+    patchable: false
+    components:
+      - { id: os, type: os, vendor: null, product: null, version: null, source: docs, confidence: assumed }
+
+  # ---------------- Réseau et terrain
+  - id: sw-n4-01
+    name: "Switch SW-N4-01 (EPCU)"
+    site: normandy-4
+    kind: switch
+    role: "Switch de l'unité EPCU"
+    interfaces: []
+    criticality: 3
+    patchable: unknown
+    components:
+      - { id: firmware, type: firmware, vendor: null, product: null, version: null, source: docs, confidence: assumed }
+  - id: sw-n4-02
+    name: "Switch SW-N4-02 (EMU)"
+    site: normandy-4
+    kind: switch
+    role: "Switch de l'unité EMU"
+    interfaces: []
+    criticality: 3
+    patchable: unknown
+    components:
+      - { id: firmware, type: firmware, vendor: null, product: null, version: null, source: docs, confidence: assumed }
+  - id: sw-n4-03
+    name: "Switch SW-N4-03 (H2IU)"
+    site: normandy-4
+    kind: switch
+    role: "Switch de l'unité H2IU"
+    interfaces: []
+    criticality: 3
+    patchable: unknown
+    components:
+      - { id: firmware, type: firmware, vendor: null, product: null, version: null, source: docs, confidence: assumed }
+  - id: sw-n4-04
+    name: "Switch SW-N4-04 (safety)"
+    site: normandy-4
+    kind: switch
+    role: "Switch de l'unité de sécurité"
+    interfaces: []
+    criticality: 4
+    safety_related: true
+    patchable: unknown
+    components:
+      - { id: firmware, type: firmware, vendor: null, product: null, version: null, source: docs, confidence: assumed }
+  - id: sw-n4-05
+    name: "Switch SW-N4-05 (supervision et ingénierie)"
+    site: normandy-4
+    kind: switch
+    role: "Switch du SCADA local et du poste d'ingénierie"
+    interfaces: []
+    criticality: 3
+    patchable: unknown
+    components:
+      - { id: firmware, type: firmware, vendor: null, product: null, version: null, source: docs, confidence: assumed }
+  - id: chg-n4-01
+    name: "Contrôleur de charge solaire"
+    site: normandy-4
+    kind: field-device
+    role: "Contrôleur de charge des panneaux solaires (unité EPCU)"
+    purdue: 0
+    interfaces: []
+    criticality: 3
+    patchable: false
+    components:
+      - { id: firmware, type: firmware, vendor: null, product: null, version: null, source: docs, confidence: assumed, note: "Marque et firmware à relever" }

@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "config/sources.yml : sources de veille",
+  "type": "object",
+  "required": ["sources"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"enum": [1]},
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "kind", "enabled"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]*$",
+            "x-hint": "identifiant en minuscules : lettres a-z, chiffres, point, tiret ou underscore, sans espace"
+          },
+          "name": {"type": "string", "minLength": 1},
+          "kind": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]*$",
+            "x-hint": "type de source en minuscules (kev, nvd, csaf, rss, epss...)"
+          },
+          "enabled": {"type": "boolean"},
+          "url": {
+            "type": ["string", "null"],
+            "pattern": "^(https://[^\\s]+)?$",
+            "x-hint": "adresse en https:// sans espace (vide seulement si la source est désactivée)"
+          },
+          "urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^https://[^\\s]+$",
+              "x-hint": "adresse en https:// sans espace"
+            }
+          },
+          "refresh_hours": {"type": "number", "exclusiveMinimum": 0},
+          "stale_after_hours": {"type": "number", "exclusiveMinimum": 0},
+          "api_key_env": {
+            "type": ["string", "null"],
+            "pattern": "^[A-Z][A-Z0-9_]*$",
+            "x-hint": "nom de variable d'environnement en majuscules, par exemple NVD_API_KEY (jamais la clé elle-même)"
+          },
+          "note": {"type": ["string", "null"]}
+        }
+      }
+    }
+  }
+}

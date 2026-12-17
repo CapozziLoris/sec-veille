@@ -1,0 +1,27 @@
+# Sites et zones réseau. Source : plan d'adressage HydraChems (TP8).
+# À éditer quand le réseau change. Un identifiant de zone est utilisé par
+# inventory/assets/*.yml (interfaces) et par config/risk.yml (poids par domaine).
+#
+# domain : famille de zone, sert à pondérer l'exposition dans config/risk.yml
+#   internet | exchange | security | it | industrial | ot-site
+
+sites:
+  - { id: paris-1,    name: "Paris-1 (datacenter et supervision)",      in_lab: true }
+  - { id: normandy-4, name: "Normandy-4 (production et stockage H2)",    in_lab: true }
+  - { id: central-7,  name: "Central 7 (fabrication chimique)",         in_lab: false, note: "Non documenté dans le lab" }
+  - { id: azur-6,     name: "Azur 6 (R&D)",                             in_lab: false, note: "Non documenté dans le lab" }
+
+zones:
+  # Paris-1
+  - { id: p1-security,   site: paris-1, name: "Security Zone",                    domain: security,   cidr: 10.101.40.0/24, vlan: 400, note: "SIEM et serveurs de sécurité" }
+  - { id: p1-exchange,   site: paris-1, name: "Exchange Zone",                    domain: exchange,   cidr: 10.101.10.0/24, vlan: 100, note: "Pare-feu cœur, DNS/proxy, services transverses" }
+  - { id: p1-ind-z1,     site: paris-1, name: "Industrial Zone 1",                domain: industrial, cidr: 10.101.31.0/24, vlan: 311, note: "SCADA et AD industriel" }
+  - { id: p1-ind-z2,     site: paris-1, name: "Industrial Zone 2",                domain: industrial, cidr: 10.101.32.0/24, vlan: 312, note: "Non utilisée" }
+  - { id: p1-ter-ix,     site: paris-1, name: "Tertiary - Industrial Exchange",   domain: it,         cidr: 10.101.21.0/24, vlan: 211, note: "Échange DH / SCADA" }
+  - { id: p1-ter-admin,  site: paris-1, name: "Tertiary - Administration",        domain: it,         cidr: 10.101.22.0/24, vlan: 212, note: "Bastions, WSUS, AD tertiaire" }
+  - { id: p1-ter-app,    site: paris-1, name: "Tertiary - Application",           domain: it,         cidr: 10.101.23.0/24, vlan: 213, note: "ERP et base" }
+  - { id: p1-remote-ind, site: paris-1, name: "Remote Industrial (liens sites)",  domain: industrial, cidr: 10.105.0.0/16,  vlan: 500, note: "Liaisons vers les sites industriels distants" }
+  # Normandy-4
+  - { id: n4-process,    site: normandy-4, name: "Normandy-4 process LAN",        domain: ot-site,    cidr: 10.105.41.0/24, vlan: 541, note: "Automates, HMI, poste d'ingénierie" }
+  - { id: n4-safety,     site: normandy-4, name: "Normandy-4 safety LAN",         domain: ot-site,    cidr: 10.105.42.0/24, vlan: 542, note: "Automate et poste de sécurité" }
+  - { id: n4-maint,      site: normandy-4, name: "Normandy-4 maintenance LAN",    domain: ot-site,    cidr: 10.105.43.0/24, vlan: 543, note: "Accès maintenance, interface maître du SCADA local" }

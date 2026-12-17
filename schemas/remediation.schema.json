@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "remediation/status.yml : suivi de remédiation tenu à la main",
+  "type": "object",
+  "required": ["items"],
+  "additionalProperties": false,
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["vuln_id", "asset_id", "status"],
+        "additionalProperties": false,
+        "properties": {
+          "vuln_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+            "x-hint": "identifiant de la vulnérabilité sans espace, par exemple CVE-2024-0001 ou ICSA-24-100-01"
+          },
+          "asset_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]*$",
+            "x-hint": "identifiant d'un équipement de l'inventaire, en minuscules"
+          },
+          "status": {"enum": ["open", "planned", "mitigated", "patched", "accepted", "not_applicable"]},
+          "owner": {"type": ["string", "null"]},
+          "due": {"$ref": "#/$defs/date_or_null"},
+          "note": {"type": ["string", "null"]},
+          "updated": {"$ref": "#/$defs/date_or_null"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "date_or_null": {
+      "type": ["string", "null"],
+      "format": "iso-date",
+      "x-hint": "date ISO 8601, par exemple 2026-12-18, ou null"
+    }
+  }
+}

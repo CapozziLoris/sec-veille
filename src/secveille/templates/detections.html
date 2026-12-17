@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% from "_macros.html" import findings_table, no_data %}
+{% block content %}
+<h1>Détections</h1>
+{% if m.findings_state != 'ok' %}
+{{ no_data(m) }}
+{% elif not m.findings %}
+<p class="notice notice-ok">La dernière analyse n'a produit aucune détection.</p>
+{% else %}
+<p class="lead">Toutes les détections, y compris les résolues (elles restent visibles). Cliquer sur un titre de colonne pour trier (avec JavaScript).</p>
+
+<form id="det-filters" class="filters" hidden aria-label="Filtres des détections">
+  <div class="field">
+    <label for="f-q">Recherche</label>
+    <input id="f-q" type="search" placeholder="CVE, titre, équipement, acteur">
+  </div>
+  <div class="field">
+    <label for="f-priority">Priorité</label>
+    <select id="f-priority">
+      <option value="">Toutes</option>
+{% for p in ['critique', 'elevee', 'moyenne', 'faible'] %}
+      <option value="{{ p }}">{{ p|prio }}</option>
+{% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="f-site">Site</label>
+    <select id="f-site">
+      <option value="">Tous</option>
+{% for s in m.sites %}
+      <option value="{{ s.id }}">{{ s.name }}</option>
+{% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="f-zone">Zone</label>
+    <select id="f-zone">
+      <option value="">Toutes</option>
+{% for z in m.zones %}
+      <option value="{{ z.id }}">{{ m.site_idx[z.site].name if z.site in m.site_idx else z.site }} : {{ z.name }}</option>
+{% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="f-context">Contexte</label>
+    <select id="f-context">
+      <option value="">IT et OT</option>
+      <option value="it">IT</option>
+      <option value="ot">OT</option>
+    </select>
+  </div>
+  <div class="field">
+    <label for="f-status">Statut</label>
+    <select id="f-status">
+      <option value="">Tous</option>
+      <option value="unresolved">Non résolus</option>
+{% for s in ['open', 'planned', 'mitigated', 'patched', 'accepted', 'not_applicable'] %}
+      <option value="{{ s }}">{{ s|status }}</option>
+{% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="f-actor">Acteur</label>
+    <select id="f-actor">
+      <option value="">Tous</option>
+{% for a in m.actors %}
+      <option value="{{ a.id }}">{{ a.name }}</option>
+{% endfor %}
+    </select>
+  </div>
+  <div class="field field-actions">
+    <button type="button" id="f-reset">Réinitialiser</button>
+  </div>
+  <p id="f-count" class="muted" role="status" aria-live="polite"></p>
+</form>
+
+{{ findings_table(m.findings, rel, 'det-table', 'Détections (' ~ m.findings|length ~ ')', ['asset', 'site']) }}
+<p class="muted">Sans JavaScript, le tableau complet reste lisible mais non filtrable. <a href="{{ rel }}findings.csv">Exporter en CSV</a> (séparateur point-virgule, ouvrable dans un tableur).</p>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script src="{{ rel }}static/app.js" defer></script>
+{% endblock %}

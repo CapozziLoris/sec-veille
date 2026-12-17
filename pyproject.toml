@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "secveille"
+version = "0.1.0"
+description = "Veille et gestion des vulnérabilités IT/OT (TP HydraChems) : inventaire, CTI, sources de veille, priorisation."
+requires-python = ">=3.11"
+dependencies = [
+  "PyYAML>=6",
+  "jsonschema>=4",
+  "Jinja2>=3",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+secveille = "secveille.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+secveille = ["templates/*", "static/*", "schemas/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

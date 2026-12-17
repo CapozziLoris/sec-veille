@@ -1,0 +1,16 @@
+{% set src = m.sources %}
+<section class="banner banner-{{ src.level }}" aria-label="Fraîcheur des sources de veille">
+  <p class="banner-head"><strong>{{ src.headline }}</strong>
+  {% if src.level == 'ok' and src.last_fetch %}Dernière collecte : {{ src.last_fetch }}.{% endif %}
+  <a href="{{ rel }}sources.html">État des sources</a></p>
+{% if src.problems %}
+  <ul class="banner-list">
+{% for r in src.problems %}
+    <li><strong>{{ r.id }}</strong> : {{ r.state|sstate|lower }}{% if r.state == 'retard' %}{% if r.age_hours is not none %}, dernière collecte il y a {{ r.age_hours|num }} h{% endif %}{% if r.stale_after_hours %} (seuil {{ r.stale_after_hours }} h){% endif %}{% elif r.state == 'echec' %}{% if r.error %}, {{ r.error }}{% endif %}{% if r.stale %} (et en retard){% endif %}{% endif %}.</li>
+{% endfor %}
+  </ul>
+{% endif %}
+{% if m.warnings %}
+  <p class="banner-warn-files"><strong>Fichiers à corriger :</strong> {{ m.warnings|join(' ; ') }}.</p>
+{% endif %}
+</section>

@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "inventory/sites.yml : sites et zones réseau",
+  "type": "object",
+  "required": ["sites", "zones"],
+  "additionalProperties": false,
+  "properties": {
+    "sites": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"$ref": "#/$defs/id"},
+          "name": {"type": "string", "minLength": 1},
+          "in_lab": {"type": "boolean"},
+          "note": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "zones": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "site", "name", "domain"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"$ref": "#/$defs/id"},
+          "site": {"$ref": "#/$defs/id"},
+          "name": {"type": "string", "minLength": 1},
+          "domain": {"enum": ["internet", "exchange", "security", "it", "industrial", "ot-site"]},
+          "cidr": {"type": ["string", "null"], "x-hint": "réseau au format 10.101.40.0/24, ou null si inconnu"},
+          "vlan": {"type": ["integer", "null"], "minimum": 1, "maximum": 4094},
+          "note": {"type": ["string", "null"]}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*$",
+      "x-hint": "identifiant en minuscules : lettres a-z, chiffres, point, tiret ou underscore, sans espace"
+    }
+  }
+}

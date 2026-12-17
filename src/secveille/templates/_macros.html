@@ -1,0 +1,81 @@
+{% macro prio_badge(p) -%}
+<span class="badge prio-{{ p }}">{{ p|prio }}</span>
+{%- endmacro %}
+
+{% macro status_badge(s) -%}
+<span class="badge status-{{ s }}">{{ s|status }}</span>
+{%- endmacro %}
+
+{% macro ctx_tag(c) -%}
+<span class="tag ctx-{{ c }}">{{ c|upper }}</span>
+{%- endmacro %}
+
+{% macro kev_tags(f) -%}
+{% if f.kev.cisa %}<span class="tag tag-kev">KEV CISA</span> {% endif %}{% if f.kev.enisa %}<span class="tag tag-kev">KEV ENISA</span> {% endif %}{% if f.kev.ransomware %}<span class="tag tag-ransom">Ransomware</span> {% endif %}{% if not (f.kev.cisa or f.kev.enisa or f.kev.ransomware) %}<span class="muted">non</span>{% endif %}
+{%- endmacro %}
+
+{% macro no_data(m) %}
+<div class="notice notice-info" role="note">
+{% if m.findings_state == 'absent' %}
+  <p><strong>Aucune détection disponible.</strong> Le fichier <code>data/findings.json</code> n'existe pas encore.</p>
+{% else %}
+  <p><strong>Détections illisibles.</strong> Le fichier <code>data/findings.json</code> est présent mais sa structure est inattendue.</p>
+{% endif %}
+  <p>Lancer <code>secveille analyze</code> (ou <code>secveille all</code> pour tout enchaîner), puis <code>secveille build</code> pour régénérer ce site.</p>
+</div>
+{% endmacro %}
+
+{# Tableau de détections. cols : liste de colonnes facultatives ('asset', 'site'). #}
+{% macro findings_table(rows, rel, table_id, caption, cols=['asset']) %}
+<div class="table-wrap" tabindex="0" role="region" aria-label="{{ caption }}">
+<table id="{{ table_id }}" class="data">
+  <caption>{{ caption }}</caption>
+  <thead>
+    <tr>
+      <th scope="col" data-sort-key="prio">Priorité</th>
+      <th scope="col" data-sort-key="num">Score</th>
+      <th scope="col" data-sort-key="text">Détection</th>
+{% if 'asset' in cols %}
+      <th scope="col" data-sort-key="text">Équipement</th>
+{% endif %}
+{% if 'site' in cols %}
+      <th scope="col" data-sort-key="text">Site et zone</th>
+{% endif %}
+      <th scope="col" data-sort-key="text">Contexte</th>
+      <th scope="col" data-sort-key="text">Pertinence</th>
+      <th scope="col" data-sort-key="text">Exploitation</th>
+      <th scope="col" data-sort-key="text">Acteurs</th>
+      <th scope="col" data-sort-key="text">Statut</th>
+      <th scope="col" data-sort-key="text">Action</th>
+    </tr>
+  </thead>
+  <tbody>
+{% for f in rows %}
+    <tr data-priority="{{ f.prio }}" data-site="{{ f.site_id or '' }}" data-zones="{{ f.zones|map(attribute='id')|join(' ') }}" data-context="{{ f.ctx }}" data-status="{{ f.status }}" data-resolved="{{ 1 if f.resolved else 0 }}" data-actors="{{ f.actor_ids|join(' ') }}" data-search="{{ f.search }}">
+      <td data-sort="{{ ['critique','elevee','moyenne','faible'].index(f.prio) }}">{{ prio_badge(f.prio) }}</td>
+      <td data-sort="{{ f.score }}">{{ f.score }}</td>
+      <th scope="row"><a href="{{ rel }}{{ f.href }}">{{ f.title }}</a><br><span class="muted">{{ f.vuln_id }}</span></th>
+{% if 'asset' in cols %}
+      <td>{% if f.asset_href %}<a href="{{ rel }}{{ f.asset_href }}">{{ f.asset_name }}</a>{% else %}{{ f.asset_name }}{% endif %}<br><span class="muted">{{ f.component_id|dash('') }}</span></td>
+{% endif %}
+{% if 'site' in cols %}
+      <td>{{ f.site_name }}{% if f.zones %}<br><span class="muted">{{ f.zones|map(attribute='name')|join(', ') }}</span>{% endif %}</td>
+{% endif %}
+      <td>{{ ctx_tag(f.ctx) }}</td>
+      <td data-sort="{{ f.relevance }}">{{ f.relevance }}</td>
+      <td>{{ kev_tags(f) }}{% if f.epss_v is not none %}<br><span class="muted">EPSS {{ (f.epss_v * 100)|round(1)|num }} %</span>{% endif %}</td>
+      <td>{% if f.actors %}{% for a in f.actors %}{{ a.name }}{% if a.status != 'validated' %} <span class="muted">(à valider)</span>{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}{% else %}<span class="muted">aucun</span>{% endif %}</td>
+      <td data-sort="{{ f.status }}">{{ status_badge(f.status) }}</td>
+      <td>{{ f.action|action }}</td>
+    </tr>
+{% endfor %}
+  </tbody>
+</table>
+</div>
+{% endmacro %}
+
+{% macro counts_line(summary) -%}
+{% set parts = [] %}
+{% for p in ['critique','elevee','moyenne','faible'] %}{% if summary.by[p].open %}{% set _ = parts.append(summary.by[p].open ~ ' ' ~ (p|prio|lower)) %}{% endif %}{% endfor %}
+{{ parts|join(', ') if parts else 'aucune non résolue' }}
+{%- endmacro %}

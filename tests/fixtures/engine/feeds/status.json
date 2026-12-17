@@ -1,0 +1,10 @@
+{
+  "generated_at": "2026-12-17T10:00:00Z",
+  "sources": {
+    "nvd":      {"ok": true,  "fetched_at": "2026-12-17T08:00:00Z", "age_hours": 2.0,  "stale": false, "count": 9, "error": null},
+    "cisa-ics": {"ok": true,  "fetched_at": "2026-12-17T06:00:00Z", "age_hours": 4.0,  "stale": false, "count": 1, "error": null},
+    "kev-cisa": {"ok": true,  "fetched_at": "2026-12-17T07:00:00Z", "age_hours": 3.0,  "stale": false, "count": 2, "error": null},
+    "epss":     {"ok": true,  "fetched_at": "2026-12-16T00:00:00Z", "age_hours": 34.0, "stale": true,  "count": 3, "error": null},
+    "certfr":   {"ok": false, "fetched_at": "2026-12-17T09:00:00Z", "age_hours": 1.0,  "stale": false, "count": 1, "error": "dernier telechargement en echec, cache conserve"}
+  }
+}
