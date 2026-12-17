@@ -1,0 +1,59 @@
+# Jeu de test du site : équipements fictifs avec versions connues (l'inventaire réel est presque vide de versions).
+assets:
+  - id: demo-vpn01
+    name: "VPN d'accès distant (démo)"
+    site: paris-1
+    kind: firewall
+    role: "Concentrateur VPN exposé"
+    interfaces: [ { zone: p1-exchange, vlan: 100, ip: 10.101.10.5 } ]
+    criticality: 5
+    patchable: true
+    internet_exposed: true
+    components:
+      - { id: firmware, type: firmware, vendor: fortinet, product: fortios, version: "7.2.4", source: script, confidence: confirmed, observed: "2026-12-10" }
+  - id: demo-dc-p1
+    name: "Contrôleur de domaine (démo)"
+    site: paris-1
+    kind: server
+    role: "Active Directory de démonstration"
+    interfaces: [ { zone: p1-ter-admin, vlan: 212, ip: 10.101.22.60 } ]
+    criticality: 4
+    patchable: true
+    reachable_from: [ p1-ter-ix ]
+    components:
+      - { id: os, type: os, vendor: microsoft, product: windows_server, version: "2019", source: script, confidence: confirmed, observed: "2026-12-01" }
+  - id: demo-s7-n4
+    name: "Automate S7-1500 (démo)"
+    site: normandy-4
+    kind: plc
+    role: "Automate de démonstration"
+    purdue: 1
+    interfaces: [ { zone: n4-process, vlan: 541, ip: 10.105.41.99 } ]
+    criticality: 5
+    patchable: false
+    reachable_from: [ p1-remote-ind ]
+    components:
+      - { id: firmware, type: firmware, vendor: siemens, product: simatic_s7-1500, version: "V2.8", source: passive, confidence: declared, observed: "2026-07-01", note: "Relevé ancien volontaire (test)" }
+  - id: demo-plc-uni
+    name: "Automate Unitronics (démo)"
+    site: normandy-4
+    kind: plc
+    role: "Automate de démonstration, exposé par erreur"
+    purdue: 1
+    interfaces: [ { zone: n4-process, vlan: 541, ip: 10.105.41.98 } ]
+    criticality: 3
+    patchable: false
+    internet_exposed: true
+    components:
+      - { id: firmware, type: firmware, vendor: unitronics, product: vision, version: "9.0.1", source: manual, confidence: declared, observed: "2026-11-20" }
+  - id: demo-hmi-n4
+    name: "HMI <b>Test</b> & Cie"
+    site: normandy-4
+    kind: hmi
+    role: "HMI de démonstration (nom volontairement piégé pour tester l'échappement)"
+    purdue: 2
+    interfaces: [ { zone: n4-process, vlan: 541, ip: 10.105.41.97 } ]
+    criticality: 3
+    patchable: unknown
+    components:
+      - { id: hmi, type: application, vendor: acme, product: hmi_runtime, version: "5.1", source: docs, confidence: assumed, observed: null }

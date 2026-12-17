@@ -6,8 +6,8 @@ __pycache__/
 *.egg-info/
 
 # Générés (reconstruits à chaque exécution, jamais commités)
-data/
-site/
+/data/
+/site/
 
 # Secrets et configuration de la machine
 .env

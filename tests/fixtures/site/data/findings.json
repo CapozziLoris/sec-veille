@@ -1,0 +1,1346 @@
+{
+  "generated_at": "2026-12-18T10:00:00Z",
+  "inputs": {
+    "inventory_assets": 38,
+    "actors": 7,
+    "feeds": {
+      "kev-cisa": {
+        "ok": true,
+        "age_hours": 3.2,
+        "stale": false
+      },
+      "nvd": {
+        "ok": true,
+        "age_hours": 52.0,
+        "stale": true
+      },
+      "cisa-ics": {
+        "ok": false,
+        "age_hours": 120.0,
+        "stale": true
+      }
+    }
+  },
+  "summary": {
+    "total": 20,
+    "by_priority": {
+      "critique": 3,
+      "elevee": 5,
+      "moyenne": 4,
+      "faible": 8
+    },
+    "blind_spots": 30
+  },
+  "findings": [
+    {
+      "id": "CVE-2024-21762::demo-vpn01::firmware",
+      "vuln_id": "CVE-2024-21762",
+      "aliases": [],
+      "title": "FortiOS : écriture hors limites dans sslvpnd permettant l'exécution de code à distance",
+      "asset_id": "demo-vpn01",
+      "component_id": "firmware",
+      "relevance": "A",
+      "relevance_reason": "Version 7.2.4 dans la plage [7.2.0, 7.2.7[",
+      "cvss": 9.8,
+      "epss": 0.94,
+      "kev": {
+        "cisa": true,
+        "enisa": true,
+        "ransomware": false
+      },
+      "references": [
+        {
+          "source": "nvd",
+          "id": "CVE-2024-21762",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-21762"
+        }
+      ],
+      "fixed_in": [
+        "7.2.7"
+      ],
+      "mitigations": [
+        "Désactiver le VPN SSL en attendant le correctif"
+      ],
+      "score": 100,
+      "priority": "critique",
+      "score_detail": {
+        "exploitation": 40,
+        "severity": 19.6,
+        "asset": 20,
+        "exposure": 15,
+        "actors": 8,
+        "relevance_multiplier": 1.0
+      },
+      "actors": [
+        {
+          "id": "ransomware-opportuniste",
+          "status": "draft",
+          "reason": "produit ou type d'équipement visé"
+        },
+        {
+          "id": "volt-typhoon",
+          "status": "draft",
+          "reason": "produit ou type d'équipement visé"
+        }
+      ],
+      "context": "it",
+      "action": "patch",
+      "action_text": "Appliquer le correctif selon le SLA IT.",
+      "target_days": 7,
+      "status": "open",
+      "status_detail": {
+        "owner": null,
+        "due": null,
+        "note": null,
+        "updated": null
+      },
+      "first_seen": "2026-12-02"
+    },
+    {
+      "id": "CVE-2020-1472::demo-dc-p1::os",
+      "vuln_id": "CVE-2020-1472",
+      "aliases": [],
+      "title": "Windows Server : élévation de privilèges Netlogon (Zerologon)",
+      "asset_id": "demo-dc-p1",
+      "component_id": "os",
+      "relevance": "A",
+      "relevance_reason": "Version 2019 dans la plage affectée (avant le correctif d'août 2020 non installé selon le relevé)",
+      "cvss": 10.0,
+      "epss": 0.97,
+      "kev": {
+        "cisa": true,
+        "enisa": false,
+        "ransomware": true
+      },
+      "references": [
+        {
+          "source": "nvd",
+          "id": "CVE-2020-1472",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2020-1472"
+        }
+      ],
+      "fixed_in": [
+        "KB4571756"
+      ],
+      "mitigations": [
+        "Appliquer le mode de renforcement Netlogon"
+      ],
+      "score": 100,
+      "priority": "critique",
+      "score_detail": {
+        "exploitation": 50,
+        "severity": 20.0,
+        "asset": 16,
+        "exposure": 8,
+        "actors": 8,
+        "relevance_multiplier": 1.0
+      },
+      "actors": [
+        {
+          "id": "ransomware-opportuniste",
+          "status": "draft",
+          "reason": "produit ou type d'équipement visé"
+        }
+      ],
+      "context": "it",
+      "action": "patch",
+      "action_text": "Appliquer le correctif selon le SLA IT.",
+      "target_days": 7,
+      "status": "planned",
+      "status_detail": {
+        "owner": "prenom",
+        "due": "2026-12-22",
+        "note": "Patch prévu samedi",
+        "updated": "2026-12-12"
+      },
+      "first_seen": "2026-12-01"
+    },
+    {
+      "id": "CVE-2020-1472::ind-dc01::os",
+      "vuln_id": "CVE-2020-1472",
+      "aliases": [],
+      "title": "Windows Server : élévation de privilèges Netlogon (Zerologon)",
+      "asset_id": "ind-dc01",
+      "component_id": "os",
+      "relevance": "B",
+      "relevance_reason": "Produit correspondant, version de Windows Server inconnue",
+      "cvss": 10.0,
+      "epss": 0.97,
+      "kev": {
+        "cisa": true,
+        "enisa": false,
+        "ransomware": true
+      },
+      "references": [
+        {
+          "source": "nvd",
+          "id": "CVE-2020-1472",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2020-1472"
+        }
+      ],
+      "fixed_in": [
+        "KB4571756"
+      ],
+      "mitigations": [],
+      "score": 66,
+      "priority": "elevee",
+      "score_detail": {
+        "exploitation": 50,
+        "severity": 20.0,
+        "asset": 16,
+        "exposure": 0,
+        "actors": 8,
+        "relevance_multiplier": 0.7
+      },
+      "actors": [
+        {
+          "id": "ransomware-opportuniste",
+          "status": "draft",
+          "reason": "produit ou type d'équipement visé"
+        }
+      ],
+      "context": "ot",
+      "action": "investigate",
+      "action_text": "Relever la version sur l'équipement avant de décider.",
+      "target_days": null,
+      "status": "open",
+      "status_detail": {
+        "owner": null,
+        "due": null,
+        "note": null,
+        "updated": null
+      },
+      "first_seen": "2026-12-01"
+    },
+    {
+      "id": "CVE-2020-1472::ter-dc01::os",
+      "vuln_id": "CVE-2020-1472",
+      "aliases": [],
+      "title": "Windows Server : élévation de privilèges Netlogon (Zerologon)",
+      "asset_id": "ter-dc01",
+      "component_id": "os",
+      "relevance": "B",
+      "relevance_reason": "Produit correspondant, version de Windows Server inconnue",
+      "cvss": 10.0,
+      "epss": 0.97,
+      "kev": {
+        "cisa": true,
+        "enisa": false,
+        "ransomware": true
+      },
+      "references": [
+        {
+          "source": "nvd",
+          "id": "CVE-2020-1472",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2020-1472"
+        }
+      ],
+      "fixed_in": [
+        "KB4571756"
+      ],
+      "mitigations": [],
+      "score": 66,
+      "priority": "elevee",
+      "score_detail": {
+        "exploitation": 50,
+        "severity": 20.0,
+        "asset": 16,
+        "exposure": 0,
+        "actors": 8,
+        "relevance_multiplier": 0.7
+      },
+      "actors": [
+        {
+          "id": "ransomware-opportuniste",
+          "status": "draft",
+          "reason": "produit ou type d'équipement visé"
+        }
+      ],
+      "context": "it",
+      "action": "investigate",
+      "action_text": "Relever la version sur l'équipement avant de décider.",
+      "target_days": 30,
+      "status": "open",
+      "status_detail": {
+        "owner": null,
+        "due": null,
+        "note": null,
+        "updated": null
+      },
+      "first_seen": "2026-12-01"
+    },
+    {
+      "id": "CVE-2021-34527::ind-sca01::os",
+      "vuln_id": "CVE-2021-34527",
+      "aliases": [],
+      "title": "Windows Print Spooler : exécution de code à distance (PrintNightmare)",
+      "asset_id": "ind-sca01",
+      "component_id": "os",
+      "relevance": "B",
+      "relevance_reason": "Produit correspondant, version de Windows Server inconnue",
+      "cvss": 8.8,
+      "epss": 0.97,
+      "kev": {
+        "cisa": true,
+        "enisa": false,
+        "ransomware": true
+      },
+      "references": [
+        {
+          "source": "nvd",
+          "id": "CVE-2021-34527",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-34527"
+        }
+      ],
+      "fixed_in": [
+        "KB5004945"
+      ],
+      "mitigations": [
+        "Désactiver le service Spooler"
+      ],
+      "score": 73,
+      "priority": "elevee",
+      "score_detail": {
+        "exploitation": 50,
+        "severity": 17.6,
+        "asset": 20,
+        "exposure": 8,
+        "actors": 8,
+        "relevance_multiplier": 0.7
+      },
+      "actors": [
+        {
+          "id": "ransomware-opportuniste",
+          "status": "draft",
+          "reason": "produit ou type d'équipement visé"
+        },
+        {
+          "id": "sandworm",
+          "status": "draft",
+          "reason": "produit ou type d'équipement visé"
+        }
+      ],
+      "context": "ot",
+      "action": "investigate",
+      "action_text": "Relever la version sur l'équipement avant de décider.",
+      "target_days": null,
+      "status": "open",
+      "status_detail": {
+        "owner": null,
+        "due": null,
+        "note": null,
+        "updated": null
+      },
+      "first_seen": "2026-12-03"
+    },
+    {
+      "id": "CVE-2025-59287::ter-up01::os",
+      "vuln_id": "CVE-2025-59287",
+      "aliases": [],
+      "title": "WSUS : désérialisation non fiable permettant l'exécution de code à distance",
+      "asset_id": "ter-up01",
+      "component_id": "os",
+      "relevance": "B",
+      "relevance_reason": "Rôle WSUS sur Windows Server, version non relevée",
+      "cvss": 9.8,
+      "epss": 0.62,
+      "kev": {
+        "cisa": true,
+        "enisa": false,
+        "ransomware": false
+      },
+      "references": [
+        {
+          "source": "nvd",
+          "id": "CVE-2025-59287",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-59287"
+        }
+      ],
+      "fixed_in": [
+        "Mise à jour hors bande d'octobre 2025"
+      ],
+      "mitigations": [
+        "Bloquer les ports 8530 et 8531 en entrée"
+      ],
+      "score": 56,
+      "priority": "moyenne",
+      "score_detail": {
+        "exploitation": 40,
+        "severity": 19.6,
+        "asset": 12,
+        "exposure": 0,
+        "actors": 8,
+        "relevance_multiplier": 0.7
+      },
+      "actors": [
+        {
+          "id": "ransomware-opportuniste",
+          "status": "draft",
+          "reason": "produit ou type d'équipement visé"
+        }
+      ],
+      "context": "it",
+      "action": "investigate",
+      "action_text": "Relever la version sur l'équipement avant de décider.",
+      "target_days": 90,
+      "status": "open",
+      "status_detail": {
+        "owner": null,
+        "due": null,
+        "note": null,
+        "updated": null
+      },
+      "first_seen": "2026-12-04"
+    },
+    {
+      "id": "CVE-2022-38465::demo-s7-n4::firmware",
+      "vuln_id": "CVE-2022-38465",
+      "aliases": [],
+      "title": "SIMATIC S7-1500 : extraction de la clé privée de la CPU, usurpation de l'automate",
+      "asset_id": "demo-s7-n4",
+      "component_id": "firmware",
+      "relevance": "A",
+      "relevance_reason": "Version V2.8 dans la plage [V2.0, V2.9.2[",
+      "cvss": 9.3,
+      "epss": 0.03,
+      "kev": {
+        "cisa": false,
+        "enisa": false,
+        "ransomware": false
+      },
+      "references": [
+        {
+          "source": "nvd",
+          "id": "CVE-2022-38465",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-38465"
+        },
+        {
+          "source": "cisa-ics",
+          "id": "ICSA-24-100-01",
+          "url": "https://www.cisa.gov/news-events/ics-advisories/icsa-24-100-01"
+        }
+      ],
+      "fixed_in": [
+        "V2.9.2"
+      ],
+      "mitigations": [
+        "Protéger l'accès à l'automate par le pare-feu du site",
+        "Activer le niveau d'accès complet avec mot de passe"
+      ],
+      "score": 58,
+      "priority": "moyenne",
+      "score_detail": {
+        "exploitation": 5,
+        "severity": 18.6,
+        "asset": 20,
+        "exposure": 8,
+        "actors": 6,
+        "relevance_multiplier": 1.0
+      },
+      "actors": [
+        {
+          "id": "sandworm",
+          "status": "draft",
+          "reason": "produit ou type d'équipement visé"
+        },
+        {
+          "id": "xenotime",
+          "status": "draft",
+          "reason": "produit ou type d'équipement visé"
+        },
+        {
+          "id": "prestataire-maintenance",
+          "status": "draft",
+          "reason": "produit ou type d'équipement visé"
+        }
+      ],
+      "context": "ot",
+      "action": "compensate",
+      "action_text": "Mesure compensatoire immédiate (segmentation, filtrage, supervision), puis correctif à l'arrêt planifié.",
+      "target_days": null,
+      "status": "open",
+      "status_detail": {
+        "owner": null,
+        "due": null,
+        "note": null,
+        "updated": null
+      },
+      "first_seen": "2026-12-05"
+    },
+    {
+      "id": "ICSA-24-100-01::demo-s7-n4::firmware",
+      "vuln_id": "ICSA-24-100-01",
+      "aliases": [],
+      "title": "Siemens SIMATIC : déni de service par paquets S7 malformés",
+      "asset_id": "demo-s7-n4",
+      "component_id": "firmware",
+      "relevance": "A",
+      "relevance_reason": "Version V2.8 dans la plage [V2.0, V2.9.4[",
+      "cvss": 7.5,
+      "epss": 0.004,
+      "kev": {
+        "cisa": false,
+        "enisa": false,
+        "ransomware": false
+      },
+      "references": [
+        {
+          "source": "cert-fr",
+          "id": "ICSA-24-100-01",
+          "url": "https://www.cert.ssi.gouv.fr/avis/ICSA-24-100-01/"
+        }
+      ],
+      "fixed_in": [
+        "V2.9.4"
+      ],
+      "mitigations": [
+        "Segmenter le LAN process"
+      ],
+      "score": 47,
+      "priority": "moyenne",
+      "score_detail": {
+        "exploitation": 0,
+        "severity": 15.0,
+        "asset": 20,
+        "exposure": 8,
+        "actors": 4,
+        "relevance_multiplier": 1.0
+      },
+      "actors": [
+        {
+          "id": "sandworm",
+          "status": "draft",
+          "reason": "produit ou type d'équipement visé"
+        }
+      ],
+      "context": "ot",
+      "action": "compensate",
+      "action_text": "Mesure compensatoire immédiate (segmentation, filtrage, supervision), puis correctif à l'arrêt planifié.",
+      "target_days": null,
+      "status": "mitigated",
+      "status_detail": {
+        "owner": "prenom",
+        "due": null,
+        "note": "Segmentation en place",
+        "updated": "2026-12-12"
+      },
+      "first_seen": "2026-12-05"
+    },
+    {
+      "id": "CVE-2023-6448::demo-plc-uni::firmware",
+      "vuln_id": "CVE-2023-6448",
+      "aliases": [],
+      "title": "Unitronics Vision : identifiants par défaut sur le port 20256",
+      "asset_id": "demo-plc-uni",
+      "component_id": "firmware",
+      "relevance": "A",
+      "relevance_reason": "Version 9.0.1 dans la plage affectée",
+      "cvss": 9.8,
+      "epss": 0.88,
+      "kev": {
+        "cisa": true,
+        "enisa": false,
+        "ransomware": false
+      },
+      "references": [
+        {
+          "source": "nvd",
+          "id": "CVE-2023-6448",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-6448"
+        }
+      ],
+      "fixed_in": [],
+      "mitigations": [
+        "Changer le mot de passe, ne pas exposer le port"
+      ],
+      "score": 91,
+      "priority": "critique",
+      "score_detail": {
+        "exploitation": 40,
+        "severity": 19.6,
+        "asset": 12,
+        "exposure": 15,
+        "actors": 4,
+        "relevance_multiplier": 1.0
+      },
+      "actors": [
+        {
+          "id": "hacktivistes-ics",
+          "status": "draft",
+          "reason": "CVE exploitée"
+        }
+      ],
+      "context": "ot",
+      "action": "compensate",
+      "action_text": "Mesure compensatoire immédiate (segmentation, filtrage, supervision), puis correctif à l'arrêt planifié.",
+      "target_days": null,
+      "status": "open",
+      "status_detail": {
+        "owner": null,
+        "due": null,
+        "note": null,
+        "updated": null
+      },
+      "first_seen": "2026-12-06"
+    },
+    {
+      "id": "CVE-2024-99999::demo-hmi-n4::hmi",
+      "vuln_id": "CVE-2024-99999",
+      "aliases": [],
+      "title": "Injection <script>alert('x')</script> dans la console d'administration du HMI",
+      "asset_id": "demo-hmi-n4",
+      "component_id": "hmi",
+      "relevance": "A",
+      "relevance_reason": "Version 5.1 dans la plage [5.0, 5.3[",
+      "cvss": 6.1,
+      "epss": 0.002,
+      "kev": {
+        "cisa": false,
+        "enisa": false,
+        "ransomware": false
+      },
+      "references": [
+        {
+          "source": "nvd",
+          "id": "CVE-2024-99999",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-99999"
+        }
+      ],
+      "fixed_in": [
+        "5.3"
+      ],
+      "mitigations": [
+        "Ne pas ouvrir la console depuis un poste exposé"
+      ],
+      "score": 28,
+      "priority": "faible",
+      "score_detail": {
+        "exploitation": 0,
+        "severity": 12.2,
+        "asset": 12,
+        "exposure": 0,
+        "actors": 4,
+        "relevance_multiplier": 1.0
+      },
+      "actors": [
+        {
+          "id": "initie",
+          "status": "draft",
+          "reason": "produit ou type d'équipement visé"
+        }
+      ],
+      "context": "ot",
+      "action": "maintenance_window",
+      "action_text": "Planifier le correctif à la prochaine fenêtre de maintenance.",
+      "target_days": null,
+      "status": "open",
+      "status_detail": {
+        "owner": null,
+        "due": null,
+        "note": null,
+        "updated": null
+      },
+      "first_seen": "2026-12-07"
+    },
+    {
+      "id": "CVE-2019-15107::net01-p1::webmin",
+      "vuln_id": "CVE-2019-15107",
+      "aliases": [],
+      "title": "Webmin : exécution de commandes à distance via la page de changement de mot de passe",
+      "asset_id": "net01-p1",
+      "component_id": "webmin",
+      "relevance": "B",
+      "relevance_reason": "Produit correspondant, version de Webmin inconnue",
+      "cvss": 9.8,
+      "epss": 0.97,
+      "kev": {
+        "cisa": true,
+        "enisa": false,
+        "ransomware": false
+      },
+      "references": [
+        {
+          "source": "nvd",
+          "id": "CVE-2019-15107",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2019-15107"
+        }
+      ],
+      "fixed_in": [
+        "1.930"
+      ],
+      "mitigations": [
+        "Restreindre l'accès à Webmin aux bastions"
+      ],
+      "score": 47,
+      "priority": "moyenne",
+      "score_detail": {
+        "exploitation": 40,
+        "severity": 19.6,
+        "asset": 8,
+        "exposure": 0,
+        "actors": 0,
+        "relevance_multiplier": 0.7
+      },
+      "actors": [],
+      "context": "it",
+      "action": "investigate",
+      "action_text": "Relever la version sur l'équipement avant de décider.",
+      "target_days": 90,
+      "status": "accepted",
+      "status_detail": {
+        "owner": "prenom",
+        "due": null,
+        "note": "Accepté jusqu'à la migration du serveur",
+        "updated": "2026-12-12"
+      },
+      "first_seen": "2026-11-28"
+    },
+    {
+      "id": "CVE-2023-31419::sec-se01::siem",
+      "vuln_id": "CVE-2023-31419",
+      "aliases": [],
+      "title": "Elasticsearch : déni de service par requête de recherche _search",
+      "asset_id": "sec-se01",
+      "component_id": "siem",
+      "relevance": "B",
+      "relevance_reason": "Produit correspondant, version d'Elasticsearch inconnue",
+      "cvss": 6.5,
+      "epss": 0.01,
+      "kev": {
+        "cisa": false,
+        "enisa": false,
+        "ransomware": false
+      },
+      "references": [
+        {
+          "source": "nvd",
+          "id": "CVE-2023-31419",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-31419"
+        }
+      ],
+      "fixed_in": [
+        "8.9.0"
+      ],
+      "mitigations": [],
+      "score": 21,
+      "priority": "faible",
+      "score_detail": {
+        "exploitation": 5,
+        "severity": 13.0,
+        "asset": 12,
+        "exposure": 0,
+        "actors": 0,
+        "relevance_multiplier": 0.7
+      },
+      "actors": [],
+      "context": "it",
+      "action": "investigate",
+      "action_text": "Relever la version sur l'équipement avant de décider.",
+      "target_days": null,
+      "status": "open",
+      "status_detail": {
+        "owner": null,
+        "due": null,
+        "note": null,
+        "updated": null
+      },
+      "first_seen": "2026-12-08"
+    },
+    {
+      "id": "CERTFR-2024-AVI-0123::ind-sca01::os",
+      "vuln_id": "CERTFR-2024-AVI-0123",
+      "aliases": [],
+      "title": "Multiples vulnérabilités dans Microsoft Windows",
+      "asset_id": "ind-sca01",
+      "component_id": "os",
+      "relevance": "C",
+      "relevance_reason": "Avis sans CVE citant Windows Server",
+      "cvss": null,
+      "epss": null,
+      "kev": {
+        "cisa": false,
+        "enisa": false,
+        "ransomware": false
+      },
+      "references": [
+        {
+          "source": "cert-fr",
+          "id": "CERTFR-2024-AVI-0123",
+          "url": "https://www.cert.ssi.gouv.fr/avis/CERTFR-2024-AVI-0123/"
+        }
+      ],
+      "fixed_in": [],
+      "mitigations": [],
+      "score": 11,
+      "priority": "faible",
+      "score_detail": {
+        "exploitation": 0,
+        "severity": 0,
+        "asset": 20,
+        "exposure": 8,
+        "actors": 0,
+        "relevance_multiplier": 0.4
+      },
+      "actors": [],
+      "context": "ot",
+      "action": "investigate",
+      "action_text": "Relever la version sur l'équipement avant de décider.",
+      "target_days": null,
+      "status": "open",
+      "status_detail": {
+        "owner": null,
+        "due": null,
+        "note": null,
+        "updated": null
+      },
+      "first_seen": "2026-12-09"
+    },
+    {
+      "id": "CVE-2023-27997::fw01-p1::firmware",
+      "vuln_id": "CVE-2023-27997",
+      "aliases": [],
+      "title": "FortiOS : dépassement de tampon dans le VPN SSL (pare-feu cœur, marque à confirmer)",
+      "asset_id": "fw01-p1",
+      "component_id": "firmware",
+      "relevance": "B",
+      "relevance_reason": "Marque supposée, version non relevée",
+      "cvss": 9.8,
+      "epss": 0.93,
+      "kev": {
+        "cisa": true,
+        "enisa": true,
+        "ransomware": false
+      },
+      "references": [
+        {
+          "source": "nvd",
+          "id": "CVE-2023-27997",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-27997"
+        }
+      ],
+      "fixed_in": [
+        "7.2.5"
+      ],
+      "mitigations": [
+        "Désactiver le VPN SSL"
+      ],
+      "score": 72,
+      "priority": "elevee",
+      "score_detail": {
+        "exploitation": 40,
+        "severity": 19.6,
+        "asset": 20,
+        "exposure": 15,
+        "actors": 8,
+        "relevance_multiplier": 0.7
+      },
+      "actors": [
+        {
+          "id": "volt-typhoon",
+          "status": "draft",
+          "reason": "produit ou type d'équipement visé"
+        },
+        {
+          "id": "ransomware-opportuniste",
+          "status": "draft",
+          "reason": "produit ou type d'équipement visé"
+        }
+      ],
+      "context": "it",
+      "action": "investigate",
+      "action_text": "Relever la version sur l'équipement avant de décider.",
+      "target_days": 30,
+      "status": "open",
+      "status_detail": {
+        "owner": null,
+        "due": null,
+        "note": null,
+        "updated": null
+      },
+      "first_seen": "2026-12-10"
+    },
+    {
+      "id": "CVE-2022-1388::fwi-p1::firmware",
+      "vuln_id": "CVE-2022-1388",
+      "aliases": [],
+      "title": "Pare-feu industriel : contournement d'authentification de l'interface d'administration",
+      "asset_id": "fwi-p1",
+      "component_id": "firmware",
+      "relevance": "C",
+      "relevance_reason": "Produit cité par un avis, aucune donnée de version",
+      "cvss": 9.8,
+      "epss": 0.95,
+      "kev": {
+        "cisa": true,
+        "enisa": false,
+        "ransomware": false
+      },
+      "references": [
+        {
+          "source": "nvd",
+          "id": "CVE-2022-1388",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-1388"
+        }
+      ],
+      "fixed_in": [],
+      "mitigations": [
+        "Restreindre l'accès à l'interface aux bastions"
+      ],
+      "score": 32,
+      "priority": "faible",
+      "score_detail": {
+        "exploitation": 40,
+        "severity": 19.6,
+        "asset": 20,
+        "exposure": 0,
+        "actors": 0,
+        "relevance_multiplier": 0.4
+      },
+      "actors": [],
+      "context": "ot",
+      "action": "investigate",
+      "action_text": "Relever la version sur l'équipement avant de décider.",
+      "target_days": null,
+      "status": "not_applicable",
+      "status_detail": {
+        "owner": null,
+        "due": null,
+        "note": "Produit absent confirmé",
+        "updated": "2026-12-12"
+      },
+      "first_seen": "2026-11-30"
+    },
+    {
+      "id": "CVE-2021-44228::eng-n4-wks01::eng-tool",
+      "vuln_id": "CVE-2021-44228",
+      "aliases": [],
+      "title": "Apache Log4j : exécution de code à distance (Log4Shell) dans un outil d'ingénierie",
+      "asset_id": "eng-n4-wks01",
+      "component_id": "eng-tool",
+      "relevance": "B",
+      "relevance_reason": "Outil d'ingénierie à identifier, présence de Log4j possible",
+      "cvss": 10.0,
+      "epss": 0.97,
+      "kev": {
+        "cisa": true,
+        "enisa": false,
+        "ransomware": true
+      },
+      "references": [
+        {
+          "source": "nvd",
+          "id": "CVE-2021-44228",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-44228"
+        }
+      ],
+      "fixed_in": [
+        "2.17.1"
+      ],
+      "mitigations": [
+        "Relever la version de l'outil dans la fenêtre planifiée"
+      ],
+      "score": 66,
+      "priority": "elevee",
+      "score_detail": {
+        "exploitation": 50,
+        "severity": 20.0,
+        "asset": 16,
+        "exposure": 0,
+        "actors": 8,
+        "relevance_multiplier": 0.7
+      },
+      "actors": [
+        {
+          "id": "prestataire-maintenance",
+          "status": "draft",
+          "reason": "produit ou type d'équipement visé"
+        },
+        {
+          "id": "ransomware-opportuniste",
+          "status": "draft",
+          "reason": "produit ou type d'équipement visé"
+        }
+      ],
+      "context": "ot",
+      "action": "compensate",
+      "action_text": "Mesure compensatoire immédiate (segmentation, filtrage, supervision), puis correctif à l'arrêt planifié.",
+      "target_days": null,
+      "status": "open",
+      "status_detail": {
+        "owner": null,
+        "due": null,
+        "note": null,
+        "updated": null
+      },
+      "first_seen": "2026-12-11"
+    },
+    {
+      "id": "CVE-2024-5555::pss-n4-su01::firmware",
+      "vuln_id": "CVE-2024-5555",
+      "aliases": [],
+      "title": "Automate de sécurité : contournement du verrouillage de programme",
+      "asset_id": "pss-n4-su01",
+      "component_id": "firmware",
+      "relevance": "B",
+      "relevance_reason": "Marque et version à relever, rapprochement par type d'équipement",
+      "cvss": 8.1,
+      "epss": 0.02,
+      "kev": {
+        "cisa": false,
+        "enisa": false,
+        "ransomware": false
+      },
+      "references": [
+        {
+          "source": "nvd",
+          "id": "CVE-2024-5555",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-5555"
+        }
+      ],
+      "fixed_in": [],
+      "mitigations": [
+        "Aucune interrogation hors fenêtre planifiée"
+      ],
+      "score": 39,
+      "priority": "faible",
+      "score_detail": {
+        "exploitation": 5,
+        "severity": 16.2,
+        "asset": 30,
+        "exposure": 0,
+        "actors": 4,
+        "relevance_multiplier": 0.7
+      },
+      "actors": [
+        {
+          "id": "xenotime",
+          "status": "draft",
+          "reason": "produit ou type d'équipement visé"
+        }
+      ],
+      "context": "ot",
+      "action": "compensate",
+      "action_text": "Mesure compensatoire immédiate (segmentation, filtrage, supervision), puis correctif à l'arrêt planifié.",
+      "target_days": null,
+      "status": "open",
+      "status_detail": {
+        "owner": null,
+        "due": null,
+        "note": null,
+        "updated": null
+      },
+      "first_seen": "2026-12-12"
+    },
+    {
+      "id": "CVE-2023-4863::dns01-p1::os",
+      "vuln_id": "CVE-2023-4863",
+      "aliases": [],
+      "title": "libwebp : dépassement de tampon dans le traitement d'images (proxy)",
+      "asset_id": "dns01-p1",
+      "component_id": "os",
+      "relevance": "C",
+      "relevance_reason": "Citation générique dans l'avis du proxy",
+      "cvss": 8.8,
+      "epss": 0.6,
+      "kev": {
+        "cisa": true,
+        "enisa": false,
+        "ransomware": false
+      },
+      "references": [
+        {
+          "source": "nvd",
+          "id": "CVE-2023-4863",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-4863"
+        }
+      ],
+      "fixed_in": [
+        "libwebp 1.3.2"
+      ],
+      "mitigations": [],
+      "score": 28,
+      "priority": "faible",
+      "score_detail": {
+        "exploitation": 40,
+        "severity": 17.6,
+        "asset": 12,
+        "exposure": 0,
+        "actors": 0,
+        "relevance_multiplier": 0.4
+      },
+      "actors": [],
+      "context": "it",
+      "action": "investigate",
+      "action_text": "Relever la version sur l'équipement avant de décider.",
+      "target_days": null,
+      "status": "patched",
+      "status_detail": {
+        "owner": null,
+        "due": null,
+        "note": "Mis à jour le 2026-12-10",
+        "updated": "2026-12-12"
+      },
+      "first_seen": "2026-11-20"
+    },
+    {
+      "id": "CVE-2024-3094::hmi-n4-emu01::hmi",
+      "vuln_id": "CVE-2024-3094",
+      "aliases": [],
+      "title": "xz-utils : porte dérobée dans les versions 5.6.0 et 5.6.1",
+      "asset_id": "hmi-n4-emu01",
+      "component_id": "hmi",
+      "relevance": "C",
+      "relevance_reason": "Aucune donnée de version, mention dans un avis CERT-FR",
+      "cvss": 10.0,
+      "epss": 0.3,
+      "kev": {
+        "cisa": true,
+        "enisa": false,
+        "ransomware": false
+      },
+      "references": [
+        {
+          "source": "nvd",
+          "id": "CVE-2024-3094",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-3094"
+        }
+      ],
+      "fixed_in": [
+        "5.6.2"
+      ],
+      "mitigations": [],
+      "score": 31,
+      "priority": "faible",
+      "score_detail": {
+        "exploitation": 40,
+        "severity": 20.0,
+        "asset": 12,
+        "exposure": 0,
+        "actors": 6,
+        "relevance_multiplier": 0.4
+      },
+      "actors": [
+        {
+          "id": "prestataire-maintenance",
+          "status": "draft",
+          "reason": "produit ou type d'équipement visé"
+        }
+      ],
+      "context": "ot",
+      "action": "investigate",
+      "action_text": "Relever la version sur l'équipement avant de décider.",
+      "target_days": null,
+      "status": "open",
+      "status_detail": {
+        "owner": null,
+        "due": null,
+        "note": null,
+        "updated": null
+      },
+      "first_seen": "2026-12-13"
+    },
+    {
+      "id": "CVE-2024-6387::sw-n4-04::firmware",
+      "vuln_id": "CVE-2024-6387",
+      "aliases": [],
+      "title": "OpenSSH regreSSHion : condition de concurrence dans sshd",
+      "asset_id": "sw-n4-04",
+      "component_id": "firmware",
+      "relevance": "C",
+      "relevance_reason": "Switch de sécurité, version du firmware inconnue",
+      "cvss": 8.1,
+      "epss": 0.15,
+      "kev": {
+        "cisa": false,
+        "enisa": false,
+        "ransomware": false
+      },
+      "references": [
+        {
+          "source": "nvd",
+          "id": "CVE-2024-6387",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-6387"
+        }
+      ],
+      "fixed_in": [
+        "OpenSSH 9.8p1"
+      ],
+      "mitigations": [],
+      "score": 23,
+      "priority": "faible",
+      "score_detail": {
+        "exploitation": 15,
+        "severity": 16.2,
+        "asset": 26,
+        "exposure": 0,
+        "actors": 0,
+        "relevance_multiplier": 0.4
+      },
+      "actors": [],
+      "context": "it",
+      "action": "investigate",
+      "action_text": "Relever la version sur l'équipement avant de décider.",
+      "target_days": null,
+      "status": "open",
+      "status_detail": {
+        "owner": null,
+        "due": null,
+        "note": null,
+        "updated": null
+      },
+      "first_seen": "2026-12-14"
+    }
+  ],
+  "blind_spots": [
+    {
+      "asset_id": "fw01-n4",
+      "component_id": "firmware",
+      "reason": "marque et version inconnues"
+    },
+    {
+      "asset_id": "ind-sca01-n4",
+      "component_id": "os",
+      "reason": "marque et version inconnues"
+    },
+    {
+      "asset_id": "ind-sca01-n4",
+      "component_id": "scada",
+      "reason": "marque et version inconnues"
+    },
+    {
+      "asset_id": "eng-n4-wks01",
+      "component_id": "os",
+      "reason": "marque et version inconnues"
+    },
+    {
+      "asset_id": "eng-n4-wks01",
+      "component_id": "eng-tool",
+      "reason": "marque et version inconnues"
+    },
+    {
+      "asset_id": "plc-n4-epcu01",
+      "component_id": "firmware",
+      "reason": "marque et version inconnues"
+    },
+    {
+      "asset_id": "hmi-n4-epcu01",
+      "component_id": "hmi",
+      "reason": "marque et version inconnues"
+    },
+    {
+      "asset_id": "plc-n4-emu01",
+      "component_id": "firmware",
+      "reason": "marque et version inconnues"
+    },
+    {
+      "asset_id": "hmi-n4-emu01",
+      "component_id": "hmi",
+      "reason": "marque et version inconnues"
+    },
+    {
+      "asset_id": "plc-n4-h2iu01",
+      "component_id": "firmware",
+      "reason": "marque et version inconnues"
+    },
+    {
+      "asset_id": "hmi-n4-h2iu01",
+      "component_id": "hmi",
+      "reason": "marque et version inconnues"
+    },
+    {
+      "asset_id": "hmi-n4-h2iu02",
+      "component_id": "hmi",
+      "reason": "marque et version inconnues"
+    },
+    {
+      "asset_id": "pss-n4-su01",
+      "component_id": "firmware",
+      "reason": "marque et version inconnues"
+    },
+    {
+      "asset_id": "saf-n4-su01",
+      "component_id": "os",
+      "reason": "marque et version inconnues"
+    },
+    {
+      "asset_id": "sw-n4-01",
+      "component_id": "firmware",
+      "reason": "marque et version inconnues"
+    },
+    {
+      "asset_id": "sw-n4-02",
+      "component_id": "firmware",
+      "reason": "marque et version inconnues"
+    },
+    {
+      "asset_id": "sw-n4-03",
+      "component_id": "firmware",
+      "reason": "marque et version inconnues"
+    },
+    {
+      "asset_id": "sw-n4-04",
+      "component_id": "firmware",
+      "reason": "marque et version inconnues"
+    },
+    {
+      "asset_id": "sw-n4-05",
+      "component_id": "firmware",
+      "reason": "marque et version inconnues"
+    },
+    {
+      "asset_id": "chg-n4-01",
+      "component_id": "firmware",
+      "reason": "marque et version inconnues"
+    },
+    {
+      "asset_id": "fw01-p1",
+      "component_id": "firmware",
+      "reason": "marque et version inconnues"
+    },
+    {
+      "asset_id": "dns01-p1",
+      "component_id": "os",
+      "reason": "marque et version inconnues"
+    },
+    {
+      "asset_id": "fwi-p1",
+      "component_id": "firmware",
+      "reason": "marque et version inconnues"
+    },
+    {
+      "asset_id": "ind-sca01",
+      "component_id": "scada",
+      "reason": "marque et version inconnues"
+    },
+    {
+      "asset_id": "fwt-p1",
+      "component_id": "firmware",
+      "reason": "marque et version inconnues"
+    },
+    {
+      "asset_id": "ter-dh01",
+      "component_id": "historian",
+      "reason": "marque et version inconnues"
+    },
+    {
+      "asset_id": "ter-ep01",
+      "component_id": "erp",
+      "reason": "marque et version inconnues"
+    },
+    {
+      "asset_id": "ter-db01",
+      "component_id": "db",
+      "reason": "marque et version inconnues"
+    },
+    {
+      "asset_id": "net01-p1",
+      "component_id": "netbox",
+      "reason": "marque et version inconnues"
+    },
+    {
+      "asset_id": "demo-s7-n4",
+      "component_id": "firmware",
+      "reason": "relevé ancien (170 jours)"
+    }
+  ]
+}
