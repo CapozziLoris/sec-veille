@@ -60,7 +60,7 @@
 {% for a in f.actors %}
     <li>{% if a.href %}<a href="{{ rel }}{{ a.href }}">{{ a.name }}</a>{% else %}{{ a.name }}{% endif %}
       <span class="badge actor-{{ a.status }}">{{ a.status|astatus }}</span>
-{% if a.likelihood is not none %} vraisemblance {{ a.likelihood }} sur 5{% endif %}
+{% if a.likelihood is not none %} vraisemblance {{ a.likelihood }} sur 4{% endif %}
 {% if a.reason %} : {{ a.reason }}{% endif %}</li>
 {% endfor %}
   </ul>

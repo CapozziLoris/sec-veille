@@ -20,7 +20,7 @@ Le score d'une détection va de 0 à 100 (il est plafonné). Il vaut :
 | sévérité | `scoring.severity` | CVSS x `cvss_points_per_unit` (2), plafonné à `cvss_max_points` (20) ; pas de CVSS = 0 |
 | criticité | `scoring.asset` | criticité de l'équipement x `criticality_points_per_level` (4) + `safety_related_bonus` (10) si lié à la sécurité des personnes |
 | exposition | `scoring.exposure` | `internet_exposed` 15 ; sinon le plus haut des points `reachable_from_domain` des zones d'où l'équipement est joignable ; plafonné à `cap` (15) |
-| acteurs | `scoring.actors` | `points_per_likelihood_level` (2) x la `likelihood` la plus haute des acteurs rattachés, plafonné à `cap` (10) |
+| acteurs | `scoring.actors` | `points_per_likelihood_level` (2.5, valeur décimale acceptée) x la `likelihood` la plus haute (de 1 à 4) des acteurs rattachés, plafonné à `cap` (10) : le niveau 4 atteint exactement le plafond |
 | pertinence | `scoring.relevance_multiplier` | A (version touchée) 1.0, B (à vérifier) 0.7, C (simple mention) 0.4 |
 
 La priorité vient de `thresholds` : `critique` à partir de 80, `elevee` à partir de 60, `moyenne` à partir de 40, sinon `faible`.
@@ -33,10 +33,10 @@ SCADA de Paris-1 (`ind-sca01`, criticité 5, joignable depuis `p1-ter-ix` et `p1
 - sévérité : 9.8 x 2 = 19.6
 - criticité : 5 x 4 = 20
 - exposition : zones de domaine `it` (8) et `industrial` (8), donc 8
-- acteurs : 4 x 2 = 8
-- total : 95.6 x 1.0, priorité `critique`
+- acteurs : 4 x 2.5 = 10 (le plafond)
+- total : 97.6 x 1.0, priorité `critique`
 
-Si la version n'était pas connue (pertinence B) : 95.6 x 0.7 = 66.92, priorité `elevee`. Ce calcul est fait à la main d'après les règles ci-dessus ; la fiche de chaque détection affiche le détail réellement calculé (`score_detail`), c'est lui qui fait foi.
+Si la version n'était pas connue (pertinence B) : 97.6 x 0.7 = 68.32, priorité `elevee`. Ce calcul est fait à la main d'après les règles ci-dessus ; la fiche de chaque détection affiche le détail réellement calculé (`score_detail`), c'est lui qui fait foi.
 
 ## Délais et actions : `remediation_policy`
 

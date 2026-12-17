@@ -48,9 +48,9 @@ Le site généré est dans `site/` (ouvrir `site/index.html`). `--offline` n'uti
 | comprendre le fonctionnement et les formats en détail | [docs/CONTRAT.md](docs/CONTRAT.md) |
 | modifier l'inventaire (équipements, composants, versions, zones) | [docs/editer-inventaire.md](docs/editer-inventaire.md) |
 | relever les versions, côté IT par script, côté OT sans scan actif | [docs/releve-inventaire.md](docs/releve-inventaire.md) |
-| alimenter les acteurs de menace (équipe CTI) | [docs/editer-acteurs.md](docs/editer-acteurs.md) |
+| alimenter les acteurs de menace, leurs sources et leurs techniques MITRE ATT&CK, y compris le catalogue `cti/techniques.yml` (équipe CTI) | [docs/editer-acteurs.md](docs/editer-acteurs.md) |
 | changer les poids et seuils de risque | [docs/editer-parametres-risque.md](docs/editer-parametres-risque.md) |
-| décrire les scénarios de risque et la matrice probabilité x impact (GRC) | [docs/editer-matrice-risques.md](docs/editer-matrice-risques.md) |
+| décrire les scénarios de risque et la matrice probabilité x impact, échelles de 1 à 4 comme la GRC | [docs/editer-matrice-risques.md](docs/editer-matrice-risques.md) |
 | suivre une remédiation | [docs/remediation.md](docs/remediation.md) |
 | lire les pages | [docs/lire-les-pages.md](docs/lire-les-pages.md) |
 | changer l'apparence des pages | [docs/editer-les-pages.md](docs/editer-les-pages.md) |

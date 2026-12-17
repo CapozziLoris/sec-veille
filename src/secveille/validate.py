@@ -24,7 +24,8 @@ from jsonschema import Draft202012Validator, FormatChecker
 log = logging.getLogger("secveille.validate")
 
 RISKS_FILE = "cti/risques.yml"
-RISK_THRESHOLD_DEFAULTS = (("critique", 15), ("eleve", 10), ("moyen", 5))
+TECHNIQUES_FILE = "cti/techniques.yml"
+RISK_THRESHOLD_DEFAULTS = (("critique", 12), ("eleve", 8), ("moyen", 4))
 DOMAINS = ("internet", "exchange", "security", "it", "industrial", "ot-site")
 SOURCE_KNOWN_KEYS = (
     "id", "name", "kind", "enabled", "url", "urls", "refresh_hours", "stale_after_hours", "api_key_env", "note",
@@ -79,6 +80,7 @@ def _normalize(value: Any) -> Any:
     return value
 
 
+_TECHNIQUE_RE = re.compile(r"^T[0-9]{4}(\.[0-9]{3})?$")
 _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?$")
 
 _FORMATS = FormatChecker(formats=())
@@ -155,6 +157,10 @@ class _Doc:
             item = _item(data.get("scenarios"), path[1])
             ident = item.get("id") if isinstance(item, dict) else None
             return (f"scénario {ident}" if isinstance(ident, str) else f"scénario n°{path[1] + 1}"), path[2:]
+        if self.kind == "techniques" and head == "techniques" and len(path) >= 2 and isinstance(path[1], int):
+            item = _item(data.get("techniques"), path[1])
+            ident = item.get("id") if isinstance(item, dict) else None
+            return (f"technique {ident}" if isinstance(ident, str) else f"technique n°{path[1] + 1}"), path[2:]
         if self.kind == "sources" and head == "sources" and len(path) >= 2 and isinstance(path[1], int):
             item = _item(data.get("sources"), path[1])
             ident = item.get("id") if isinstance(item, dict) else None
@@ -438,7 +444,9 @@ def validate_report(root: Path) -> tuple[list[str], list[str]]:
             rep.errors.append(f"schemas/{name} : schéma illisible ({exc})")
             return None
 
-    docs: dict[str, list[_Doc]] = {k: [] for k in ("sites", "assets", "actors", "risk", "sources", "remediation", "risks")}
+    docs: dict[str, list[_Doc]] = {
+        k: [] for k in ("sites", "assets", "actors", "risk", "sources", "remediation", "risks", "techniques")
+    }
     plan: list[tuple[str, str, str, bool]] = [
         ("sites", "inventory/sites.yml", "inventory-sites.schema.json", True),
         ("actors", "cti/actors.yml", "actors.schema.json", True),
@@ -449,6 +457,9 @@ def validate_report(root: Path) -> tuple[list[str], list[str]]:
     # Matrice des risques : fichier facultatif. Absent, on ne contrôle rien et rien n'est signalé.
     if (root / RISKS_FILE).is_file():
         plan.append(("risks", RISKS_FILE, "risks.schema.json", False))
+    # Catalogue des techniques MITRE : facultatif lui aussi.
+    if (root / TECHNIQUES_FILE).is_file():
+        plan.append(("techniques", TECHNIQUES_FILE, "techniques.schema.json", False))
     assets_dir = root / "inventory" / "assets"
     asset_files = sorted(p for p in assets_dir.glob("*") if p.suffix in (".yml", ".yaml")) if assets_dir.is_dir() else []
     if not asset_files:
@@ -475,6 +486,12 @@ def validate_report(root: Path) -> tuple[list[str], list[str]]:
         _check_risk(doc, rep)
     for doc in docs["risks"]:
         _check_risks(doc, docs, zones, rep)
+    catalogue = _check_techniques(docs["techniques"], rep)
+    if catalogue is not None:
+        for doc in docs["actors"]:
+            _warn_unknown_techniques(doc, "actors", catalogue, rep)
+        for doc in docs["risks"]:
+            _warn_unknown_techniques(doc, "scenarios", catalogue, rep)
     for doc in docs["sources"]:
         _check_sources(doc, rep)
     for doc in docs["remediation"]:
@@ -715,7 +732,7 @@ def _check_risks(doc: _Doc, docs: dict[str, list[_Doc]], zones: dict[str, dict],
                     rep.error(doc, base + ["actors", j], f"acteur '{actor}' inconnu dans cti/actors.yml{hint}")
         if sc.get("probability") is None and not actors:
             rep.error(doc, base + ["probability"],
-                      "aucune probabilité calculable : renseigner 'probability' (1 à 5) ou lier au moins un acteur dans 'actors' (la probabilité en est déduite)")
+                      "aucune probabilité calculable : renseigner 'probability' (1 à 4) ou lier au moins un acteur dans 'actors' (la probabilité en est déduite)")
         scope = sc.get("scope") if isinstance(sc.get("scope"), dict) else {}
         if have_assets:
             for j, asset in enumerate(scope.get("assets") or []):
@@ -728,6 +745,39 @@ def _check_risks(doc: _Doc, docs: dict[str, list[_Doc]], zones: dict[str, dict],
             for j, zone in enumerate(scope.get("zones") or []):
                 if isinstance(zone, str) and zone not in zones:
                     rep.error(doc, base + ["scope", "zones", j], f"zone '{zone}' inconnue dans inventory/sites.yml")
+
+
+def _check_techniques(docs: list[_Doc], rep: _Report) -> set[str] | None:
+    """Catalogue des techniques : ids uniques. Renvoie les ids connus, ou None si le catalogue est absent."""
+    if not docs:
+        return None
+    known: set[str] = set()
+    for doc in docs:
+        data = doc.data if isinstance(doc.data, dict) else {}
+        seen: dict[str, int] = {}
+        for i, tech in _dict_items(data.get("techniques")):
+            ident = tech.get("id")
+            if not isinstance(ident, str):
+                continue
+            if ident in seen:
+                rep.error(doc, ["techniques", i, "id"], f"identifiant '{ident}' déjà utilisé par la technique n°{seen[ident] + 1}")
+            else:
+                seen[ident] = i
+                known.add(ident)
+    return known
+
+
+def _warn_unknown_techniques(doc: _Doc, key: str, catalogue: set[str], rep: _Report) -> None:
+    """Avertit pour chaque technique citée (acteurs ou scénarios) absente du catalogue : le site l'affiche avec son seul identifiant."""
+    data = doc.data if isinstance(doc.data, dict) else {}
+    for i, item in _dict_items(data.get(key)):
+        techniques = item.get("techniques")
+        if not isinstance(techniques, list):
+            continue
+        for j, tid in enumerate(techniques):
+            if isinstance(tid, str) and _TECHNIQUE_RE.match(tid) and tid not in catalogue:
+                rep.warn(doc, [key, i, "techniques", j],
+                         f"technique '{tid}' absente de {TECHNIQUES_FILE} : le site l'affichera avec son seul identifiant (ajouter son nom au catalogue)")
 
 
 def _check_sources(doc: _Doc, rep: _Report) -> None:

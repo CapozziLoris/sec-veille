@@ -10,9 +10,11 @@ from typing import Any
 
 LEVELS = ("critique", "eleve", "moyen", "faible")
 LEVEL_LABELS = {"critique": "Critique", "eleve": "Élevé", "moyen": "Moyen", "faible": "Faible"}
-DEFAULT_THRESHOLDS = {"critique": 15, "eleve": 10, "moyen": 5}
-DEFAULT_PROBABILITY = {1: "Très improbable", 2: "Peu probable", 3: "Possible", 4: "Probable", 5: "Quasi certain"}
-DEFAULT_IMPACT = {1: "Négligeable", 2: "Limité", 3: "Important", 4: "Grave", 5: "Critique"}
+MAX_LEVEL = 4  # échelles de 1 à 4 (alignées sur la GRC, EBIOS RM) ; risque maximal 16
+MAX_RISK = MAX_LEVEL * MAX_LEVEL
+DEFAULT_THRESHOLDS = {"critique": 12, "eleve": 8, "moyen": 4}
+DEFAULT_PROBABILITY = {1: "Minime", 2: "Significative", 3: "Forte", 4: "Quasi certaine"}
+DEFAULT_IMPACT = {1: "Mineur", 2: "Significatif", 3: "Grave", 4: "Critique"}
 PRIORITIES = ("critique", "elevee", "moyenne", "faible")
 SHOWN_FINDINGS = 10  # détections détaillées par scénario (les autres sont comptées)
 SHOWN_ASSETS = 40  # équipements nommés par scénario (les autres sont comptés)
@@ -27,10 +29,10 @@ def _as_dict(value: Any) -> dict:
 
 
 def _level_value(value: Any) -> int | None:
-    """Entier de 1 à 5, sinon None (les booléens ne sont pas des niveaux)."""
+    """Entier de 1 à MAX_LEVEL (4), sinon None (les booléens ne sont pas des niveaux)."""
     if isinstance(value, bool) or not isinstance(value, int):
         return None
-    return value if 1 <= value <= 5 else None
+    return value if 1 <= value <= MAX_LEVEL else None
 
 
 def _text(value: Any) -> str:
@@ -57,7 +59,7 @@ def _scale(raw: Any, defaults: dict[int, str]) -> dict[int, str]:
             level = int(key)
         except (TypeError, ValueError):
             continue
-        if 1 <= level <= 5 and isinstance(value, str) and value.strip():
+        if 1 <= level <= MAX_LEVEL and isinstance(value, str) and value.strip():
             labels[level] = value.strip()
     return labels
 
@@ -121,9 +123,9 @@ def build_risks(
         out["counts"][s["level"]] += 1
 
     grid = []
-    for p in range(5, 0, -1):
+    for p in range(MAX_LEVEL, 0, -1):
         cells = []
-        for i in range(1, 6):
+        for i in range(1, MAX_LEVEL + 1):
             cells.append({
                 "p": p, "i": i, "score": p * i, "level": level_of(p * i, thresholds),
                 "level_label": LEVEL_LABELS[level_of(p * i, thresholds)],
@@ -131,7 +133,7 @@ def build_risks(
             })
         grid.append({"p": p, "label": prob_scale[p], "cells": cells})
     out["grid"] = grid
-    out["impact_columns"] = [{"i": i, "label": imp_scale[i]} for i in range(1, 6)]
+    out["impact_columns"] = [{"i": i, "label": imp_scale[i]} for i in range(1, MAX_LEVEL + 1)]
     return out
 
 
@@ -209,5 +211,5 @@ def _unrated_reason(probability: int | None, impact: int | None) -> str:
     if probability is None:
         return "probabilité non calculable (aucun acteur connu et aucune valeur imposée)"
     if impact is None:
-        return "impact absent ou hors de 1 à 5"
+        return "impact absent ou hors de 1 à 4"
     return ""

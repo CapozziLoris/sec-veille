@@ -1,0 +1,14 @@
+# Catalogue du jeu de test du site (tests/test_cti_pages.py et tests/test_site_links.py).
+# T0801 n'est cité par aucun acteur ni scénario ; T9999 est volontairement absent (technique non cataloguée).
+techniques:
+  - id: T0855
+    name: "Unauthorized Command Message"
+    tactic: "Impair Process Control"
+    note: "Commande envoyée à un équipement sans autorisation."
+    url: null
+  - id: T1059.001
+    name: "PowerShell"
+    tactic: "Execution"
+  - id: T0801
+    name: "Monitor Process State"
+    url: "https://exemple.org/techniques/t0801"

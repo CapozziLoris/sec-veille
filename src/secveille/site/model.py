@@ -14,6 +14,7 @@ from typing import Any
 
 import yaml
 
+from .cti import build_techniques, source_items
 from .explain import explain_score, relevance_text
 from .risks import build_risks
 
@@ -128,6 +129,9 @@ def load_all(root: Path) -> dict[str, Any]:
     # Matrice des risques : fichier facultatif (None = absent ; {} = présent mais vide ou illisible).
     risks_path = root / "cti" / "risques.yml"
     risks_doc = (_read_yaml(risks_path, root, warnings) or {}) if risks_path.is_file() else None
+    # Catalogue des techniques MITRE : fichier facultatif (None = absent ; {} = présent mais vide ou illisible).
+    techniques_path = root / "cti" / "techniques.yml"
+    techniques_doc = (_read_yaml(techniques_path, root, warnings) or {}) if techniques_path.is_file() else None
     sources_doc = _as_dict(_read_yaml(root / "config" / "sources.yml", root, warnings))
     sources_cfg = [s for s in _as_list(sources_doc.get("sources")) if isinstance(s, dict) and s.get("id")]
 
@@ -151,7 +155,7 @@ def load_all(root: Path) -> dict[str, Any]:
 
     return {
         "sites": sites, "zones": zones, "assets": assets, "actors": actors, "risk": risk, "risks_doc": risks_doc,
-        "sources_cfg": sources_cfg, "findings_doc": findings_doc, "status_doc": status_doc,
+        "techniques_doc": techniques_doc, "sources_cfg": sources_cfg, "findings_doc": findings_doc, "status_doc": status_doc,
         "docs": docs, "warnings": warnings,
     }
 
@@ -284,6 +288,7 @@ def build_model(root: Path, today: date | None = None) -> dict[str, Any]:
             "techniques": [str(x) for x in _as_list(a.get("techniques"))],
             "exploited_cves": [str(x) for x in _as_list(a.get("exploited_cves"))],
             "sources": [str(x) for x in _as_list(a.get("sources"))],
+            "source_items": source_items([str(x) for x in _as_list(a.get("sources")) if str(x).strip()]),
             "t_sectors": [str(x) for x in _as_list(targets.get("sectors"))],
             "t_products": [str(x) for x in _as_list(targets.get("products"))],
             "t_kinds": [str(x) for x in _as_list(targets.get("asset_kinds"))],
@@ -510,6 +515,9 @@ def build_model(root: Path, today: date | None = None) -> dict[str, Any]:
 
     risks = build_risks(raw["risks_doc"], actors, assets, f_state == "ok")
     risks["doc_href"] = next((d["href"] for d in docs if d["stem"] == "editer-matrice-risques"), None)
+    # Techniques MITRE ATT&CK : catalogue facultatif, plus celles citées par les acteurs et les scénarios.
+    techniques = build_techniques(raw["techniques_doc"], actors, risks["scenarios"], "matrice-risques.html")
+    doc_idx = {d["stem"]: d["href"] for d in docs}
 
     return {
         "raw": raw, "risk": risk, "sites": list(sites.values()), "site_idx": sites,
@@ -518,7 +526,7 @@ def build_model(root: Path, today: date | None = None) -> dict[str, Any]:
         "actor_idx": actors, "findings": findings, "findings_state": f_state, "findings_doc": fdoc or {},
         "generated_at": (fdoc or {}).get("generated_at"), "summary": summary, "watch": watch,
         "blind_spots": blind, "blind_origin": blind_origin, "quality": quality, "sources": sources,
-        "risks": risks, "docs": docs, "warnings": raw["warnings"], "ref_day": ref_day.isoformat(),
+        "risks": risks, "techniques": techniques, "docs": docs, "doc_idx": doc_idx, "warnings": raw["warnings"], "ref_day": ref_day.isoformat(),
         "stale_inventory_days": STALE_INVENTORY_DAYS,
     }
 

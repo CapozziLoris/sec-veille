@@ -1,6 +1,6 @@
 # Éditer la matrice des risques
 
-On décrit ici les scénarios de risque (« que peut-il arriver, à quel point c'est probable, quelle gravité ») dans un seul fichier, `cti/risques.yml`. L'outil en fait une grille 5 x 5 lisible dans le site (page « Matrice des risques ») et un export `matrice-risques.csv` pour la GRC. Aucun code à toucher.
+On décrit ici les scénarios de risque (« que peut-il arriver, à quel point c'est probable, quelle gravité ») dans un seul fichier, `cti/risques.yml`. L'outil en fait une grille 4 x 4 lisible dans le site (page « Matrice des risques ») et un export `matrice-risques.csv` pour la GRC. Aucun code à toucher.
 
 Cette matrice est **indépendante du score des détections** (`config/risk.yml`, voir [editer-parametres-risque.md](editer-parametres-risque.md)). Le score classe des vulnérabilités techniques une par une ; la matrice classe des scénarios métier, du point de vue du service risque. L'outil met les deux côte à côte (détections ouvertes et angles morts du périmètre de chaque scénario) sans jamais mélanger leurs calculs.
 
@@ -14,17 +14,17 @@ Le fichier est **facultatif** : s'il est absent, tout fonctionne et la page affi
 
 ```yaml
 scales:                      # facultatif : libellés des niveaux (les défauts ci-dessous s'appliquent si absent)
-  probability: { 1: "Très improbable", 2: "Peu probable", 3: "Possible", 4: "Probable", 5: "Quasi certain" }
-  impact:      { 1: "Négligeable", 2: "Limité", 3: "Important", 4: "Grave", 5: "Critique" }
-thresholds: { critique: 15, eleve: 10, moyen: 5 }   # seuils sur probabilité x impact ; en dessous : faible
+  probability: { 1: "Minime", 2: "Significative", 3: "Forte", 4: "Quasi certaine" }
+  impact:      { 1: "Mineur", 2: "Significatif", 3: "Grave", 4: "Critique" }
+thresholds: { critique: 12, eleve: 8, moyen: 4 }   # seuils sur probabilité x impact ; en dessous : faible
 scenarios:
   - id: R01
     name: "Rançongiciel sur l'AD industriel"
     description: "Chiffrement du contrôleur de domaine industriel par un groupe opportuniste, via l'AD tertiaire."
     actors: [ransomware-opportuniste]
-    probability: null        # null : dérivée des acteurs (voir plus bas) ; 1 à 5 : valeur imposée
+    probability: null        # null : dérivée des acteurs (voir plus bas) ; 1 à 4 : valeur imposée
     probability_note: ""
-    impact: 5
+    impact: 4
     impact_note: "Perte de l'authentification sur toute la zone industrielle du datacenter."
     scope: { assets: [ind-dc01], asset_kinds: [], zones: [p1-ind-z1] }
     techniques: [T0855]
@@ -42,12 +42,12 @@ scenarios:
 | `name` | oui | titre affiché |
 | `description` | non | le scénario en une ou deux phrases |
 | `actors` | non | acteurs de menace liés, par leur `id` dans `cti/actors.yml` |
-| `probability` | non | `null` (ou absent) : dérivée des acteurs ; 1 à 5 : valeur imposée par le service risque |
+| `probability` | non | `null` (ou absent) : dérivée des acteurs ; 1 à 4 : valeur imposée par le service risque |
 | `probability_note` | non | pourquoi cette valeur, surtout si elle est imposée |
-| `impact` | oui | de 1 à 5 |
+| `impact` | oui | de 1 à 4 |
 | `impact_note` | non | ce qui justifie l'impact |
 | `scope` | non | périmètre exposé (voir plus bas) |
-| `techniques` | non | techniques MITRE ATT&CK, par identifiant (`T0855`) |
+| `techniques` | non | techniques MITRE ATT&CK, par identifiant (`T0855`) ; le nom vient du catalogue `cti/techniques.yml` ([editer-acteurs.md](editer-acteurs.md)) |
 | `existing_controls` | non | liste des mesures qui existent déjà, en texte |
 | `treatment` | non | traitement retenu : réduire, accepter, transférer ou éviter, avec la mesure |
 | `owner` | non | qui porte le risque |
@@ -57,35 +57,35 @@ scenarios:
 
 ## 2. D'où vient la probabilité
 
-- **`probability: null`** (le cas courant) : la probabilité est la **vraisemblance maximale** (`likelihood`, de 1 à 5) des acteurs liés dans `actors`. Dans notre exemple, `ransomware-opportuniste` a une `likelihood` de 4 dans `cti/actors.yml` : le scénario a donc une probabilité de 4. Si on lie aussi `sandworm` (`likelihood` 2), le maximum reste 4. Quand la CTI révise la `likelihood` d'un acteur, les scénarios qui en dépendent suivent au prochain build ([editer-acteurs.md](editer-acteurs.md)).
-- **`probability: 3`** (une valeur de 1 à 5) : le service risque **impose** sa valeur. Elle prime toujours sur la dérivée, même plus basse ou plus haute. La page affiche alors les deux (« valeur imposée, les acteurs liés donneraient 4 »). On explique le choix dans `probability_note`.
+- **`probability: null`** (le cas courant) : la probabilité est la **vraisemblance maximale** (`likelihood`, de 1 à 4) des acteurs liés dans `actors`. Dans notre exemple, `ransomware-opportuniste` a une `likelihood` de 4 dans `cti/actors.yml` : le scénario a donc une probabilité de 4. Si on lie aussi `sandworm` (`likelihood` 2), le maximum reste 4. Quand la CTI révise la `likelihood` d'un acteur, les scénarios qui en dépendent suivent au prochain build ([editer-acteurs.md](editer-acteurs.md)).
+- **`probability: 3`** (une valeur de 1 à 4) : le service risque **impose** sa valeur. Elle prime toujours sur la dérivée, même plus basse ou plus haute. La page affiche alors les deux (« valeur imposée, les acteurs liés donneraient 4 »). On explique le choix dans `probability_note`.
 - **Ni l'un ni l'autre** (`probability: null` et `actors: []`) : la probabilité n'est pas calculable, `validate` refuse le fichier avec un message clair.
 
 Les acteurs encore `draft` comptent dans le calcul, mais la page les marque « à valider » : une probabilité fondée sur un acteur à valider reste à confirmer.
 
 ## 3. Le risque et les niveaux
 
-**Risque = probabilité x impact**, de 1 à 25. Le niveau se lit avec les seuils (`thresholds`) :
+**Risque = probabilité x impact**, de 1 à 16. Les échelles de 1 à 4 sont celles de la GRC (EBIOS RM) : probabilité 1 minime, 2 significative, 3 forte, 4 quasi certaine ; impact 1 mineur, 2 significatif, 3 grave, 4 critique. Le niveau se lit avec les seuils (`thresholds`) :
 
 | Niveau | Risque (seuils par défaut) |
 |---|---|
-| Critique | 15 et plus |
-| Élevé | de 10 à 14 |
-| Moyen | de 5 à 9 |
-| Faible | moins de 5 |
+| Critique | 12 et plus |
+| Élevé | de 8 à 11 |
+| Moyen | de 4 à 7 |
+| Faible | moins de 4 |
 
-Un seuil atteint compte : 15 est critique, 10 est élevé, 5 est moyen. Les seuils doivent décroître strictement (`critique` > `eleve` > `moyen`). Tous sont facultatifs ; un seuil absent garde sa valeur par défaut. Exemple pour être plus strict : `thresholds: { critique: 12, eleve: 8, moyen: 4 }`.
+Un seuil atteint compte : 12 est critique, 8 est élevé, 4 est moyen. Les seuils doivent décroître strictement (`critique` > `eleve` > `moyen`). Tous sont facultatifs ; un seuil absent garde sa valeur par défaut. Exemple pour être plus strict : `thresholds: { critique: 9, eleve: 6, moyen: 3 }`.
 
 ## 4. Lire la grille
 
 La page « Matrice des risques » montre :
 
 1. **la répartition** des scénarios par niveau ;
-2. **la grille 5 x 5** : la probabilité en ligne (5 en haut, 1 en bas), l'impact en colonne (1 à gauche, 5 à droite). Chaque case est colorée (vert faible, jaune moyen, orange élevé, rouge critique) **et** porte son niveau écrit et son score : on peut la lire sans les couleurs, ou imprimée en noir et blanc. Les identifiants des scénarios sont dans leur case et mènent à leur détail ;
+2. **la grille 4 x 4** : la probabilité en ligne (4 en haut, 1 en bas), l'impact en colonne (1 à gauche, 4 à droite). Chaque case est colorée (vert faible, jaune moyen, orange élevé, rouge critique) **et** porte son niveau écrit et son score : on peut la lire sans les couleurs, ou imprimée en noir et blanc. Les identifiants des scénarios sont dans leur case et mènent à leur détail ;
 3. **le tableau des scénarios**, du risque le plus élevé au plus faible, avec acteurs liés, nombre d'équipements, détections ouvertes (par priorité) dont celles exploitées (KEV), et angles morts du périmètre ;
 4. **le détail de chaque scénario** : description, origine de la probabilité, acteurs liés (avec leur statut) et liens vers leurs pages, mesures existantes, traitement, et les détections ouvertes du périmètre (les dix premières par score, le reste est compté).
 
-Notre `R01` (probabilité 4, impact 5) est dans la ligne 4, colonne 5, case « Critique (20) ».
+Notre `R01` (probabilité 4, impact 4) est dans la ligne 4, colonne 4, case « Critique (16) ».
 
 ## 5. Le périmètre (`scope`)
 
@@ -115,7 +115,7 @@ Le contrôle (`validate`) refuse :
 | `scénario R01, scope.assets[0] : équipement 'ind-dc99' inconnu dans l'inventaire` | l'équipement n'existe pas |
 | `scénario R01, scope.zones[0] : zone 'p1-nope' inconnue dans inventory/sites.yml` | la zone n'existe pas |
 | `scénario R01, probability : aucune probabilité calculable ...` | ni acteur lié, ni probabilité imposée |
-| `scénario R01, impact : valeur 6 hors limites : attendu un nombre entre 1 et 5` | niveau hors de 1 à 5 |
+| `scénario R01, impact : valeur 5 hors limites : attendu un nombre entre 1 et 4` | niveau hors de 1 à 4 (un 5 est refusé) |
 | `identifiant 'R01' déjà utilisé par le scénario n°1` | identifiants en double |
 | `les seuils doivent décroître strictement ...` | `thresholds` incohérents |
 

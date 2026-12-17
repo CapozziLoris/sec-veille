@@ -82,7 +82,7 @@ def test_build_returns_site_dir_and_pages(demo_root):
     expected = [
         "index.html", "detections.html", "equipements.html", "sites.html", "acteurs.html",
         "angles-morts.html", "sources.html", "parametres.html", "aide.html", "findings.csv",
-        "matrice-risques.html", "matrice-risques.csv",
+        "matrice-risques.html", "matrice-risques.csv", "techniques.html", "acteurs.csv",
         "static/style.css", "static/app.js",
     ]
     for name in expected:

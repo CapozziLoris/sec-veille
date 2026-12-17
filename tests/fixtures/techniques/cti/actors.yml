@@ -1,0 +1,34 @@
+# Jeu de test des pages techniques et acteurs : trois acteurs autonomes (aucun équipement, aucune détection).
+actors:
+  - id: acteur-a
+    name: "Acteur A"
+    aliases: [Alpha]
+    type: state
+    status: draft
+    motivation: "Sabotage"
+    targets: { sectors: [energy], products: [], asset_kinds: [plc] }
+    vectors: [it_to_ot]
+    techniques: [T0855, T1059.001, T9999]
+    exploited_cves: []
+    likelihood: 3
+    sources:
+      - "https://attack.mitre.org/groups/G0034/"
+      - "https://www.exemple.org/un/chemin/tres/long/pour/verifier/la/troncature/du/texte/affiche?x=1&y=2"
+      - "reference interne CTI"
+      - "javascript:alert(1)"
+    last_review: 2026-12-10
+    note: "Note avec <b>balise</b>."
+  - id: acteur-b
+    name: "Acteur B"
+    type: ransomware
+    status: validated
+    likelihood: 4
+    techniques: [T0855, T0801]
+    sources: ["https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-335a"]
+    last_review: 2026-12-11
+    note: "=SOMME(1;2)"
+  - id: acteur-vide
+    name: "Acteur sans rien"
+    type: insider
+    status: draft
+    likelihood: 1

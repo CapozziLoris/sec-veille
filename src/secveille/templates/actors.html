@@ -1,16 +1,20 @@
 {% extends "base.html" %}
-{% from "_macros.html" import counts_line %}
+{% from "_macros.html" import counts_line, tech_list, sources_list %}
 {% block content %}
 <h1>Acteurs de menace</h1>
 {% if not m.actors %}
 <div class="notice notice-info" role="note"><p><strong>Aucun acteur défini.</strong> Les acteurs se renseignent dans <code>cti/actors.yml</code> (voir l'<a href="{{ rel }}aide.html">aide</a>).</p></div>
 {% else %}
-<p class="lead">Les acteurs viennent de la CTI. Un acteur « à valider » est une amorce : il compte dans le score mais reste à confirmer. La vraisemblance (1 à 5) pilote une partie du score.</p>
+<p class="lead">Les acteurs viennent de la CTI. Un acteur « à valider » est une amorce : il compte dans le score mais reste à confirmer. La vraisemblance (1 à 4) pilote une partie du score.</p>
+<div class="notice notice-info" role="note" id="methode">
+  <p><strong>Comment sont évalués les acteurs.</strong> La vraisemblance (1 à 4) est un jugement du service risque. Elle s'appuie sur des sources publiques datées citées ci-dessous, sur la motivation, les moyens et l'activité récente de l'acteur. Les entrées marquées brouillon attendent une relecture.{% if m.doc_idx.get('cti-methode') %} Détail de la démarche : <a href="{{ rel }}{{ m.doc_idx['cti-methode'] }}">méthode d'évaluation des acteurs</a>.{% endif %}</p>
+</div>
+<p><a href="{{ rel }}acteurs.csv">Exporter les acteurs (CSV)</a> (séparateur point-virgule, ouvrable dans un tableur). Les techniques sont aussi regroupées sur la page <a href="{{ rel }}techniques.html">techniques MITRE ATT&amp;CK</a>.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Liste des acteurs">
 <table class="data">
   <caption>Acteurs de menace ({{ m.actors|length }})</caption>
   <thead>
-    <tr><th scope="col">Acteur</th><th scope="col">Type</th><th scope="col">Statut</th><th scope="col">Vraisemblance</th><th scope="col">Vecteurs</th><th scope="col">Dernière revue</th><th scope="col">Détections visées</th></tr>
+    <tr><th scope="col">Acteur</th><th scope="col">Type</th><th scope="col">Statut</th><th scope="col">Vraisemblance</th><th scope="col">Vecteurs</th><th scope="col">Techniques MITRE ATT&amp;CK</th><th scope="col">Sources</th><th scope="col">Dernière revue</th><th scope="col">Détections visées</th></tr>
   </thead>
   <tbody>
 {% for ac in m.actors %}
@@ -18,8 +22,10 @@
       <th scope="row"><a href="{{ rel }}{{ ac.href }}">{{ ac.name }}</a></th>
       <td>{{ ac.get('type')|atype }}</td>
       <td><span class="badge actor-{{ ac.status }}">{{ ac.status|astatus }}</span></td>
-      <td>{{ ac.get('likelihood')|dash }} sur 5</td>
+      <td>{{ ac.get('likelihood')|dash }} sur 4</td>
       <td>{% for v in ac.vectors %}{{ v|vector }}{% if not loop.last %}, {% endif %}{% else %}aucun{% endfor %}</td>
+      <td>{{ tech_list(ac.technique_items) }}</td>
+      <td>{{ sources_list(ac.source_items) }}</td>
       <td>{{ ac.get('last_review')|dash('jamais') }}</td>
       <td>{{ ac.summary.total }}{% if ac.summary.open %} ({{ counts_line(ac.summary) }}){% endif %}</td>
     </tr>

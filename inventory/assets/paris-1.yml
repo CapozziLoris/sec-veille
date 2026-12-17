@@ -203,4 +203,5 @@ assets:
     patchable: true
     components:
       - { id: netbox, type: application, vendor: null, product: netbox, version: null, source: docs, confidence: assumed }
-      - { id: webmin, type: application, vendor: webmin, product: webmin, version: null, source: docs, confidence: assumed, note: "Webmin présent sur net01 d'après le dossier de lab" }
+      - { id: os, type: os, vendor: debian, product: debian_linux, version: "12", source: manual, confidence: assumed, observed: 2026-12-17, note: "Noyau 6.1.0-35 relevé par l'Audit (document GRC du 17/12/2026) sur le « serveur DNS » ; 6.1.0-x correspond à Debian 12. Le groupe GRC doute que dns01 et net01 soient la même machine : à confirmer" }
+      - { id: webmin, type: application, vendor: webmin, product: webmin, version: "2.303", source: manual, confidence: declared, observed: 2026-12-17, note: "Version 2.303 relevée par l'Audit (2.680 disponible), sur le « serveur DNS » : même doute que pour le système, dns01 ou net01" }

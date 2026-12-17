@@ -133,7 +133,7 @@ def explain_score(f: dict, asset: dict | None, risk: dict, zones: dict, actors: 
     if liked:
         lk, name = max(liked)
         per = sa2.get("points_per_likelihood_level")
-        t = f"Acteur le plus probable : {name} (vraisemblance {fmt(lk)} sur 5)" + (f" x {fmt(per)} pts par niveau" if per is not None else "")
+        t = f"Acteur le plus probable : {name} (vraisemblance {fmt(lk)} sur 4)" + (f" x {fmt(per)} pts par niveau" if per is not None else "")
         t += (f", plafonné à {fmt(sa2.get('cap'))} pts." if sa2.get("cap") is not None else ".")
     else:
         t = "Aucun acteur de menace rattaché : 0 point."

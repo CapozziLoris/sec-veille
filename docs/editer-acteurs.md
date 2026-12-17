@@ -5,7 +5,7 @@ Ce guide est écrit pour quelqu'un qui n'a jamais touché au code de l'outil. Il
 Le fichier à modifier est `cti/actors.yml`. Chaque acteur y est un bloc. L'outil s'en sert pour deux choses :
 
 1. rattacher un acteur aux vulnérabilités qui le concernent (on affiche « cet acteur vise ce produit ou cette CVE ») ;
-2. ajouter des points au score d'une détection selon la `likelihood` de l'acteur (de 1 à 5).
+2. ajouter des points au score d'une détection selon la `likelihood` de l'acteur (de 1 à 4, la même échelle que la GRC : 1 minime, 2 significative, 3 forte, 4 quasi certaine).
 
 Tout ce que vous écrivez est repris à la prochaine mise à jour de la VM (toutes les 2 heures après fusion). Rien ne nécessite de toucher au code.
 
@@ -36,9 +36,9 @@ Voici un bloc réel du fichier, avec le sens de chaque ligne :
     products: []                    # produits visés, forme vendor:product en minuscules
     asset_kinds: [plc, hmi, server] # types d'équipement visés
   vectors: [it_to_ot, supply_chain] # remote_access | supply_chain | it_to_ot | usb | insider
-  techniques: []                    # techniques MITRE ATT&CK, par exemple T0855
+  techniques: []                    # techniques MITRE ATT&CK (identifiants), par exemple T0855
   exploited_cves: []                # CVE que cet acteur exploite, par exemple [CVE-2023-6448]
-  likelihood: 2                     # 1 à 5 : probabilité qu'il nous cible
+  likelihood: 2                     # 1 à 4 : probabilité qu'il nous cible
   sources: []                       # URLs ou références qui justifient cette fiche
   last_review: null                 # date de la dernière relecture : 2026-12-18
   note: "À documenter : malwares ICS connus et CVE associées (CTI)."
@@ -53,12 +53,45 @@ Voici un bloc réel du fichier, avec le sens de chaque ligne :
 | `targets.products` | `vendor:product` en minuscules, comme dans l'inventaire : `fortinet:fortios`, `unitronics:vision`. Pour trouver l'orthographe, voir la liste des produits de [l'inventaire](editer-inventaire.md) |
 | `targets.asset_kinds` | parmi `server`, `workstation`, `plc`, `hmi`, `safety-plc`, `firewall`, `switch`, `proxy`, `siem`, `field-device`, `other` |
 | `vectors` | parmi `remote_access`, `supply_chain`, `it_to_ot`, `usb`, `insider` |
-| `sources` | une URL par ligne, entre guillemets : `"https://www.cisa.gov/..."` |
+| `sources` | une URL par ligne, entre guillemets : `"https://www.cisa.gov/..."`. Sur le site, chaque URL devient un lien cliquable dont le texte est le domaine suivi du début du chemin ; une référence qui n'est pas une adresse (`"rapport interne 2026-11"`) s'affiche en texte simple |
 | `last_review` | la date du jour au format `2026-12-18`, sans guillemets nécessaires |
+
+## Techniques MITRE ATT&CK et catalogue
+
+Sur le site, les techniques d'un acteur (et celles d'un scénario de la matrice des risques) s'affichent sous la forme `T0855 · Unauthorized Command Message`, avec un lien vers la fiche sur attack.mitre.org. La page [Techniques](lire-les-pages.md) les regroupe : pour chacune, les acteurs qui l'utilisent et les scénarios concernés.
+
+L'acteur ne porte que l'identifiant. Le nom, la tactique et une note en français viennent d'un fichier **facultatif**, `cti/techniques.yml`, le catalogue des techniques. Sans lui, tout fonctionne : le site affiche l'identifiant seul, avec le lien MITRE.
+
+### Ajouter une technique à un acteur
+
+1. Trouver l'identifiant sur [attack.mitre.org](https://attack.mitre.org/) : ouvrir la matrice ICS (menu Matrices, puis ICS) ou la page du groupe (`attack.mitre.org/groups/G0034`), cliquer sur la technique ; l'identifiant est dans le titre de la page et dans l'adresse (`attack.mitre.org/techniques/T0855/`). Pour une sous-technique, il se termine par un point et trois chiffres : `T1059.001`.
+2. L'ajouter à la liste `techniques` de l'acteur : `techniques: [T0855, T0836]`.
+3. Ajouter la technique au catalogue (voir ci-dessous), sinon le contrôle affiche un avertissement et le site n'affiche que l'identifiant.
+
+### Ajouter une technique au catalogue
+
+Le catalogue est la liste `techniques` de `cti/techniques.yml` (à créer au besoin, avec cette seule clé à la racine). Une entrée :
+
+```yaml
+techniques:
+  - id: T0855                          # obligatoire, unique : T suivi de 4 chiffres, éventuellement .001
+    name: "Unauthorized Command Message"   # obligatoire : le nom exact affiché sur attack.mitre.org
+    tactic: "Impair Process Control"   # facultatif : la tactique, en texte libre
+    note: "Commande envoyée à un équipement sans autorisation."   # facultatif : explication en français
+    url: null                          # facultatif : par défaut https://attack.mitre.org/techniques/T0855/
+```
+
+Règles :
+
+- recopier le **nom** et la **tactique** tels qu'ils sont sur la page MITRE (en anglais) ; la `note` est l'endroit pour l'explication en français ;
+- `url` ne sert que si la fiche n'est pas à l'adresse habituelle (une adresse `https://...` complète) ; laisser `null` sinon. Pour une sous-technique, l'adresse par défaut est calculée (`T1059.001` donne `.../techniques/T1059/001/`) ;
+- l'identifiant doit être unique dans le fichier ; le contrôle refuse un doublon et un format incorrect (`0855`, `t0855`) ;
+- une technique du catalogue que personne ne cite est acceptée : elle apparaît sur la page Techniques avec « aucun » acteur ;
+- une technique citée par un acteur ou un scénario mais absente du catalogue n'est **pas une erreur** : avertissement au contrôle (`technique 'T0802' absente de cti/techniques.yml`), identifiant seul sur le site.
 
 ### Brouillon ou validé
 
-Les acteurs `draft` comptent dans les scores mais sont marqués « à valider » dans les pages. Pour passer un acteur à `validated` :
+Les acteurs `draft` comptent dans les scores mais sont marqués « brouillon (à valider) » dans les pages. Pour passer un acteur à `validated` :
 
 1. renseigner au moins une source dans `sources` (le contrôle automatique refuse un acteur `validated` sans source) ;
 2. renseigner `last_review` ;
@@ -106,7 +139,9 @@ Si vous avez Python : `python -m secveille validate` affiche les problèmes. Sin
 
 | Message | Signification |
 |---|---|
-| `acteur sandworm, likelihood : valeur 7 hors limites : attendu un nombre entre 1 et 5` | `likelihood` hors de 1 à 5 |
+| `acteur sandworm, likelihood : valeur 7 hors limites : attendu un nombre entre 1 et 4` | `likelihood` hors de 1 à 4 (un 5 est refusé aussi) |
 | `acteur sandworm, techniques[0] : ... identifiant MITRE ATT&CK, par exemple T0855` | écrire `T0855` et non `0855` |
 | `acteur initie, sources : un acteur 'validated' doit avoir au moins une source` | ajouter une source ou rester en `draft` |
+| `Avertissement : ... technique 'T0802' absente de cti/techniques.yml` | ajouter la technique au catalogue (voir plus haut) ; ce n'est pas bloquant |
+| `cti/techniques.yml, ligne 12, technique T0855, id : identifiant 'T0855' déjà utilisé par la technique n°1` | une technique est écrite deux fois dans le catalogue |
 | `clé inconnue 'vector' (faute de frappe pour 'vectors' ?)` | corriger l'orthographe de la clé |

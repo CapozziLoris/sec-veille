@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import findings_table, risk_badge %}
+{% from "_macros.html" import findings_table, risk_badge, tech_list %}
 {% set r = m.risks %}
 {% block content %}
 <h1>Matrice des risques</h1>
@@ -13,7 +13,7 @@
   <p><strong>Matrice vide.</strong> Le fichier <code>cti/risques.yml</code> est présent mais ne contient aucun scénario.{% if r.doc_href %} Voir le guide <a href="{{ rel }}{{ r.doc_href }}">éditer la matrice des risques</a>.{% endif %}</p>
 </div>
 {% else %}
-<p class="lead">Matrice des risques légère : pour chaque scénario, risque = probabilité x impact (1 à 5 chacun). La probabilité vient de la vraisemblance des acteurs de menace liés, sauf si le service risque en impose une. Ce n'est pas le score des détections : les deux se lisent côte à côte. Le fichier source est <code>cti/risques.yml</code>{% if r.doc_href %} (<a href="{{ rel }}{{ r.doc_href }}">guide d'édition</a>){% endif %}.</p>
+<p class="lead">Matrice des risques légère : pour chaque scénario, risque = probabilité x impact (1 à 4 chacun). La probabilité vient de la vraisemblance des acteurs de menace liés, sauf si le service risque en impose une. Ce n'est pas le score des détections : les deux se lisent côte à côte. Le fichier source est <code>cti/risques.yml</code>{% if r.doc_href %} (<a href="{{ rel }}{{ r.doc_href }}">guide d'édition</a>){% endif %}.</p>
 <p><a href="{{ rel }}{{ r.csv_href }}">Exporter la matrice (CSV)</a> pour la GRC (séparateur point-virgule, ouvrable dans un tableur).</p>
 
 <section aria-labelledby="h-niveaux">
@@ -31,7 +31,7 @@
 
 <section aria-labelledby="h-grille">
   <h2 id="h-grille">Grille probabilité x impact</h2>
-  <p class="muted">Lecture : la probabilité monte vers le haut (5 en haut), l'impact croît vers la droite. Chaque case indique son niveau en toutes lettres, son score (probabilité x impact) et les scénarios placés dedans ; un identifiant renvoie au détail plus bas.</p>
+  <p class="muted">Lecture : la probabilité monte vers le haut (4 en haut), l'impact croît vers la droite. Chaque case indique son niveau en toutes lettres, son score (probabilité x impact) et les scénarios placés dedans ; un identifiant renvoie au détail plus bas.</p>
   <div class="table-wrap" tabindex="0" role="region" aria-label="Grille de la matrice des risques">
   <table class="rm-grid">
     <caption>Matrice des risques : probabilité en ligne, impact en colonne</caption>
@@ -88,8 +88,8 @@
       <tr>
         <th scope="row"><a href="#{{ sc.anchor }}">{{ sc.id }}</a></th>
         <td>{{ sc.name }}</td>
-        <td>{% if sc.probability is not none %}{{ sc.probability }} sur 5<br><span class="muted">{{ sc.probability_label }}, {{ 'imposée' if sc.probability_origin == 'imposee' else 'dérivée' }}</span>{% else %}<span class="muted">non évaluée</span>{% endif %}</td>
-        <td>{% if sc.impact is not none %}{{ sc.impact }} sur 5<br><span class="muted">{{ sc.impact_label }}</span>{% else %}<span class="muted">non évalué</span>{% endif %}</td>
+        <td>{% if sc.probability is not none %}{{ sc.probability }} sur 4<br><span class="muted">{{ sc.probability_label }}, {{ 'imposée' if sc.probability_origin == 'imposee' else 'dérivée' }}</span>{% else %}<span class="muted">non évaluée</span>{% endif %}</td>
+        <td>{% if sc.impact is not none %}{{ sc.impact }} sur 4<br><span class="muted">{{ sc.impact_label }}</span>{% else %}<span class="muted">non évalué</span>{% endif %}</td>
         <td>{% if sc.risk is not none %}{{ sc.risk }}{% else %}<span class="muted">non évalué</span>{% endif %}</td>
         <td>{{ risk_badge(sc.level, sc.level_label) }}</td>
         <td>{% for a in sc.actors %}{% if a.href %}<a href="{{ rel }}{{ a.href }}">{{ a.name }}</a>{% else %}{{ a.name }}{% endif %}{% if a.status != 'validated' %} <span class="muted">(à valider)</span>{% endif %}{% if not loop.last %}, {% endif %}{% else %}<span class="muted">aucun</span>{% endfor %}</td>
@@ -119,14 +119,14 @@
 {% endif %}
     <dl class="facts">
       <dt>Probabilité</dt>
-      <dd>{% if sc.probability is not none %}{{ sc.probability }} sur 5 ({{ sc.probability_label }}),
-        {% if sc.probability_origin == 'imposee' %}valeur imposée par le service risque{% if sc.probability_derived is not none and sc.probability_derived != sc.probability %} (les acteurs liés donneraient {{ sc.probability_derived }} sur 5){% endif %}
-        {% else %}dérivée de la vraisemblance maximale des acteurs liés : {% for a in sc.probability_drivers %}{{ a.name }}{% if a.status != 'validated' %} (à valider){% endif %}{% if not loop.last %}, {% endif %}{% endfor %}, {{ sc.probability_derived }} sur 5{% endif %}
+      <dd>{% if sc.probability is not none %}{{ sc.probability }} sur 4 ({{ sc.probability_label }}),
+        {% if sc.probability_origin == 'imposee' %}valeur imposée par le service risque{% if sc.probability_derived is not none and sc.probability_derived != sc.probability %} (les acteurs liés donneraient {{ sc.probability_derived }} sur 4){% endif %}
+        {% else %}dérivée de la vraisemblance maximale des acteurs liés : {% for a in sc.probability_drivers %}{{ a.name }}{% if a.status != 'validated' %} (à valider){% endif %}{% if not loop.last %}, {% endif %}{% endfor %}, {{ sc.probability_derived }} sur 4{% endif %}
         {% else %}non évaluée ({{ sc.unrated_reason }}){% endif %}{% if sc.probability_note %}<br>Note : {{ sc.probability_note }}{% endif %}</dd>
       <dt>Impact</dt>
-      <dd>{% if sc.impact is not none %}{{ sc.impact }} sur 5 ({{ sc.impact_label }}){% else %}non évalué{% endif %}{% if sc.impact_note %}<br>Note : {{ sc.impact_note }}{% endif %}</dd>
+      <dd>{% if sc.impact is not none %}{{ sc.impact }} sur 4 ({{ sc.impact_label }}){% else %}non évalué{% endif %}{% if sc.impact_note %}<br>Note : {{ sc.impact_note }}{% endif %}</dd>
       <dt>Acteurs liés</dt>
-      <dd>{% for a in sc.actors %}{% if a.href %}<a href="{{ rel }}{{ a.href }}">{{ a.name }}</a>{% else %}{{ a.name }} (absent de cti/actors.yml){% endif %} <span class="badge actor-{{ a.status }}">{{ a.status|astatus }}</span>{% if a.likelihood is not none %} <span class="muted">vraisemblance {{ a.likelihood }} sur 5</span>{% endif %}{% if not loop.last %}<br>{% endif %}{% else %}aucun{% endfor %}</dd>
+      <dd>{% for a in sc.actors %}{% if a.href %}<a href="{{ rel }}{{ a.href }}">{{ a.name }}</a>{% else %}{{ a.name }} (absent de cti/actors.yml){% endif %} <span class="badge actor-{{ a.status }}">{{ a.status|astatus }}</span>{% if a.likelihood is not none %} <span class="muted">vraisemblance {{ a.likelihood }} sur 4</span>{% endif %}{% if not loop.last %}<br>{% endif %}{% else %}aucun{% endfor %}</dd>
       <dt>Périmètre déclaré</dt>
       <dd>{% if sc.scope_assets or sc.scope_kinds or sc.scope_zones %}{% if sc.scope_assets %}équipements : {{ sc.scope_assets|join(', ') }}{% endif %}{% if sc.scope_kinds %}{% if sc.scope_assets %} ; {% endif %}types : {% for k in sc.scope_kinds %}{{ k|kind }}{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}{% if sc.scope_zones %}{% if sc.scope_assets or sc.scope_kinds %} ; {% endif %}zones : {% for z in sc.scope_zones %}{% if z in m.zone_idx and m.zone_idx[z].href %}<a href="{{ rel }}{{ m.zone_idx[z].href }}">{{ z }}</a>{% else %}{{ z }}{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}{% else %}aucun (le scénario ne couvre aucun équipement précis){% endif %}</dd>
       <dt>Équipements concernés ({{ sc.n_assets }})</dt>
@@ -134,7 +134,7 @@
       <dt>Angles morts du périmètre</dt>
       <dd>{{ sc.n_blind }}{% if sc.n_blind %} (voir la page <a href="{{ rel }}angles-morts.html">angles morts</a>) : l'absence de détection sur ces composants ne prouve pas l'absence de vulnérabilité{% endif %}</dd>
       <dt>Techniques MITRE ATT&amp;CK</dt>
-      <dd>{{ sc.techniques|join(', ') if sc.techniques else 'non renseignées' }}</dd>
+      <dd>{{ tech_list(sc.technique_items) }}</dd>
       <dt>Mesures existantes</dt>
       <dd>{% if sc.existing_controls %}<ul>{% for c in sc.existing_controls %}<li>{{ c }}</li>{% endfor %}</ul>{% else %}aucune renseignée{% endif %}</dd>
       <dt>Traitement</dt>

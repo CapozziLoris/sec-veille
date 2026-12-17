@@ -64,7 +64,7 @@ def test_depot_reel() -> None:
 
 def test_schemas_sont_des_schemas_valides() -> None:
     files = sorted((REPO / "schemas").glob("*.schema.json"))
-    assert len(files) == 7
+    assert len(files) == 8
     for f in files:
         Draft202012Validator.check_schema(json.loads(f.read_text(encoding="utf-8")))
 
@@ -106,7 +106,9 @@ CASES = [
     (ASSETS_P1, "ter-dc01.paris-1.hydroter.co", "ter dc01", ["interfaces[0].fqdn", "sans espace"]),
     (ASSETS_P1, "id: ter-dc01", "id: Ter-DC01", ["id", "identifiant en minuscules"]),
     (ASSETS_N4, "confidence: declared", "confidence: declared, extra: 1", ["inventory/assets/normandy-4.yml"]),
-    (ACTORS, "likelihood: 4", "likelihood: 7", ["acteur ransomware-opportuniste", "likelihood", "entre 1 et 5"]),
+    (ACTORS, "likelihood: 4", "likelihood: 7", ["acteur ransomware-opportuniste", "likelihood", "entre 1 et 4"]),
+    (ACTORS, "likelihood: 4", "likelihood: 5", ["acteur ransomware-opportuniste", "likelihood", "valeur 5 hors limites", "entre 1 et 4"]),
+    (ACTORS, "likelihood: 4", "likelihood: 0", ["likelihood", "valeur 0 hors limites", "entre 1 et 4"]),
     (ACTORS, "type: ransomware", "type: malware", ["type", "valeur 'malware' inconnue"]),
     (ACTORS, "status: draft", "status: brouillon", ["status", "draft ou validated"]),
     (ACTORS, "techniques: [T0855, T1190]", "techniques: [0855]", ["techniques[0]", "MITRE ATT&CK"]),
@@ -328,14 +330,16 @@ RISK_CASES = [
     ("id: R02", "id: R01", ["cti/risques.yml", "scénario R01", "déjà utilisé par le scénario n°1"]),
     ("id: R02", "id: r01", ["identifiant 'r01' déjà utilisé", "sans tenir compte des majuscules"]),
     ("id: R02", 'id: "R 02"', ["scénario R 02, id", "au mauvais format", "sans espace"]),
-    ("    impact: 5\n", "", ["scénario R01", "clé obligatoire absente : 'impact'"]),
+    ("    impact: 4\n", "", ["scénario R01", "clé obligatoire absente : 'impact'"]),
     ("    name: \"Rançongiciel sur l'Active Directory\"\n", "", ["clé obligatoire absente : 'name'"]),
-    ("impact: 5", "impact: 6", ["scénario R01", "impact", "entre 1 et 5"]),
-    ("impact: 5", "impact: 0", ["impact", "entre 1 et 5"]),
-    ("impact: 5", "impact: 2.5", ["impact", "doit être un nombre entier"]),
-    ("impact: 5", "impact: null", ["impact", "doit être un nombre entier"]),
-    ("impact: 5", 'impact: "grave"', ["impact", "doit être un nombre entier"]),
-    ("probability: 3", "probability: 9", ["scénario R02", "probability", "entre 1 et 5"]),
+    ("impact: 4", "impact: 5", ["scénario R01", "impact", "valeur 5 hors limites", "entre 1 et 4"]),
+    ("impact: 4", "impact: 6", ["scénario R01", "impact", "entre 1 et 4"]),
+    ("impact: 4", "impact: 0", ["impact", "entre 1 et 4"]),
+    ("impact: 4", "impact: 2.5", ["impact", "doit être un nombre entier"]),
+    ("impact: 4", "impact: null", ["impact", "doit être un nombre entier"]),
+    ("impact: 4", 'impact: "grave"', ["impact", "doit être un nombre entier"]),
+    ("probability: 3", "probability: 5", ["scénario R02", "probability", "valeur 5 hors limites", "entre 1 et 4"]),
+    ("probability: 3", "probability: 9", ["scénario R02", "probability", "entre 1 et 4"]),
     ("probability: 3", 'probability: "possible"', ["probability", "doit être un nombre entier"]),
     ("actors: [ransomware-opportuniste]", "actors: [ransomware-opportuniste, ransomware-opportuniste]", ["actors", "doublon"]),
     ("actors: [ransomware-opportuniste]", "actors: [ransomware-opportunist]",
@@ -351,15 +355,15 @@ RISK_CASES = [
     ("status: draft", "status: brouillon", ["status", "draft ou validated"]),
     ("last_review: 2026-12-10", "last_review: hier", ["last_review", "date ISO 8601"]),
     ('existing_controls: ["Sauvegardes hors ligne"]', "existing_controls: Sauvegardes", ["existing_controls", "une liste"]),
-    ("thresholds: { critique: 15, eleve: 10, moyen: 5 }", "thresholds: { critique: 10, eleve: 10, moyen: 5 }",
-     ["thresholds", "les seuils doivent décroître strictement", "critique (10) > eleve (10)"]),
-    ("thresholds: { critique: 15, eleve: 10, moyen: 5 }", "thresholds: { critique: 15, eleve: 10, moyen: 12 }",
+    ("thresholds: { critique: 12, eleve: 8, moyen: 4 }", "thresholds: { critique: 8, eleve: 8, moyen: 4 }",
+     ["thresholds", "les seuils doivent décroître strictement", "critique (8) > eleve (8)"]),
+    ("thresholds: { critique: 12, eleve: 8, moyen: 4 }", "thresholds: { critique: 12, eleve: 8, moyen: 12 }",
      ["les seuils doivent décroître", "moyen (12)"]),
-    ("thresholds: { critique: 15, eleve: 10, moyen: 5 }", "thresholds: { critique: 30, eleve: 10, moyen: 5 }", ["thresholds.critique", "entre 1 et 25"]),
-    ("thresholds: { critique: 15, eleve: 10, moyen: 5 }", "thresholds: { critique: 15, eleve: 10, bas: 5 }", ["clé inconnue 'bas'"]),
-    ("thresholds: { critique: 15, eleve: 10, moyen: 5 }", "thresholds: { critique: 15, eleve: 4 }", ["critique (15) > eleve (4) > moyen (5)"]),
-    ("    5: \"Critique\"", "    6: \"Critique\"", ["scales.impact", "clé inconnue '6'"]),
-    ("    5: \"Critique\"", "    5: \"\"", ["scales.impact.5", "texte vide"]),
+    ("thresholds: { critique: 12, eleve: 8, moyen: 4 }", "thresholds: { critique: 17, eleve: 8, moyen: 4 }", ["thresholds.critique", "entre 1 et 16"]),
+    ("thresholds: { critique: 12, eleve: 8, moyen: 4 }", "thresholds: { critique: 12, eleve: 8, bas: 4 }", ["clé inconnue 'bas'"]),
+    ("thresholds: { critique: 12, eleve: 8, moyen: 4 }", "thresholds: { critique: 12, eleve: 3 }", ["critique (12) > eleve (3) > moyen (4)"]),
+    ("    4: \"Critique\"", "    5: \"Critique\"", ["scales.impact", "clé inconnue '5'"]),
+    ("    4: \"Critique\"", "    4: \"\"", ["scales.impact.4", "texte vide"]),
     ("scenarios:", "scenario:", ["clé inconnue 'scenario'", "clé obligatoire absente : 'scenarios'"]),
 ]
 
@@ -394,7 +398,7 @@ def test_risques_fichier_vide(repo: Path) -> None:
 
 
 def test_risques_message_avec_fichier_et_ligne(repo: Path) -> None:
-    replace(repo, RISKS, "impact: 4", "impact: 8")
+    replace(repo, RISKS, "impact: 4\n    scope: { asset_kinds: [plc] }", "impact: 8\n    scope: { asset_kinds: [plc] }")
     line = next(i for i, row in enumerate((repo / RISKS).read_text(encoding="utf-8").splitlines(), 1) if "impact: 8" in row)
     assert f"cti/risques.yml, ligne {line}, scénario R02, impact : valeur 8 hors limites" in errors_text(repo)
 
@@ -405,10 +409,10 @@ def test_risques_probabilite_imposee_sans_acteur_acceptee(repo: Path) -> None:
 
 
 def test_risques_seuils_par_defaut_et_partiels(repo: Path) -> None:
-    replace(repo, RISKS, "thresholds: { critique: 15, eleve: 10, moyen: 5 }", "thresholds: { critique: 20 }")
-    assert validate_all(repo) == []  # eleve 10 et moyen 5 par défaut
-    replace(repo, RISKS, "thresholds: { critique: 20 }", "thresholds: { critique: 8 }")
-    assert "critique (8) > eleve (10)" in errors_text(repo)
+    replace(repo, RISKS, "thresholds: { critique: 12, eleve: 8, moyen: 4 }", "thresholds: { critique: 14 }")
+    assert validate_all(repo) == []  # eleve 8 et moyen 4 par défaut
+    replace(repo, RISKS, "thresholds: { critique: 14 }", "thresholds: { critique: 6 }")
+    assert "critique (6) > eleve (8)" in errors_text(repo)
 
 
 def test_risques_type_d_equipement_sans_equipement_avertissement(repo: Path) -> None:
@@ -428,6 +432,107 @@ def test_risques_references_non_controlees_si_fichier_source_absent(repo: Path) 
 
 def test_risques_cli_validate(repo: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert cli_main(["--root", str(repo), "validate"]) == 0
-    replace(repo, RISKS, "impact: 5", "impact: 9")
+    replace(repo, RISKS, "impact: 4", "impact: 9")
     assert cli_main(["--root", str(repo), "validate"]) == 1
     assert "ERREUR : cti/risques.yml" in capsys.readouterr().err
+
+
+# ---------------------------------------------------------------- catalogue des techniques (cti/techniques.yml, facultatif)
+
+TECHNIQUES = "cti/techniques.yml"
+
+TECH_CASES = [
+    # (ancien texte, nouveau texte, morceaux attendus dans les erreurs)
+    ("id: T1190", "id: T0855", ["cti/techniques.yml", "technique T0855", "déjà utilisé par la technique n°1"]),
+    ("id: T1190", 'id: "1190"', ["technique 1190, id", "au mauvais format", "MITRE ATT&CK"]),
+    ("id: T1190", "id: 1190", ["technique n°2, id", "doit être du texte", "guillemets"]),
+    ("id: T1190", "id: t1190", ["id", "au mauvais format"]),
+    ("id: T1190", "id: T11900", ["id", "au mauvais format"]),
+    ("id: T1190", "id: T1190.1", ["id", "au mauvais format"]),
+    ('    name: "Exploit Public-Facing Application"\n', "", ["technique T1190", "clé obligatoire absente : 'name'"]),
+    ('name: "Exploit Public-Facing Application"', 'name: ""', ["technique T1190, name", "texte vide"]),
+    ('tactic: "Initial Access"', "tactic: 12", ["tactic", "doit être du texte ou vide (null)"]),
+    ("url: null", "url: mitre.org/T0855", ["technique T0855, url", "au mauvais format", "https://"]),
+    ("url: null", 'url: "javascript:alert(1)"', ["url", "au mauvais format"]),
+    ("tactic:", "tactique:", ["clé inconnue 'tactique'", "faute de frappe pour 'tactic'"]),
+    ("techniques:\n", "technique:\n", ["clé inconnue 'technique'", "clé obligatoire absente : 'techniques'"]),
+]
+
+
+@pytest.mark.parametrize("old,new,expected", TECH_CASES, ids=[f"techniques:{i}" for i in range(len(TECH_CASES))])
+def test_techniques_erreurs(repo: Path, old: str, new: str, expected: list[str]) -> None:
+    replace(repo, TECHNIQUES, old, new)
+    errors = validate_all(repo)
+    assert errors, "une erreur était attendue"
+    text = "\n".join(errors)
+    for piece in expected:
+        assert piece in text, f"'{piece}' absent de :\n{text}"
+
+
+def test_techniques_catalogue_valide_sans_erreur_ni_avertissement(repo: Path) -> None:
+    assert (repo / TECHNIQUES).is_file()
+    assert validate_report(repo) == ([], [])
+
+
+def test_techniques_sous_technique_et_url_acceptees(repo: Path) -> None:
+    append(repo, TECHNIQUES, '  - id: T1059.001\n    name: "PowerShell"\n    url: "https://attack.mitre.org/techniques/T1059/001/"\n')
+    assert validate_report(repo) == ([], [])
+
+
+def test_techniques_message_avec_fichier_et_ligne(repo: Path) -> None:
+    replace(repo, TECHNIQUES, "id: T1190", "id: T0855")
+    lines = (repo / TECHNIQUES).read_text(encoding="utf-8").splitlines()
+    line = [i for i, row in enumerate(lines, 1) if "id: T0855" in row][1]
+    assert f"cti/techniques.yml, ligne {line}, technique T0855, id : identifiant 'T0855' déjà utilisé" in errors_text(repo)
+
+
+def test_techniques_fichier_vide(repo: Path) -> None:
+    (repo / TECHNIQUES).write_text("", encoding="utf-8")
+    assert "cti/techniques.yml : fichier vide" in errors_text(repo)
+
+
+def test_techniques_absent_tout_marche_sans_avertissement(repo: Path) -> None:
+    """Sans catalogue, les acteurs et scénarios qui citent des techniques ne déclenchent rien."""
+    (repo / TECHNIQUES).unlink()
+    assert "T0855" in (repo / ACTORS).read_text(encoding="utf-8")
+    assert validate_report(repo) == ([], [])
+
+
+def test_technique_inconnue_dans_un_acteur_avertissement(repo: Path) -> None:
+    replace(repo, ACTORS, "techniques: [T0855, T1190]", "techniques: [T0855, T9999]")
+    errors, warnings = validate_report(repo)
+    assert errors == []
+    assert len(warnings) == 1
+    assert "cti/actors.yml" in warnings[0] and "acteur ransomware-opportuniste" in warnings[0]
+    assert "techniques[1]" in warnings[0] and "technique 'T9999' absente de cti/techniques.yml" in warnings[0]
+
+
+def test_technique_inconnue_dans_un_scenario_avertissement(repo: Path) -> None:
+    replace(repo, RISKS, "techniques: [T0855]", "techniques: [T0855, T0802]")
+    errors, warnings = validate_report(repo)
+    assert errors == []
+    assert len(warnings) == 1
+    assert "cti/risques.yml" in warnings[0] and "scénario R01" in warnings[0]
+    assert "techniques[1]" in warnings[0] and "technique 'T0802' absente de cti/techniques.yml" in warnings[0]
+
+
+def test_technique_inconnue_journalisee_sans_erreur(repo: Path, caplog: pytest.LogCaptureFixture) -> None:
+    replace(repo, ACTORS, "techniques: [T0855, T1190]", "techniques: [T0855, T9999]")
+    with caplog.at_level(logging.WARNING, logger="secveille.validate"):
+        assert validate_all(repo) == []
+    assert any("T9999" in r.getMessage() for r in caplog.records)
+
+
+def test_technique_mal_ecrite_dans_un_acteur_erreur_sans_avertissement_en_double(repo: Path) -> None:
+    """Une technique au mauvais format est déjà une erreur du schéma des acteurs : pas d'avertissement en plus."""
+    replace(repo, ACTORS, "techniques: [T0855, T1190]", 'techniques: [T0855, "1190"]')
+    errors, warnings = validate_report(repo)
+    assert any("techniques[1]" in e and "MITRE ATT&CK" in e for e in errors)
+    assert not any("absente de cti/techniques.yml" in w for w in warnings)
+
+
+def test_techniques_cli_validate(repo: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    assert cli_main(["--root", str(repo), "validate"]) == 0
+    replace(repo, TECHNIQUES, "id: T1190", "id: T0855")
+    assert cli_main(["--root", str(repo), "validate"]) == 1
+    assert "ERREUR : cti/techniques.yml" in capsys.readouterr().err

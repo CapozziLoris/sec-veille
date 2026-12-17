@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "cti/techniques.yml : catalogue des techniques MITRE ATT&CK (facultatif)",
+  "type": "object",
+  "required": ["techniques"],
+  "additionalProperties": false,
+  "properties": {
+    "techniques": {"type": "array", "items": {"$ref": "#/$defs/technique"}}
+  },
+  "$defs": {
+    "technique": {
+      "type": "object",
+      "required": ["id", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^T[0-9]{4}(\\.[0-9]{3})?$",
+          "x-hint": "identifiant MITRE ATT&CK, par exemple T0855 ou T1190.001"
+        },
+        "name": {"type": "string", "minLength": 1, "x-hint": "nom anglais de la technique, tel qu'écrit sur attack.mitre.org"},
+        "tactic": {"type": ["string", "null"]},
+        "note": {"type": ["string", "null"]},
+        "url": {
+          "type": ["string", "null"],
+          "pattern": "^https?://[^\\s<>\"']+$",
+          "x-hint": "adresse complète commençant par https://, ou null pour le lien MITRE par défaut"
+        }
+      }
+    }
+  }
+}

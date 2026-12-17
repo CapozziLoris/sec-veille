@@ -40,7 +40,7 @@ VECTOR_LABELS = {
     "remote_access": "Accès distant", "supply_chain": "Chaîne d'approvisionnement", "it_to_ot": "Rebond IT vers OT",
     "usb": "Support USB", "insider": "Initié",
 }
-ACTOR_STATUS_LABELS = {"draft": "à valider", "validated": "validé"}
+ACTOR_STATUS_LABELS = {"draft": "brouillon (à valider)", "validated": "validé"}
 SOURCE_STATE_LABELS = {"ok": "À jour", "retard": "En retard", "echec": "En échec", "absente": "Jamais collectée"}
 
 

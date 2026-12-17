@@ -6,7 +6,7 @@ scenarios:
     name: "Rançongiciel via l'AD tertiaire"
     description: "Chiffrement du contrôleur de domaine puis rebond vers l'industriel."
     actors: [ransomware-opportuniste, sandworm]
-    impact: 5
+    impact: 4
     impact_note: "Arrêt de la production."
     scope: { assets: [demo-dc-p1], asset_kinds: [plc], zones: [n4-process] }
     techniques: [T0855]

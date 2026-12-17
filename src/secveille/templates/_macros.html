@@ -19,6 +19,24 @@
 {% if f.kev.cisa %}<span class="tag tag-kev">KEV CISA</span> {% endif %}{% if f.kev.enisa %}<span class="tag tag-kev">KEV ENISA</span> {% endif %}{% if f.kev.ransomware %}<span class="tag tag-ransom">Ransomware</span> {% endif %}{% if not (f.kev.cisa or f.kev.enisa or f.kev.ransomware) %}<span class="muted">non</span>{% endif %}
 {%- endmacro %}
 
+{# Lien externe : s'ouvre dans le même onglet ; la flèche (CSS) et le texte masqué le signalent. #}
+{% macro ext_link(url, text, tip='') -%}
+<a class="ext" href="{{ url }}" rel="noopener noreferrer"{% if tip %} title="{{ tip }}"{% endif %}>{{ text }}<span class="visually-hidden"> (lien externe)</span></a>
+{%- endmacro %}
+
+{# Technique MITRE : « T0855 · Nom » avec lien vers la page MITRE (ou le lien du catalogue). #}
+{% macro tech_link(t) -%}
+{% if t.url %}{{ ext_link(t.url, t.label, 'Fiche MITRE ATT&CK de ' ~ t.id) }}{% else %}{{ t.label }}{% endif %}
+{%- endmacro %}
+
+{% macro tech_list(items) -%}
+{% if items %}<ul class="tlist">{% for t in items %}<li>{{ tech_link(t) }}</li>{% endfor %}</ul>{% else %}<span class="muted">non renseignées</span>{% endif %}
+{%- endmacro %}
+
+{% macro sources_list(items) -%}
+{% if items %}<ul class="tlist">{% for s in items %}<li>{% if s.link %}{{ ext_link(s.link, s.label, s.link) }}{% else %}{{ s.text }}{% endif %}</li>{% endfor %}</ul>{% else %}<span class="muted">aucune source citée</span>{% endif %}
+{%- endmacro %}
+
 {% macro no_data(m) %}
 <div class="notice notice-info" role="note">
 {% if m.findings_state == 'absent' %}

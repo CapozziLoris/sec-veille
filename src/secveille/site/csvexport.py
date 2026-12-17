@@ -1,4 +1,4 @@
-"""Exports CSV : détections (site/findings.csv) et matrice des risques (site/matrice-risques.csv).
+"""Exports CSV : détections (site/findings.csv), matrice des risques (site/matrice-risques.csv), acteurs (site/acteurs.csv).
 
 Séparateur point-virgule et UTF-8 avec BOM : s'ouvre directement dans Excel en français.
 Les cellules qui commencent par = + - @ sont neutralisées (injection de formules à l'ouverture).
@@ -57,6 +57,32 @@ RISK_COLUMNS = [
     "techniques", "existing_controls", "treatment", "sources",
 ]
 _ORIGINS = {"imposee": "imposee", "derivee": "derivee"}
+
+ACTOR_COLUMNS = [
+    "id", "name", "aliases", "type", "status", "motivation", "sectors", "products", "asset_kinds", "vectors",
+    "techniques", "exploited_cves", "likelihood", "sources", "last_review", "note",
+]
+
+
+def actors_to_csv(actors: list[dict]) -> str:
+    """Une ligne par acteur, dans l'ordre de la page (vraisemblance décroissante). En-tête seul sans acteur.
+
+    Listes séparées par une virgule, sauf les sources (un espace : les adresses ne contiennent jamais d'espace).
+    """
+    buf = io.StringIO(newline="")
+    w = csv.writer(buf, delimiter=";", lineterminator="\r\n")
+    w.writerow(ACTOR_COLUMNS)
+    for a in actors:
+        row = {
+            "id": a["id"], "name": a["name"], "aliases": ", ".join(a["aliases"]), "type": a.get("type"),
+            "status": a["status"], "motivation": a.get("motivation"), "sectors": ", ".join(a["t_sectors"]),
+            "products": ", ".join(a["t_products"]), "asset_kinds": ", ".join(a["t_kinds"]),
+            "vectors": ", ".join(a["vectors"]), "techniques": ", ".join(a["techniques"]),
+            "exploited_cves": ", ".join(a["exploited_cves"]), "likelihood": a.get("likelihood"),
+            "sources": " ".join(a["sources"]), "last_review": a.get("last_review"), "note": a.get("note"),
+        }
+        w.writerow([_cell(row[c]) for c in ACTOR_COLUMNS])
+    return "﻿" + buf.getvalue()
 
 
 def risks_to_csv(risks: dict) -> str:

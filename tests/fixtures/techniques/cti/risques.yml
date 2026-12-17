@@ -1,0 +1,12 @@
+# Scénarios du jeu de test des pages techniques : S1 cite une technique du catalogue et une technique non cataloguée.
+scenarios:
+  - id: S1
+    name: "Prise de contrôle d'un automate"
+    actors: [acteur-a]
+    impact: 4
+    techniques: [T0855, T9999]
+  - id: S2
+    name: "Rançongiciel"
+    actors: [acteur-b]
+    impact: 2
+    techniques: []

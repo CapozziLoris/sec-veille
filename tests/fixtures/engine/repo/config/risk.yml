@@ -33,7 +33,7 @@ scoring:
       ot-site: 5
     cap: 15                             # plafond de l'ensemble de l'exposition
   actors:
-    points_per_likelihood_level: 2      # par niveau de likelihood de l'acteur concerné, on garde le plus haut
+    points_per_likelihood_level: 2.5    # par niveau de likelihood (1 à 4) de l'acteur concerné, on garde le plus haut ; 4 x 2,5 = 10 = cap
     cap: 10
   relevance_multiplier:                 # A : version dans une plage vulnérable ; B : produit présent, à vérifier ; C : simple mention
     A: 1.0

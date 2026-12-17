@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% from "_macros.html" import findings_table %}
+{% from "_macros.html" import findings_table, tech_list, sources_list %}
 {% block content %}
 <p class="crumbs"><a href="{{ rel }}acteurs.html">Acteurs</a> / {{ ac.id }}</p>
 <h1>{{ ac.name }}</h1>
-<p class="headline"><span class="badge actor-{{ ac.status }}">{{ ac.status|astatus }}</span> {{ ac.get('type')|atype }}, vraisemblance {{ ac.get('likelihood')|dash }} sur 5</p>
+<p class="headline"><span class="badge actor-{{ ac.status }}">{{ ac.status|astatus }}</span> {{ ac.get('type')|atype }}, vraisemblance {{ ac.get('likelihood')|dash }} sur 4</p>
 {% if ac.status != 'validated' %}
 <p class="notice notice-warn">Cet acteur n'est pas encore validé par la CTI (statut draft). Il est pris en compte dans les scores mais ses données sont à confirmer.</p>
 {% endif %}
@@ -17,20 +17,16 @@
     <dt>Produits visés</dt><dd>{{ ac.t_products|join(', ') if ac.t_products else 'non précisés' }}</dd>
     <dt>Types d'équipement visés</dt><dd>{% for k in ac.t_kinds %}{{ k|kind }}{% if not loop.last %}, {% endif %}{% else %}non précisés{% endfor %}</dd>
     <dt>Vecteurs</dt><dd>{% for v in ac.vectors %}{{ v|vector }}{% if not loop.last %}, {% endif %}{% else %}aucun{% endfor %}</dd>
-    <dt>Techniques MITRE ATT&amp;CK</dt><dd>{{ ac.techniques|join(', ') if ac.techniques else 'non renseignées' }}</dd>
+    <dt>Techniques MITRE ATT&amp;CK</dt><dd>{{ tech_list(ac.technique_items) }}{% if ac.technique_items %}<span class="muted">Voir aussi la page <a href="{{ rel }}techniques.html">techniques</a>.</span>{% endif %}</dd>
     <dt>CVE exploitées connues</dt><dd>{{ ac.exploited_cves|join(', ') if ac.exploited_cves else 'aucune renseignée' }}</dd>
     <dt>Dernière revue</dt><dd>{{ ac.get('last_review')|dash('jamais') }}</dd>
     <dt>Note</dt><dd>{{ ac.get('note')|dash('aucune') }}</dd>
   </dl>
   <h3>Sources</h3>
-{% if ac.sources %}
-  <ul>
-{% for s in ac.sources %}
-    <li>{% if s|safe_url %}<a href="{{ s|safe_url }}" rel="noopener noreferrer">{{ s }}</a>{% else %}{{ s }}{% endif %}</li>
-{% endfor %}
-  </ul>
+{% if ac.source_items %}
+  {{ sources_list(ac.source_items) }}
 {% else %}
-  <p>Aucune source renseignée : à compléter par la CTI avant validation.</p>
+  <p>Aucune source citée : à compléter par la CTI avant validation.</p>
 {% endif %}
 </section>
 

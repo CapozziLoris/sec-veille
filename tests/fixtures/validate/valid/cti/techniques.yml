@@ -1,0 +1,10 @@
+# Catalogue du jeu de test valide (voir tests/test_validate.py) : couvre les techniques citées par les acteurs et les scénarios.
+techniques:
+  - id: T0855
+    name: "Unauthorized Command Message"
+    tactic: "Impair Process Control"
+    note: "Commande envoyée à un équipement sans autorisation."
+    url: null
+  - id: T1190
+    name: "Exploit Public-Facing Application"
+    tactic: "Initial Access"

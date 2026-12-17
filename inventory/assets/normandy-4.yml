@@ -37,7 +37,7 @@ assets:
     patchable: false
     reachable_from: [ p1-remote-ind ]
     components:
-      - { id: os, type: os, vendor: null, product: null, version: null, source: docs, confidence: assumed, note: "OS à relever" }
+      - { id: os, type: os, vendor: debian, product: debian_linux, version: "12", source: manual, confidence: assumed, observed: 2026-12-17, note: "Noyau 6.1.0-31 relevé par l'Audit (document GRC du 17/12/2026), propre à Debian 12 ; 6.1.0-55 disponible. Le site du SCADA relevé n'est pas précisé (Paris-1 ou Normandy-4) : rattaché ici car seul Normandy-4 est simulé, à confirmer" }
       - { id: scada, type: application, vendor: null, product: null, version: null, source: docs, confidence: assumed, note: "Logiciel SCADA à relever" }
 
   - id: eng-n4-wks01

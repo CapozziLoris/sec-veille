@@ -84,7 +84,7 @@ def test_actor_without_matching_rule_is_never_attached(tmp_path):
 def test_actors_score_uses_highest_likelihood(tmp_path):
     f = by_id(run(make_repo(tmp_path)))[FW]
     assert actor_ids(f) == {"a-prod", "a-remote"}
-    assert f["score_detail"]["actors"] == 8          # max(4, 3) x 2
+    assert f["score_detail"]["actors"] == 10         # max(4, 3) = 4, puis 4 x 2.5 = 10 (cap 10 atteint exactement ; avec 3 on aurait 7.5)
 
 
 # ---------------------------------------------------------------- contexte, action, politique

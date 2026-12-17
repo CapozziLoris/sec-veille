@@ -38,7 +38,7 @@ DEFAULT_RISK: dict[str, Any] = {
             },
             "cap": 15,
         },
-        "actors": {"points_per_likelihood_level": 2, "cap": 10},
+        "actors": {"points_per_likelihood_level": 2.5, "cap": 10},
         "relevance_multiplier": {"A": 1.0, "B": 0.7, "C": 0.4},
     },
     "thresholds": {"critique": 80, "elevee": 60, "moyenne": 40},

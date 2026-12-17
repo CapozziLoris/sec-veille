@@ -1,9 +1,9 @@
 scales:
-  probability: { 1: "Très improbable", 2: "Peu probable", 3: "Possible", 4: "Probable", 5: "Quasi certain" }
+  probability: { 1: "Minime", 2: "Significative", 3: "Forte", 4: "Quasi certaine" }
   impact:
-    1: "Négligeable"
-    5: "Critique"
-thresholds: { critique: 15, eleve: 10, moyen: 5 }
+    1: "Mineur"
+    4: "Critique"
+thresholds: { critique: 12, eleve: 8, moyen: 4 }
 scenarios:
   - id: R01
     name: "Rançongiciel sur l'Active Directory"
@@ -11,7 +11,7 @@ scenarios:
     actors: [ransomware-opportuniste]
     probability: null
     probability_note: ""
-    impact: 5
+    impact: 4
     impact_note: "Arrêt de l'authentification sur tout le datacenter."
     scope: { assets: [ter-dc01], asset_kinds: [server], zones: [p1-ind-z1] }
     techniques: [T0855]

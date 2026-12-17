@@ -134,3 +134,52 @@ def test_risk_page_of_the_real_repo_has_no_broken_links(site):
     # avec ou sans cti/risques.yml dans le dépôt réel, la page existe et ses liens sont valides
     assert (site / "matrice-risques.html").is_file()
     assert _check_site(site) > 500
+
+
+@pytest.fixture(scope="module")
+def site_with_techniques(tmp_path_factory) -> Path:
+    """Vraies données du dépôt, plus un catalogue de techniques et une matrice d'essai (les deux sont facultatifs)."""
+    root = _make_root(tmp_path_factory.mktemp("links-tech"))
+    shutil.copyfile(FIXTURES / "cti" / "risques.yml", root / "cti" / "risques.yml")
+    shutil.copyfile(FIXTURES / "cti" / "techniques.yml", root / "cti" / "techniques.yml")
+    return build(root)
+
+
+def test_techniques_page_links_and_anchors_are_valid(site_with_techniques):
+    page = site_with_techniques / "techniques.html"
+    info = _parse(page)
+    assert {"t-t0855", "t-t0801"} <= info.ids
+    assert "https://attack.mitre.org/techniques/T0855/" in info.links
+    assert "matrice-risques.html#r-r01" in info.links  # scénario R01 de la matrice d'essai cite T0855
+    assert any(link.startswith("acteurs/") for link in info.links)
+    assert _check_site(site_with_techniques) > 500
+
+
+def test_techniques_and_actors_csv_are_linked(site_with_techniques):
+    assert "acteurs.csv" in _parse(site_with_techniques / "acteurs.html").links
+    assert "techniques.html" in _parse(site_with_techniques / "aide.html").links
+    assert (site_with_techniques / "acteurs.csv").is_file()
+
+
+def test_techniques_page_is_in_navigation_everywhere(site_with_techniques):
+    for page in site_with_techniques.rglob("*.html"):
+        depth = len(page.relative_to(site_with_techniques).parts) - 1
+        assert f'href="{"../" * depth}techniques.html"' in page.read_text(encoding="utf-8"), page
+
+
+def test_actor_pages_link_back_to_the_techniques_page(site_with_techniques):
+    sandworm = _parse(site_with_techniques / "acteurs" / "sandworm.html")
+    assert "../techniques.html" in sandworm.links
+    assert any(link.startswith("https://attack.mitre.org/techniques/T0") for link in sandworm.links)
+
+
+def test_techniques_page_works_when_moved_to_a_subfolder(site_with_techniques, tmp_path):
+    moved = tmp_path / "a" / "b" / "veille"
+    shutil.copytree(site_with_techniques, moved)
+    assert _check_site(moved) > 500
+
+
+def test_techniques_page_of_the_real_repo_has_no_broken_links(site):
+    # avec ou sans cti/techniques.yml dans le dépôt réel, la page existe et ses liens sont valides
+    assert (site / "techniques.html").is_file()
+    assert _check_site(site) > 500

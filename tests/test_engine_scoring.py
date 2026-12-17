@@ -74,21 +74,41 @@ def test_exposure_is_max_not_sum_and_capped(cfg):
 
 
 def test_actors_points_use_the_max_likelihood_and_cap(cfg):
-    assert compute(cfg, max_likelihood=3)[2]["actors"] == 6
-    assert compute(cfg, max_likelihood=5)[2]["actors"] == 10
+    # échelle de vraisemblance de 1 à 4, 2.5 points par niveau, cap 10
+    assert compute(cfg, max_likelihood=1)[2]["actors"] == 2.5
+    assert compute(cfg, max_likelihood=3)[2]["actors"] == 7.5     # 3 x 2.5
+    assert compute(cfg, max_likelihood=4)[2]["actors"] == 10      # 4 x 2.5 = 10, le plafond est atteint exactement
     assert compute(cfg, max_likelihood=0)[2]["actors"] == 0
     low = copy.deepcopy(cfg)
     low["scoring"]["actors"]["cap"] = 6
-    assert compute(low, max_likelihood=5)[2]["actors"] == 6
+    assert compute(low, max_likelihood=4)[2]["actors"] == 6       # 10 plafonné à 6
+
+
+def test_actors_term_cap_stays_reachable_with_level_4_in_real_config():
+    """Dépôt réel : 2.5 points par niveau, donc le niveau maximal 4 atteint le plafond de 10 (avant : 5 x 2)."""
+    from pathlib import Path
+    real = load_risk(Path(__file__).resolve().parents[1], Warnings())
+    conf = real["scoring"]["actors"]
+    assert conf["points_per_likelihood_level"] == 2.5 and conf["cap"] == 10
+    assert conf["points_per_likelihood_level"] * 4 == conf["cap"]
+    points, notes = scoring.actors_points(real, 4)
+    assert points == 10 and "plafonné" not in notes[0]            # pile au plafond : pas de mention de plafonnement
+    assert scoring.actors_points(real, 3)[0] == 7.5
+
+
+def test_actors_points_accepts_decimal_points_per_level(cfg):
+    other = copy.deepcopy(cfg)
+    other["scoring"]["actors"]["points_per_likelihood_level"] = 1.25
+    assert compute(other, max_likelihood=3)[2]["actors"] == 3.75  # 3 x 1.25
 
 
 def test_total_is_capped_at_100_and_uncapped_value_is_kept(cfg):
     score, priority, detail = compute(
         cfg, kev_cisa=True, ransomware=True, cvss=10, criticality=5, safety_related=True,
-        internet_exposed=True, max_likelihood=5,
+        internet_exposed=True, max_likelihood=4,
     )
     assert score == 100 and priority == "critique"
-    assert detail["score_uncapped"] == 125       # 50 + 20 + 30 + 15 + 10
+    assert detail["score_uncapped"] == 125       # 50 + 20 + 30 + 15 + 10 (acteurs : 4 x 2.5 = 10)
 
 
 @pytest.mark.parametrize("relevance,expected", [("A", 40), ("B", 28), ("C", 16)])
@@ -139,20 +159,24 @@ def test_score_of_findings_in_fixture(tmp_path):
     assert plc["score_detail"]["severity"] == 18.2        # CVSS 9.1 du NVD
     assert plc["score_detail"]["asset"] == 30             # criticité 5 + sécurité des personnes
     assert plc["score_detail"]["exposure"] == 8           # joignable depuis une zone industrielle
-    assert plc["score_detail"]["actors"] == 6             # vraisemblance maximale 3
-    assert (plc["score"], plc["priority"]) == (77, "elevee")
+    assert plc["score_detail"]["actors"] == 7.5           # vraisemblance maximale 3 x 2.5 points par niveau
+    # 15 + 18.2 + 30 + 8 + 7.5 = 78.7, arrondi à 79 (avant : 2 points par niveau, 6 points, 77.2 donc 77) ; reste élevée (< 80)
+    assert (plc["score"], plc["priority"]) == (79, "elevee")
 
     fw = ids["CVE-2024-0003::fw-edge::firmware"]
     assert fw["score_detail"]["exploitation"] == 50       # KEV CISA 40 + ransomware 10
     assert fw["score_detail"]["exposure"] == 15
-    assert fw["score_detail"]["score_uncapped"] == 112.6
+    assert fw["score_detail"]["actors"] == 10             # vraisemblance maximale 4 x 2.5 = 10, plafond atteint (avant : 4 x 2 = 8)
+    assert fw["score_detail"]["score_uncapped"] == 114.6  # 50 + 19.6 + 20 + 15 + 10 (avant : 112.6 avec 8 points d'acteurs)
     assert (fw["score"], fw["priority"]) == (100, "critique")
 
     assert "CVE-2024-0002::srv-it01::web" not in ids     # version inconnue, pas exploitée : comptée dans les angles morts
     sw = ids["CVE-2024-0007::sw-ot03::firmware"]         # pertinence B (plage ouverte) : x 0.7
     assert sw["score_detail"]["relevance_multiplier"] == 0.7
 
-    assert (ids["CVE-2024-0001::srv-it01::os"]["score"], ids["CVE-2024-0001::srv-it01::os"]["priority"]) == (54, "moyenne")
+    # srv-it01 : 5 (EPSS) + 16 (CVSS 8) + 12 (criticité 3) + 15 (Internet) + 7.5 (acteur a-remote, vraisemblance 3 x 2.5) = 55.5, arrondi à 56
+    # (avant : 6 points d'acteurs, 54) ; reste moyenne (< 60)
+    assert (ids["CVE-2024-0001::srv-it01::os"]["score"], ids["CVE-2024-0001::srv-it01::os"]["priority"]) == (56, "moyenne")
 
 
 def test_findings_sorted_by_score_descending(tmp_path):
@@ -183,5 +207,6 @@ def test_changing_risk_yml_changes_the_score_without_touching_code(tmp_path):
     data["scoring"]["asset"]["criticality_points_per_level"] = 1
     risk.write_text(yaml.safe_dump(data), encoding="utf-8")
     f = by_id(run(root))["CVE-2024-0001::srv-it01::os"]
-    assert f["score_detail"]["asset"] == 3 and f["score"] == 45
+    # 5 + 16 + 3 (criticité 3 x 1) + 15 + 7.5 (acteurs) = 46.5, arrondi à 47 (avant : 6 points d'acteurs, 45)
+    assert f["score_detail"]["asset"] == 3 and f["score"] == 47
 
