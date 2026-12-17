@@ -6,6 +6,9 @@
 {
 	admin off
 	auto_https disable_redirects
+	# Client TLS sans SNI ou avec un autre nom (cloudflared qui vise l'IP du serveur) : sans cela Caddy
+	# coupe la connexion après le ClientHello (alerte TLS de 7 octets) et le tunnel renvoie un 502.
+	default_sni {$SITE_HOST}
 	log {
 		output stdout
 		level {$CADDY_LOG_LEVEL:INFO}
