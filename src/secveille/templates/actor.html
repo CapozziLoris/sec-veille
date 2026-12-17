@@ -13,6 +13,7 @@
   <dl class="facts">
     <dt>Type</dt><dd>{{ ac.get('type')|atype }}{% if ac.get('type') %} : {{ ac.get('type')|atype_def }}{% endif %}</dd>
     <dt>Alias</dt><dd>{{ ac.aliases|join(', ') if ac.aliases else 'aucun' }}</dd>
+    <dt>Exemples</dt><dd>{{ ac.examples|join(', ') if ac.examples else 'aucun' }}</dd>
     <dt>Motivation</dt><dd>{{ ac.get('motivation')|dash }}</dd>
     <dt>Secteurs visés</dt><dd>{{ ac.t_sectors|join(', ') if ac.t_sectors else 'non précisés' }}</dd>
     <dt>Produits visés</dt><dd>{{ ac.t_products|join(', ') if ac.t_products else 'non précisés' }}</dd>

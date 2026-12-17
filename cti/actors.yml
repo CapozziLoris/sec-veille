@@ -1,6 +1,6 @@
 # Acteurs de menace (CTI) : les 8 sources de risque de la typologie EBIOS RM, demandées par la GRC le 17/12/2026.
-# Chaque acteur regroupe les groupes nommés qui l'illustrent (Sandworm, Volt Typhoon, etc.), avec leurs sources,
-# leurs techniques et leurs CVE. Ces groupes sont décrits dans `note`. Fichier alimenté par la CTI : voir cti/README.md
+# Un acteur = un type, pas un groupe nommé (demande de la GRC). Les groupes réels qui l'illustrent sont cités dans
+# `examples` et détaillés dans `note`, avec leurs sources, techniques et CVE. Fichier alimenté par la CTI : voir cti/README.md
 # et docs/cti-methode.md (démarche, état de lecture des sources).
 # `status: validated` : retour de la GRC du 17/12/2026 ; à revoir à chaque révision de l'analyse de risque.
 # `likelihood` n'est PAS tiré des sources : c'est un jugement de vraisemblance pour HydraChems (1 à 4, comme la GRC :
@@ -21,6 +21,7 @@ actors:
     name: "Étatique"
     type: etatique
     status: validated
+    examples: ["Sandworm", "Dragonfly / Berserk Bear", "Volt Typhoon", "XENOTIME"]
     motivation: "Espionnage, prépositionnement discret, sabotage ou perturbation d'infrastructures critiques"
     targets:
       sectors: [energy, water, transport, communications, oil-gas, chemical, manufacturing]
@@ -52,6 +53,7 @@ actors:
     name: "Crime organisé"
     type: crime-organise
     status: validated
+    examples: ["Groupes de rançongiciel visant l'industrie (Dragos)"]
     motivation: "Gain financier : chiffrement et extorsion, y compris de sites industriels"
     targets:
       sectors: [manufacturing, chemical, energy]
@@ -72,6 +74,7 @@ actors:
     name: "Terroriste (cybermilices)"
     type: terroriste
     status: validated
+    examples: ["Cybermilices pro-russes (barrage norvégien)"]
     motivation: "Déstabiliser ou détruire : panneaux de contrôle et IHM accessibles en ligne, mots de passe faibles, coup médiatique"
     targets:
       sectors: [water, energy, manufacturing]
@@ -91,6 +94,7 @@ actors:
     name: "Activiste idéologique"
     type: activiste
     status: validated
+    examples: ["CyberAv3ngers"]
     motivation: "Porter un message : défigurer ou perturber des automates et IHM exposés sur Internet avec le mot de passe par défaut"
     targets:
       sectors: [water, energy, manufacturing]
@@ -110,6 +114,7 @@ actors:
     name: "Officine spécialisée"
     type: officine
     status: validated
+    examples: ["SYLVANITE (courtier en accès)", "Courtiers visant Ivanti EPMM"]
     motivation: "Vendre un accès, un outil ou un service de piratage, pour l'argent"
     targets:
       sectors: [manufacturing, energy]
@@ -130,6 +135,7 @@ actors:
     name: "Amateur"
     type: amateur
     status: validated
+    examples: []
     motivation: "Amusement ou reconnaissance : attaques simples avec des kits en ligne"
     targets:
       sectors: []
@@ -148,6 +154,7 @@ actors:
     name: "Vengeur"
     type: vengeur
     status: validated
+    examples: []
     motivation: "Sabotage, vengeance ou erreur de manipulation d'un initié ou d'un prestataire mécontent, qui connaît les systèmes"
     targets:
       sectors: []
@@ -166,6 +173,7 @@ actors:
     name: "Malveillant pathologique"
     type: malveillant-pathologique
     status: validated
+    examples: []
     motivation: "Concurrent déloyal, escroc ou client malhonnête qui agit par opportunisme, seul ou en payant une officine (vol de R&D et de procédés)"
     targets:
       sectors: []

@@ -22,6 +22,11 @@
         "id": {"$ref": "#/$defs/id"},
         "name": {"type": "string", "minLength": 1},
         "aliases": {"$ref": "#/$defs/string_list"},
+        "examples": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "uniqueItems": true
+        },
         "type": {"enum": ["etatique", "crime-organise", "terroriste", "activiste", "officine", "amateur", "vengeur", "malveillant-pathologique"]},
         "status": {"enum": ["draft", "validated"]},
         "motivation": {"type": ["string", "null"]},

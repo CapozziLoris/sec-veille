@@ -557,3 +557,32 @@ def test_ancien_type_acteur_refuse_avec_les_huit_valeurs(repo: Path, ancien: str
     assert f"valeur '{ancien}' inconnue" in text
     for code in TYPES_ACTEUR:
         assert code in text
+
+
+# ---------------------------------------------------------------- exemples de groupes d'un acteur (champ facultatif)
+
+def test_examples_acteur_acceptes(repo: Path) -> None:
+    replace(repo, ACTORS, "type: crime-organise", "type: crime-organise\n    examples: [LockBit, Akira]")
+    assert validate_all(repo) == []
+
+
+def test_examples_acteur_liste_vide_acceptee(repo: Path) -> None:
+    replace(repo, ACTORS, "type: crime-organise", "type: crime-organise\n    examples: []")
+    assert validate_all(repo) == []
+
+
+@pytest.mark.parametrize(
+    "valeur,attendu",
+    [
+        ("[LockBit, LockBit]", ["examples", "doublon"]),
+        ("LockBit", ["examples", "liste"]),
+        ('[""]', ["examples[0]", "texte vide"]),
+        ("[1]", ["examples[0]"]),
+    ],
+    ids=["doublon", "non-liste", "chaine-vide", "non-chaine"],
+)
+def test_examples_acteur_refuses(repo: Path, valeur: str, attendu: list[str]) -> None:
+    replace(repo, ACTORS, "type: crime-organise", f"type: crime-organise\n    examples: {valeur}")
+    text = errors_text(repo)
+    for part in attendu:
+        assert part in text, (part, text)

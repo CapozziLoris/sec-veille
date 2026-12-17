@@ -28,6 +28,7 @@ Voici un bloc réel du fichier, avec le sens de chaque ligne :
 - id: sandworm                      # identifiant : minuscules, chiffres, tirets. Ne change jamais une fois créé.
   name: "Sandworm"                  # nom affiché dans les pages
   aliases: []                       # autres noms connus, par exemple [TRITON]
+  examples: [Sandworm, APT28]       # noms de groupes réels qui illustrent le type (facultatif, sans doublon)
   type: etatique                    # source de risque EBIOS RM : voir le tableau ci-dessous
   status: draft                     # draft = à valider | validated = relu et sourcé
   motivation: "Sabotage et perturbation d'infrastructures énergétiques"
@@ -46,7 +47,7 @@ Voici un bloc réel du fichier, avec le sens de chaque ligne :
 
 ### Le type : sources de risque d'EBIOS RM
 
-Le champ `type` suit la typologie des sources de risque d'EBIOS RM, fournie par la GRC. Huit valeurs, pas d'autre. Le site affiche le libellé dans la liste et sur la fiche de chaque acteur (avec la définition du type), et la page Acteurs a un encadré repliable « Typologie des sources de risque (EBIOS RM) » qui reprend ce tableau. L'export `acteurs.csv` donne à la fois la valeur et le libellé.
+Le champ `type` suit la typologie des sources de risque d'EBIOS RM, fournie par la GRC. Huit valeurs, pas d'autre. Un acteur est un type, pas un groupe nommé : les noms de groupes vont dans `examples` (liste de chaînes, sans doublon, facultative). La page Acteurs affiche une ligne par type avec sa définition en texte discret sous le nom, et ses exemples. Elle n'affiche que les types concernés, c'est-à-dire rattachés à au moins un scénario de la matrice des risques (`cti/risques.yml`) ou à au moins une détection ; les autres sont dans un bloc replié « Types non concernés pour l'instant ». Sans détections disponibles et sans scénario, tous les types sont affichés. L'export `acteurs.csv` est complet (tous les acteurs) et donne la valeur du type, son libellé et les exemples.
 
 | Valeur de `type` | Libellé affiché | Définition |
 |---|---|---|

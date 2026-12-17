@@ -19,9 +19,8 @@ from secveille.site.csvexport import actors_to_csv
 
 FIXTURES = Path(__file__).parent / "fixtures" / "techniques"
 METHODE_TEXT = (
-    "La vraisemblance (1 à 4) est un jugement du service risque. Elle s'appuie sur des sources publiques datées "
-    "citées ci-dessous, sur la motivation, les moyens et l'activité récente de l'acteur. "
-    "Les entrées marquées brouillon attendent une relecture."
+    "La vraisemblance (1 à 4) est un jugement du service risque, appuyé sur des sources publiques datées "
+    "citées ci-dessous. Les entrées marquées brouillon attendent une relecture."
 )
 
 
@@ -123,10 +122,13 @@ def test_actors_list_shows_techniques_sources_and_csv_link(site):
     assert "T0855 · Unauthorized Command Message" in txt and "T0801 · Monitor Process State" in txt
     assert 'href="https://attack.mitre.org/groups/G0034/"' in html
     assert 'href="https://exemple.org/techniques/t0801"' in html  # lien du catalogue prioritaire sur le lien par défaut
-    assert "aucune source citée" in txt  # acteur sans source
     assert 'href="acteurs.csv"' in html and 'href="techniques.html"' in html
-    for col in ("Techniques MITRE ATT&CK", "Sources", "Dernière revue", "Statut"):
-        assert col in txt
+    for col in ("Type", "Exemples", "Vraisemblance", "Techniques MITRE ATT&CK", "Sources", "Détections visées"):
+        assert f'<th scope="col">{col.replace("&", "&amp;")}</th>' in html, col
+    # colonnes retirées de la liste (elles restent sur la fiche)
+    for col in ("Statut", "Vecteurs", "Dernière revue"):
+        assert f'<th scope="col">{col}</th>' not in html, col
+    assert "Typologie des sources de risque" not in txt
 
 
 def test_actors_page_explains_how_actors_are_rated(site):
@@ -230,9 +232,9 @@ def test_actors_csv_format(site):
     rows = _csv_rows(site)
     assert ";".join(rows[0]) == (
         "id;name;aliases;type;type_label;status;motivation;sectors;products;asset_kinds;vectors;techniques;exploited_cves;"
-        "likelihood;sources;last_review;note"
+        "likelihood;sources;last_review;note;examples"
     )
-    assert len(rows) == 4 and all(len(r) == 17 for r in rows)
+    assert len(rows) == 4 and all(len(r) == 18 for r in rows)
     # même ordre que la page : vraisemblance décroissante
     assert [r[0] for r in rows[1:]] == ["acteur-b", "acteur-a", "acteur-vide"]
 
@@ -250,6 +252,9 @@ def test_actors_csv_content_and_formula_neutralisation(site):
     assert a[15] == "2026-12-10"
     assert rows["acteur-b"][16] == "'=SOMME(1;2)"  # formule neutralisée
     assert rows["acteur-vide"][14] == "" and rows["acteur-vide"][15] == ""
+    # colonne examples : noms séparés par ", " ; vide sans exemple ; le CSV reste complet (acteur-vide y figure)
+    assert a[17] == "Groupe Alpha, Groupe Beta"
+    assert rows["acteur-b"][17] == "" and rows["acteur-vide"][17] == "Ancien prestataire"
 
 
 def test_actors_csv_neutralises_formulas():
@@ -257,8 +262,10 @@ def test_actors_csv_neutralises_formulas():
         "id": "x", "name": "=HYPERLINK(\"http://evil\")", "aliases": ["@a"], "type": "etatique", "status": "draft",
         "motivation": "+cmd", "t_sectors": [], "t_products": [], "t_kinds": [], "vectors": [], "techniques": [],
         "exploited_cves": [], "likelihood": 3, "sources": ["-1"], "last_review": None, "note": "ligne\nsuivante",
+        "examples": ["=cmd", "ok"],
     }
     out = actors_to_csv([actor])
+    assert "'=cmd, ok" in out
     assert "'=HYPERLINK" in out and "'@a" in out and "'+cmd" in out and "'-1" in out
     assert "ligne suivante" in out
 
@@ -364,18 +371,21 @@ TYPOLOGIE = {
 }
 
 
-def test_actors_page_has_collapsible_typology_with_the_eight_labels_and_definitions(site):
+def test_actors_page_has_no_typology_box_but_definitions_in_rows(site):
     html = text_of(site / "acteurs.html")
-    assert "<details" in html and "Typologie des sources de risque (EBIOS RM)" in html
-    assert "<details" in html and "<details open" not in html  # replié par défaut
+    assert "Typologie des sources de risque" not in html and 'id="typologie"' not in html
     txt = visible_text(html)
-    for label, definition in TYPOLOGIE.values():
-        assert label in txt and definition in txt
+    # définitions des types affichés (tableau) et des types non concernés (bloc replié)
+    for code in ("etatique", "crime-organise", "vengeur"):
+        assert TYPOLOGIE[code][1] in txt
+    assert TYPOLOGIE["amateur"][1] not in txt  # aucun acteur de ce type : pas de ligne
 
 
 def test_actors_list_and_actor_page_show_type_label_and_definition(site):
     listing = visible_text(text_of(site / "acteurs.html"))
-    assert "Étatique" in listing and "Crime organisé" in listing and "Vengeur" in listing
+    # la liste porte la définition du type (acteur-vide est non concerné : définition dans le bloc replié)
+    for code in ("etatique", "crime-organise", "vengeur"):
+        assert TYPOLOGIE[code][1] in listing
     for slug, code in (("acteur-a", "etatique"), ("acteur-b", "crime-organise"), ("acteur-vide", "vengeur")):
         label, definition = TYPOLOGIE[code]
         page = visible_text(text_of(site / "acteurs" / f"{slug}.html"))

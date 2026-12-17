@@ -284,6 +284,7 @@ def build_model(root: Path, today: date | None = None) -> dict[str, Any]:
             **a, "id": aid, "name": a.get("name") or aid, "slug": slugify(aid),
             "href": f"acteurs/{slugify(aid)}.html", "status": a.get("status") or "draft",
             "aliases": [str(x) for x in _as_list(a.get("aliases"))],
+            "examples": [str(x) for x in _as_list(a.get("examples")) if str(x).strip()],
             "vectors": [str(x) for x in _as_list(a.get("vectors"))],
             "techniques": [str(x) for x in _as_list(a.get("techniques"))],
             "exploited_cves": [str(x) for x in _as_list(a.get("exploited_cves"))],
@@ -519,11 +520,24 @@ def build_model(root: Path, today: date | None = None) -> dict[str, Any]:
     techniques = build_techniques(raw["techniques_doc"], actors, risks["scenarios"], "matrice-risques.html")
     doc_idx = {d["stem"]: d["href"] for d in docs}
 
+    # ---- types d'acteur concernés : rattachés à un scénario de la matrice ou à au moins une détection.
+    # Sans détections (analyse pas lancée) et sans scénario, rien ne permet de trier : on les affiche tous.
+    in_scenarios = {aid for s in risks["scenarios"] for aid in s["actor_ids"]}
+    ordered = sorted(actors.values(), key=lambda a: (-(_num(a.get("likelihood")) or 0), a["id"]))
+    for ac in ordered:
+        ac["in_scenarios"] = ac["id"] in in_scenarios
+        ac["concerned"] = ac["in_scenarios"] or bool(ac["findings"])
+    if f_state != "ok" and not in_scenarios:
+        for ac in ordered:
+            ac["concerned"] = True
+    actors_shown = [a for a in ordered if a["concerned"]]
+    actors_hidden = [a for a in ordered if not a["concerned"]]
+
     return {
         "raw": raw, "risk": risk, "sites": list(sites.values()), "site_idx": sites,
         "zones": list(zones.values()), "zone_idx": zones, "assets": sorted(assets.values(), key=lambda a: (a["site_name"], a["id"])),
-        "asset_idx": assets, "actors": sorted(actors.values(), key=lambda a: (-(_num(a.get("likelihood")) or 0), a["id"])),
-        "actor_idx": actors, "findings": findings, "findings_state": f_state, "findings_doc": fdoc or {},
+        "asset_idx": assets, "actors": ordered,
+        "actors_shown": actors_shown, "actors_hidden": actors_hidden, "actor_idx": actors, "findings": findings, "findings_state": f_state, "findings_doc": fdoc or {},
         "generated_at": (fdoc or {}).get("generated_at"), "summary": summary, "watch": watch,
         "blind_spots": blind, "blind_origin": blind_origin, "quality": quality, "sources": sources,
         "risks": risks, "techniques": techniques, "docs": docs, "doc_idx": doc_idx, "warnings": raw["warnings"], "ref_day": ref_day.isoformat(),

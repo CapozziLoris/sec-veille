@@ -62,7 +62,7 @@ _ORIGINS = {"imposee": "imposee", "derivee": "derivee"}
 
 ACTOR_COLUMNS = [
     "id", "name", "aliases", "type", "type_label", "status", "motivation", "sectors", "products", "asset_kinds", "vectors",
-    "techniques", "exploited_cves", "likelihood", "sources", "last_review", "note",
+    "techniques", "exploited_cves", "likelihood", "sources", "last_review", "note", "examples",
 ]
 
 
@@ -83,6 +83,7 @@ def actors_to_csv(actors: list[dict]) -> str:
             "vectors": ", ".join(a["vectors"]), "techniques": ", ".join(a["techniques"]),
             "exploited_cves": ", ".join(a["exploited_cves"]), "likelihood": a.get("likelihood"),
             "sources": " ".join(a["sources"]), "last_review": a.get("last_review"), "note": a.get("note"),
+            "examples": ", ".join(a.get("examples") or []),
         }
         w.writerow([_cell(row[c]) for c in ACTOR_COLUMNS])
     return "﻿" + buf.getvalue()

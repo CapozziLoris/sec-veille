@@ -3,6 +3,7 @@ actors:
   - id: acteur-a
     name: "Acteur A"
     aliases: [Alpha]
+    examples: [Groupe Alpha, Groupe Beta]
     type: etatique
     status: draft
     motivation: "Sabotage"
@@ -30,5 +31,6 @@ actors:
   - id: acteur-vide
     name: "Acteur sans rien"
     type: vengeur
+    examples: [Ancien prestataire]
     status: draft
     likelihood: 1
