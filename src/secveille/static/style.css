@@ -128,6 +128,30 @@ h3 { font-size: 1.08rem; margin: 1.2rem 0 0.3rem; }
 .counter-l { font-weight: 700; display: block; }
 .counter-s { font-size: 0.85rem; display: block; }
 
+/* Matrice des risques : critique rouge, élevé orange, moyen jaune, faible vert. Le niveau est toujours écrit en toutes lettres. */
+.rm-critique { background: var(--p-critique-bg); color: var(--p-critique-fg); border-color: var(--p-critique-bd); }
+.rm-eleve { background: var(--p-elevee-bg); color: var(--p-elevee-fg); border-color: var(--p-elevee-bd); }
+.rm-moyen { background: var(--p-moyenne-bg); color: var(--p-moyenne-fg); border-color: var(--p-moyenne-bd); }
+.rm-faible { background: var(--ok-bg); color: var(--ok-fg); border-color: var(--ok-bd); }
+.rm-inconnu { background: var(--surface); color: var(--muted); border-color: var(--border); }
+.badge.rm-critique::before, .badge.rm-eleve::before { content: "\25B2\00a0"; }
+.badge.rm-moyen::before { content: "\25CF\00a0"; }
+.badge.rm-faible::before { content: "\25CB\00a0"; }
+.counter.rm-critique, .counter.rm-eleve, .counter.rm-moyen, .counter.rm-faible { border-width: 2px; border-style: solid; }
+.counter-in { display: block; padding: 0.6rem 0.8rem; }
+table.rm-grid { table-layout: fixed; min-width: 44rem; }
+.rm-grid th { white-space: normal; }
+.rm-grid thead th { position: static; }
+.rm-grid tbody th { background: var(--surface); width: 9rem; }
+td.rm-cell { border: 2px solid var(--bg); height: 5.2rem; vertical-align: top; }
+.rm-lvl { font-weight: 700; }
+.rm-score { font-size: 0.85rem; }
+.rm-ids { list-style: none; margin: 0.3rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.rm-ids a { display: inline-block; padding: 0 0.4rem; border: 1px solid currentColor; border-radius: 4px; background: var(--bg); color: var(--link); font-weight: 700; }
+.risk-detail { margin: 1.2rem 0; }
+.risk-detail h4 { margin: 1rem 0 0.3rem; font-size: 1rem; }
+.risk-detail dd ul { margin: 0; padding-left: 1.2rem; }
+
 .facts { display: grid; grid-template-columns: minmax(12rem, 20rem) 1fr; gap: 0.35rem 1rem; margin: 0.5rem 0; }
 .facts dt { font-weight: 600; }
 .facts dd { margin: 0; }
@@ -171,4 +195,11 @@ button { cursor: pointer; }
   .site-header nav, .filters, .skip { display: none; }
   body { background: #fff; color: #000; }
   .table-wrap { overflow: visible; border: 0; }
+  /* Matrice des risques : couleurs conservées si le navigateur le permet, bordures et texte du niveau sinon. */
+  .rm-cell, .badge, .counter { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  td.rm-cell { border: 1px solid #000; height: auto; }
+  .rm-ids a { color: #000; text-decoration: none; }
+  .risk-detail { break-inside: avoid; page-break-inside: avoid; }
+  table.rm-grid { min-width: 0; }
+  .rm-grid tr, .data tr { break-inside: avoid; page-break-inside: avoid; }
 }

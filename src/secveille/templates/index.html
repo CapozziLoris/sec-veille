@@ -39,6 +39,7 @@
   <dl class="facts">
     <dt>Équipements inventoriés</dt><dd><a href="{{ rel }}equipements.html">{{ m.assets|length }}</a></dd>
     <dt>Acteurs de menace</dt><dd><a href="{{ rel }}acteurs.html">{{ m.actors|length }}</a></dd>
+    <dt>Matrice des risques</dt><dd><a href="{{ rel }}matrice-risques.html">{% if m.risks.present %}{{ m.risks.scenarios|length }} scénario(s)</a>{% if m.risks.counts.critique %}, dont {{ m.risks.counts.critique }} de niveau critique{% endif %}{% else %}aucune matrice configurée</a>{% endif %}</dd>
     <dt>Angles morts</dt><dd><a href="{{ rel }}angles-morts.html">{{ m.blind_spots|length }}</a> composants ou équipements à relever ou à identifier</dd>
     <dt>Sources à problème</dt><dd><a href="{{ rel }}sources.html">{{ m.sources.problems|length }}</a></dd>
     <dt>Paramètres de risque</dt><dd><a href="{{ rel }}parametres.html">en vigueur</a>{% if m.risk.get('updated') %}, mis à jour le {{ m.risk.get('updated') }}{% endif %}</dd>

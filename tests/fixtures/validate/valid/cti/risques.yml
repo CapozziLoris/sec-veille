@@ -1,0 +1,31 @@
+scales:
+  probability: { 1: "Très improbable", 2: "Peu probable", 3: "Possible", 4: "Probable", 5: "Quasi certain" }
+  impact:
+    1: "Négligeable"
+    5: "Critique"
+thresholds: { critique: 15, eleve: 10, moyen: 5 }
+scenarios:
+  - id: R01
+    name: "Rançongiciel sur l'Active Directory"
+    description: "Chiffrement du contrôleur de domaine par un groupe opportuniste."
+    actors: [ransomware-opportuniste]
+    probability: null
+    probability_note: ""
+    impact: 5
+    impact_note: "Arrêt de l'authentification sur tout le datacenter."
+    scope: { assets: [ter-dc01], asset_kinds: [server], zones: [p1-ind-z1] }
+    techniques: [T0855]
+    existing_controls: ["Sauvegardes hors ligne"]
+    treatment: "Réduire : segmentation de l'administration."
+    owner: "RSSI"
+    status: draft
+    last_review: 2026-12-10
+    sources: []
+  - id: R02
+    name: "Prise de contrôle d'un automate exposé"
+    actors: [hacktivistes-ics]
+    probability: 3
+    probability_note: "Valeur imposée par le service risque."
+    impact: 4
+    scope: { asset_kinds: [plc] }
+    status: validated

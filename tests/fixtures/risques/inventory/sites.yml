@@ -1,0 +1,6 @@
+sites:
+  - { id: s-it, name: "Site IT", in_lab: true }
+  - { id: s-ot, name: "Site OT", in_lab: true }
+zones:
+  - { id: z-it, site: s-it, name: "Zone IT", domain: it, cidr: 10.1.0.0/24, vlan: 10 }
+  - { id: z-ot, site: s-ot, name: "Zone process", domain: ot-site, cidr: 10.2.0.0/24, vlan: 20 }

@@ -1,0 +1,57 @@
+# Jeu de test : chaque scénario sert à vérifier un point précis du calcul.
+thresholds: { critique: 15, eleve: 10, moyen: 5 }
+scenarios:
+  # Probabilité dérivée : max des vraisemblances (4 et 2) = 4 ; 4 x 5 = 20, critique.
+  # Périmètre : tous les serveurs (srv1, srv2) plus fw1 désigné : 3 équipements.
+  - id: R01
+    name: "Rançongiciel sur le datacenter"
+    description: "Chiffrement des serveurs."
+    actors: [a-high, a-low]
+    impact: 5
+    impact_note: "Arrêt complet."
+    scope: { assets: [fw1], asset_kinds: [server] }
+    techniques: [T0855]
+    existing_controls: ["Sauvegardes hors ligne", "Segmentation"]
+    treatment: "Réduire : durcissement."
+    owner: "RSSI"
+    status: validated
+    last_review: 2026-12-10
+    sources: ["https://exemple.org/r01"]
+  # Probabilité imposée à 5, alors que l'acteur lié ne donnerait que 2 ; 5 x 2 = 10, élevé (borne exacte).
+  # Périmètre : la zone OT : plc1, plc2, hmi1.
+  - id: R02
+    name: "Perturbation de la zone process"
+    actors: [a-low]
+    probability: 5
+    probability_note: "Imposée par le service risque."
+    impact: 2
+    scope: { zones: [z-ot] }
+  # Dérivée 3 ; 3 x 3 = 9, moyen.
+  - id: R03
+    name: "Compromission d'une IHM"
+    actors: [a-mid]
+    impact: 3
+    scope: { asset_kinds: [hmi] }
+  # Imposée 1 ; 1 x 5 = 5, moyen (borne exacte). Sans acteur.
+  - id: R04
+    name: "Perte d'un automate"
+    probability: 1
+    impact: 5
+    scope: { assets: [plc1] }
+  # Imposée 1 ; 1 x 4 = 4, faible (juste sous le seuil).
+  - id: R05
+    name: "Panne mineure"
+    probability: 1
+    impact: 4
+    scope: { assets: [srv2] }
+  # Imposée 3 ; 3 x 5 = 15, critique (borne exacte). Périmètre par union sans doublon : srv1 désigné, type server, zone z-it.
+  - id: R06
+    name: "Union du périmètre"
+    probability: 3
+    impact: 5
+    scope: { assets: [srv1], asset_kinds: [server], zones: [z-it] }
+  # Périmètre vide : aucun équipement ; 2 x 2 = 4, faible. Acteur inconnu (la validation le refuserait, le site tolère).
+  - id: R07
+    name: "Sans périmètre"
+    actors: [a-inconnu, a-low]
+    impact: 2

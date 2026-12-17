@@ -36,12 +36,19 @@ Une détection est un couple (vulnérabilité, composant d'un équipement). Sa f
 | Équipement | composants, détections, angles morts d'un équipement |
 | Sites et zones | l'inventaire vu par site et par zone |
 | Acteurs | les acteurs et les détections qu'ils visent |
+| Matrice des risques | grille 5 x 5 probabilité x impact des scénarios de `cti/risques.yml`, tableau des scénarios (acteurs liés, équipements, détections ouvertes et exploitées, angles morts du périmètre), détail de chaque scénario, export `matrice-risques.csv` pour la GRC. Absente tant que le fichier n'existe pas : la page le dit. Voir ci-dessous |
 | Angles morts | composants sans éditeur ni produit, relevés anciens, équipements sans composant, **versions inconnues** (nombre de vulnérabilités potentielles non listées, hors exploitées) : c'est la qualité de l'inventaire |
 | Sources | état de chaque source : dernier succès, âge, nombre d'enregistrements, erreur éventuelle |
 | Paramètres de risque | les poids et seuils en vigueur |
 | Aide | liens vers cette documentation |
 
-## 5. Ce que les pages ne disent pas
+## 5. La matrice des risques
+
+Chaque scénario est placé dans une grille : la probabilité en ligne (5 en haut), l'impact en colonne (1 à 5). Le risque est probabilité x impact, et le niveau (critique, élevé, moyen, faible) suit les seuils du fichier. Chaque case porte son niveau écrit, pas seulement une couleur. Cliquer sur l'identifiant d'un scénario mène à son détail : acteurs liés (avec leur statut), origine de la probabilité (dérivée de la vraisemblance des acteurs, ou imposée par le service risque), mesures existantes, traitement, et les détections ouvertes du périmètre.
+
+Ce n'est **pas** le score des détections : la matrice juge des scénarios, le score juge des vulnérabilités. Comment l'éditer : [editer-matrice-risques.md](editer-matrice-risques.md).
+
+## 6. Ce que les pages ne disent pas
 
 - Une page vide ne prouve pas l'absence de vulnérabilité : il faut regarder les angles morts. Un composant à identifier n'est comparé à rien.
 - Les pages se mettent à jour toutes les 2 heures environ (l'âge de chaque source se lit dans le bandeau et dans la page des sources) : un changement du dépôt n'y apparaît pas immédiatement.

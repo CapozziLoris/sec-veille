@@ -1,0 +1,172 @@
+# Matrice des risques légère HydraChems (probabilité x impact). Format : docs/editer-matrice-risques.md.
+# AMORCE à valider par le service risque (status: draft) : scénarios, impacts et mesures sont des propositions.
+# - probabilité : laissée à `null`, donc dérivée de la vraisemblance (likelihood) maximale des acteurs liés
+#   dans cti/actors.yml. Mettre un chiffre de 1 à 5 pour imposer la valeur du service risque.
+# - impact : jugement à justifier dans impact_note (arrêt de production, sécurité des personnes, environnement).
+# - scope : équipements, types d'équipement et zones concernés ; sert à compter les vulnérabilités ouvertes.
+
+scales:
+  probability: { 1: "Très improbable", 2: "Peu probable", 3: "Possible", 4: "Probable", 5: "Quasi certain" }
+  impact:      { 1: "Négligeable", 2: "Limité", 3: "Important", 4: "Grave", 5: "Critique" }
+thresholds: { critique: 15, eleve: 10, moyen: 5 }
+
+scenarios:
+  - id: R01
+    name: "Rançongiciel qui passe de l'IT à l'OT"
+    description: "Compromission d'un poste ou d'un serveur IT (accès VPN, bastion, AD), puis rebond vers l'AD industriel et le SCADA, chiffrement des serveurs de supervision."
+    actors: [ransomware-opportuniste, prestataire-maintenance]
+    probability: null
+    probability_note: ""
+    impact: 4
+    impact_note: "Perte de vue et de conduite du process, arrêt de la production d'hydrogène le temps de la restauration."
+    scope:
+      assets: [ind-sca01, ind-dc01, ter-dc01, ter-ba01, ter-ba02, ind-sca01-n4, eng-n4-wks01]
+      asset_kinds: []
+      zones: []
+    techniques: [T0886]
+    existing_controls: ["Pare-feu par zone (fw01-p1, fwi-p1, fwt-p1, fw01-n4)"]
+    treatment: "À étudier : correctifs prioritaires sur les serveurs exposés, double authentification sur les bastions, sauvegardes hors ligne de l'AD et du SCADA."
+    owner: ""
+    status: draft
+    last_review: null
+    sources: []
+
+  - id: R02
+    name: "Perte ou contournement des fonctions de sécurité (safety)"
+    description: "Un attaquant ou une erreur de manipulation modifie ou neutralise l'automate de sécurité ou son poste de programmation, de sorte que les arrêts d'urgence ne jouent plus leur rôle."
+    actors: [xenotime, initie, prestataire-maintenance]
+    probability: null
+    probability_note: ""
+    impact: 5
+    impact_note: "Risque pour les personnes et pour l'installation (hydrogène) si la sécurité est contournée."
+    scope:
+      assets: [pss-n4-su01, saf-n4-su01, sw-n4-04]
+      asset_kinds: []
+      zones: [n4-safety]
+    techniques: [T0855, T0821]
+    existing_controls: []
+    treatment: "À étudier : verrouiller le mode de l'automate de sécurité, isoler son poste de programmation, journaliser les changements de configuration."
+    owner: ""
+    status: draft
+    last_review: null
+    sources: []
+
+  - id: R03
+    name: "Compromission d'un pare-feu de bordure ou d'un accès distant"
+    description: "Exploitation d'une vulnérabilité d'un équipement de bordure (pare-feu, VPN) pour entrer dans le réseau, puis s'y maintenir discrètement."
+    actors: [volt-typhoon, ransomware-opportuniste]
+    probability: null
+    probability_note: ""
+    impact: 4
+    impact_note: "Point d'entrée vers toutes les zones derrière le pare-feu ; perte de confiance dans le cloisonnement."
+    scope:
+      assets: [fw01-p1, fwi-p1, fwt-p1, fw01-n4]
+      asset_kinds: []
+      zones: []
+    techniques: []
+    existing_controls: []
+    treatment: "À étudier : correctifs sous 15 jours pour les vulnérabilités exploitées, administration depuis un réseau dédié, journaux vers le SIEM."
+    owner: ""
+    status: draft
+    last_review: null
+    sources: []
+
+  - id: R04
+    name: "Rebond par un prestataire ou un accès de maintenance"
+    description: "Poste d'un intégrateur ou d'un éditeur compromis, puis accès distant de maintenance ou clé USB utilisés pour atteindre le LAN de maintenance de Normandy-4."
+    actors: [prestataire-maintenance]
+    probability: null
+    probability_note: ""
+    impact: 4
+    impact_note: "Accès direct au poste d'ingénierie et aux automates de procédé."
+    scope:
+      assets: [eng-n4-wks01]
+      asset_kinds: []
+      zones: [n4-maint]
+    techniques: []
+    existing_controls: []
+    treatment: "À étudier : accès de maintenance à la demande avec enregistrement de session, contrôle des supports USB, comptes nominatifs."
+    owner: ""
+    status: draft
+    last_review: null
+    sources: []
+
+  - id: R05
+    name: "Automates et IHM exposés avec des mots de passe par défaut"
+    description: "Équipement industriel joignable depuis Internet ou depuis un réseau peu protégé, avec identifiants par défaut, modifié ou défiguré par des hacktivistes."
+    actors: [hacktivistes-ics]
+    probability: null
+    probability_note: "Faible si aucun équipement n'est exposé sur Internet : à vérifier (Shodan)."
+    impact: 3
+    impact_note: "Perturbation locale du procédé ou de l'affichage, remise en service manuelle."
+    scope:
+      assets: []
+      asset_kinds: [plc, hmi]
+      zones: []
+    techniques: []
+    existing_controls: []
+    treatment: "À étudier : changer les mots de passe par défaut, vérifier l'absence d'exposition, désactiver les accès distants inutiles."
+    owner: ""
+    status: draft
+    last_review: null
+    sources: []
+
+  - id: R06
+    name: "Sabotage ciblé des automates par un acteur étatique"
+    description: "Attaque préparée de longue date visant à altérer le fonctionnement des automates et des IHM du procédé."
+    actors: [sandworm, volt-typhoon]
+    probability: null
+    probability_note: "Acteurs documentés surtout pour l'énergie : vraisemblance faible pour la chimie, à valider."
+    impact: 5
+    impact_note: "Atteinte au procédé et à l'installation, arrêt prolongé."
+    scope:
+      assets: []
+      asset_kinds: [plc, hmi, safety-plc]
+      zones: []
+    techniques: [T0836, T0881]
+    existing_controls: []
+    treatment: "À étudier : surveillance des échanges du procédé, sauvegardes des programmes, procédure de reprise manuelle."
+    owner: ""
+    status: draft
+    last_review: null
+    sources: []
+
+  - id: R07
+    name: "Erreur ou malveillance d'un initié (manipulation, clé USB)"
+    description: "Modification involontaire ou volontaire d'un programme ou d'un paramètre, ou introduction d'un support infecté sur un poste ou un automate."
+    actors: [initie]
+    probability: null
+    probability_note: ""
+    impact: 4
+    impact_note: "Arrêt ou dérive du procédé ; impact variable selon l'équipement touché."
+    scope:
+      assets: []
+      asset_kinds: [workstation, plc, safety-plc]
+      zones: []
+    techniques: []
+    existing_controls: []
+    treatment: "À étudier : contrôle des supports amovibles, séparation des rôles, journal des modifications de programme."
+    owner: ""
+    status: draft
+    last_review: null
+    sources: []
+
+  - id: R08
+    name: "Compromission de la VM de veille (sec-vei01)"
+    description: "L'outil de veille lui-même est attaqué (site web, conteneurs, mot de passe) ; il porte la liste complète des équipements et de leurs vulnérabilités."
+    actors: []
+    probability: 2
+    probability_note: "Probabilité imposée : pas d'acteur dédié, service protégé par mot de passe et non exposé directement."
+    impact: 2
+    impact_note: "Fuite de l'inventaire et des vulnérabilités ; aucun effet direct sur le procédé."
+    scope:
+      assets: [sec-vei01]
+      asset_kinds: []
+      zones: []
+    techniques: []
+    existing_controls: ["Accès par mot de passe, tunnel Cloudflare, VM en zone sécurité"]
+    treatment: "À étudier : mises à jour régulières de la VM, sauvegarde du dépôt, rotation du mot de passe."
+    owner: ""
+    status: draft
+    last_review: null
+    sources: []

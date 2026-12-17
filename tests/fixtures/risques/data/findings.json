@@ -1,0 +1,21 @@
+{
+  "generated_at": "2026-12-18T10:00:00Z",
+  "inputs": {"inventory_assets": 6, "actors": 3, "feeds": {}},
+  "summary": {"total": 9, "by_priority": {}, "blind_spots": 2},
+  "findings": [
+    {"id": "CVE-1::srv1::os", "vuln_id": "CVE-1", "title": "Serveur 1, critique exploitée", "asset_id": "srv1", "component_id": "os", "relevance": "A", "kev": {"cisa": true, "enisa": false, "ransomware": false}, "score": 95, "priority": "critique", "status": "open", "actors": [{"id": "a-high", "status": "validated", "reason": "CVE exploitée"}], "context": "it", "action": "patch"},
+    {"id": "CVE-2::srv1::os", "vuln_id": "CVE-2", "title": "Serveur 1, moyenne", "asset_id": "srv1", "component_id": "os", "relevance": "A", "kev": {"cisa": false, "enisa": false, "ransomware": false}, "score": 45, "priority": "moyenne", "status": "planned", "context": "it", "action": "patch"},
+    {"id": "CVE-3::srv2::os", "vuln_id": "CVE-3", "title": "Serveur 2, corrigée", "asset_id": "srv2", "component_id": "os", "relevance": "A", "kev": {"cisa": true, "enisa": false, "ransomware": false}, "score": 80, "priority": "elevee", "status": "patched", "context": "it", "action": "patch"},
+    {"id": "CVE-4::fw1::firmware", "vuln_id": "CVE-4", "title": "Pare-feu 1, élevée KEV ENISA", "asset_id": "fw1", "component_id": "firmware", "relevance": "A", "kev": {"cisa": false, "enisa": true, "ransomware": false}, "score": 70, "priority": "elevee", "status": "open", "context": "it", "action": "patch"},
+    {"id": "CVE-5::plc1::firmware", "vuln_id": "CVE-5", "title": "Automate 1, critique", "asset_id": "plc1", "component_id": "firmware", "relevance": "A", "kev": {"cisa": true, "enisa": false, "ransomware": false}, "score": 90, "priority": "critique", "status": "open", "context": "ot", "action": "compensate"},
+    {"id": "CVE-6::plc1::firmware", "vuln_id": "CVE-6", "title": "Automate 1, faible acceptée", "asset_id": "plc1", "component_id": "firmware", "relevance": "B", "kev": {"cisa": false, "enisa": false, "ransomware": false}, "score": 10, "priority": "faible", "status": "accepted", "context": "ot", "action": "investigate"},
+    {"id": "CVE-7::plc2::firmware", "vuln_id": "CVE-7", "title": "Automate 2, moyenne", "asset_id": "plc2", "component_id": "firmware", "relevance": "B", "kev": {"cisa": false, "enisa": false, "ransomware": false}, "score": 40, "priority": "moyenne", "status": "mitigated", "context": "ot", "action": "investigate"},
+    {"id": "CVE-8::hmi1::os", "vuln_id": "CVE-8", "title": "IHM 1, faible", "asset_id": "hmi1", "component_id": "os", "relevance": "A", "kev": {"cisa": false, "enisa": false, "ransomware": false}, "score": 20, "priority": "faible", "status": "open", "context": "ot", "action": "maintenance_window"},
+    {"id": "CVE-9::hmi1::os", "vuln_id": "CVE-9", "title": "IHM 1, non applicable", "asset_id": "hmi1", "component_id": "os", "relevance": "C", "kev": {"cisa": false, "enisa": false, "ransomware": false}, "score": 5, "priority": "faible", "status": "not_applicable", "context": "ot", "action": "investigate"}
+  ],
+  "blind_spots": [
+    {"asset_id": "plc2", "component_id": "firmware", "reason": "marque et version inconnues"},
+    {"asset_id": "plc2", "component_id": "firmware", "reason": "composant jamais relevé"},
+    {"asset_id": "srv2", "component_id": "os", "reason": "relevé ancien"}
+  ]
+}

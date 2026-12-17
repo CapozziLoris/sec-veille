@@ -1,6 +1,9 @@
 # Acteurs de menace (CTI). Fichier alimenté par l'équipe CTI : voir cti/README.md.
-# Les entrées ci-dessous sont une AMORCE (status: draft) à valider et compléter par la CTI.
-# Aucune valeur n'est reprise telle quelle sans source : renseigner `sources` à la validation.
+# Tous les acteurs sont en `status: draft` : sources publiques relues le 2026-12-17, à valider par la CTI
+# puis par le service risque avant de passer à `validated`.
+# Seul ce qu'une source publique dit explicitement est repris dans techniques et exploited_cves ; les
+# attributions contestées sont signalées dans `note`. `likelihood` n'est PAS tiré des sources : c'est un
+# jugement de vraisemblance pour HydraChems, à fixer par le service risque.
 #
 # Lien avec les détections (voir docs/CONTRAT.md, « Acteurs ») : un acteur est rattaché à une détection si
 #  - la CVE est dans exploited_cves, ou
@@ -23,49 +26,55 @@ actors:
     techniques: []
     exploited_cves: []
     likelihood: 4
-    sources: []
+    sources:
+      - "https://dragos.com/blog/dragos-2026-ot-cybersecurity-year-in-review"
+      - "https://cyber.gouv.fr/nous-connaitre/publications/panoramas-de-la-cybermenace/panorama-de-la-cybermenace-2025/"
     last_review: null
-    note: "Pivot IT vers OT typique : AD, VPN et bastions exposés. À préciser par la CTI avec des familles nommées."
+    note: "Dragos (bilan 2025, publié en février 2026) : 119 groupes de rançongiciel ont touché des organisations industrielles (80 en 2024), la fabrication représente plus des deux tiers des victimes, et chaque cas d'intervention OT a eu un impact opérationnel notable. L'ANSSI (Panorama 2025) cite le ciblage des sous-traitants comme vecteur de compromission. Aucune famille nommée à ce stade : la CTI doit préciser (voir les victimes du secteur chimie en France). Pivot IT vers OT typique : AD, VPN et bastions exposés."
 
   - id: sandworm
     name: "Sandworm"
-    aliases: []
+    aliases: [ELECTRUM, Seashell Blizzard]
     type: state
     status: draft
-    motivation: "Sabotage et perturbation d'infrastructures énergétiques"
+    motivation: "Sabotage et perturbation d'infrastructures énergétiques (réseaux électriques)"
     targets:
       sectors: [energy]
       products: []
       asset_kinds: [plc, hmi, server]
     vectors: [it_to_ot, supply_chain]
-    techniques: []
+    techniques: [T0802, T0801, T0806, T0836, T0881, T0888, T0867, T0886]
     exploited_cves: []
     likelihood: 2
-    sources: []
+    sources:
+      - "https://attack.mitre.org/groups/G0034"
+      - "https://attack.mitre.org/software/S1072/"
     last_review: null
-    note: "À documenter : malwares ICS connus et CVE associées (CTI)."
+    note: "Techniques ICS reprises de la page MITRE d'Industroyer2 (S1072, protocole IEC 104, sous-stations haute tension) et des campagnes Ukraine 2015 et 2016. Cible historique : énergie, pas la chimie : vraisemblance faible pour HydraChems, sauf si l'hydrogène est considéré comme énergie. Aucune CVE rattachée ici faute de source relue ; à documenter par la CTI."
 
   - id: volt-typhoon
     name: "Volt Typhoon"
-    aliases: []
+    aliases: [VOLTZITE]
     type: state
     status: draft
-    motivation: "Prépositionnement discret dans des infrastructures critiques"
+    motivation: "Prépositionnement discret dans des infrastructures critiques (perturbation possible en cas de crise)"
     targets:
-      sectors: [energy, water, transport]
-      products: [fortinet:fortios, ivanti:connect_secure, cisco:ios_xe]
+      sectors: [energy, water, transport, communications]
+      products: [fortinet:fortios]
       asset_kinds: [firewall, switch]
     vectors: [remote_access]
     techniques: []
-    exploited_cves: []
+    exploited_cves: [CVE-2022-42475]
     likelihood: 2
-    sources: []
+    sources:
+      - "https://cisa.gov/news-events/cybersecurity-advisories/aa24-038a"
+      - "https://www.fortiguard.com/threat-actor/5564/volt-typhoon"
     last_review: null
-    note: "Équipements de bordure et comptes valides. À compléter par la CTI."
+    note: "L'avis CISA, NSA, FBI AA24-038A (février 2024) décrit un accès initial via des équipements de bordure non corrigés ; CVE-2022-42475 (FortiOS SSL VPN) est la plus solidement liée à un pare-feu FortiGate compromis. L'attribution des CVE Ivanti Connect Secure (CVE-2023-46805, CVE-2024-21887) à Volt Typhoon est CONTESTÉE : Mandiant les attribue à UNC5221 et n'a pas observé Volt Typhoon les exploiter, donc Ivanti est retiré de targets.products. Cible les États-Unis en priorité."
 
   - id: xenotime
     name: "XENOTIME"
-    aliases: [TRITON]
+    aliases: [TEMP.Veles]
     type: state
     status: draft
     motivation: "Attaque des systèmes instrumentés de sécurité (safety)"
@@ -74,15 +83,19 @@ actors:
       products: []
       asset_kinds: [safety-plc, workstation]
     vectors: [it_to_ot, supply_chain]
-    techniques: []
+    techniques: [T0855, T0821]
     exploited_cves: []
     likelihood: 2
-    sources: []
+    sources:
+      - "https://attack.mitre.org/groups/G0088/"
+      - "https://attack.mitre.org/campaigns/C0030"
+      - "https://www.dragos.com/threat/xenotime/"
     last_review: null
-    note: "Pertinent pour l'unité safety de Normandy-4 : impact maximal si la sécurité est contournée."
+    note: "Logiciel TRITON (aussi nommé TRISIS ou HatMan) visant les automates de sécurité Triconex d'une installation pétrochimique ; MITRE et Dragos décrivent un recoupement entre XENOTIME et TEMP.Veles, c'est une hypothèse d'attribution, pas une certitude. Pertinent pour l'unité safety de Normandy-4 : impact maximal si la sécurité est contournée. Techniques à compléter depuis la page S1009 de MITRE."
 
   - id: hacktivistes-ics
-    name: "Hacktivistes ciblant les équipements industriels exposés"
+    name: "CyberAv3ngers et hacktivistes ciblant les automates exposés"
+    aliases: [CyberAv3ngers]
     type: hacktivist
     status: draft
     motivation: "Visibilité et revendication politique : HMI et automates exposés, mots de passe par défaut"
@@ -94,9 +107,10 @@ actors:
     techniques: []
     exploited_cves: [CVE-2023-6448]
     likelihood: 2
-    sources: []
+    sources:
+      - "https://cisa.gov/news-events/cybersecurity-advisories/aa23-335a"
     last_review: null
-    note: "Faible si aucun équipement n'est exposé sur Internet (à vérifier avec Shodan)."
+    note: "L'avis AA23-335A (décembre 2023) relie CyberAv3ngers aux Gardiens de la révolution iraniens : accès à des automates Unitronics Vision exposés sur Internet avec le mot de passe par défaut (CVE-2023-6448, au catalogue KEV de la CISA). Faible si aucun équipement n'est exposé sur Internet : à vérifier avec Shodan."
 
   - id: prestataire-maintenance
     name: "Compromission via prestataire ou accès de maintenance"
@@ -111,9 +125,10 @@ actors:
     techniques: []
     exploited_cves: []
     likelihood: 3
-    sources: []
+    sources:
+      - "https://cyber.gouv.fr/nous-connaitre/publications/panoramas-de-la-cybermenace/panorama-de-la-cybermenace-2025/"
     last_review: null
-    note: "Poste d'ingénierie et LAN maintenance de Normandy-4."
+    note: "L'ANSSI (Panorama 2025) cite le ciblage des sous-traitants comme vecteur de compromission. Ici : poste d'ingénierie et LAN maintenance de Normandy-4."
 
   - id: initie
     name: "Malveillance ou erreur d'un initié"
@@ -130,4 +145,4 @@ actors:
     likelihood: 2
     sources: []
     last_review: null
-    note: ""
+    note: "Pas de source publique citée : scénario interne, à documenter par le retour d'expérience de l'exploitation."

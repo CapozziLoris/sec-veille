@@ -1,0 +1,29 @@
+# Jeu de test du rendu et des liens : référence les vrais acteurs et zones du dépôt et les équipements fictifs de tests/fixtures/site.
+scales:
+  probability: { 3: "Plausible" }
+scenarios:
+  - id: R01
+    name: "Rançongiciel via l'AD tertiaire"
+    description: "Chiffrement du contrôleur de domaine puis rebond vers l'industriel."
+    actors: [ransomware-opportuniste, sandworm]
+    impact: 5
+    impact_note: "Arrêt de la production."
+    scope: { assets: [demo-dc-p1], asset_kinds: [plc], zones: [n4-process] }
+    techniques: [T0855]
+    existing_controls: ["Sauvegardes hors ligne", "Segmentation IT/OT"]
+    treatment: "Réduire : segmentation et durcissement de l'AD."
+    owner: "RSSI"
+    status: validated
+    last_review: 2026-12-10
+    sources: ["https://exemple.org/risque", "reference interne"]
+  - id: r-2.b
+    name: "Panne sans acteur <b>test</b>"
+    probability: 3
+    probability_note: "Imposée."
+    impact: 2
+    scope: { assets: [demo-dc-p1] }
+  - id: R03
+    name: "Périmètre vide"
+    actors: [acteur-inconnu]
+    probability: 1
+    impact: 1

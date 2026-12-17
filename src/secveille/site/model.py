@@ -15,6 +15,7 @@ from typing import Any
 import yaml
 
 from .explain import explain_score, relevance_text
+from .risks import build_risks
 
 PRIORITIES = ("critique", "elevee", "moyenne", "faible")
 RESOLVED_STATUSES = {"patched", "accepted", "not_applicable"}
@@ -124,6 +125,9 @@ def load_all(root: Path) -> dict[str, Any]:
     actors = [a for a in _as_list(actors_doc.get("actors")) if isinstance(a, dict) and a.get("id")]
 
     risk = _as_dict(_read_yaml(root / "config" / "risk.yml", root, warnings))
+    # Matrice des risques : fichier facultatif (None = absent ; {} = présent mais vide ou illisible).
+    risks_path = root / "cti" / "risques.yml"
+    risks_doc = (_read_yaml(risks_path, root, warnings) or {}) if risks_path.is_file() else None
     sources_doc = _as_dict(_read_yaml(root / "config" / "sources.yml", root, warnings))
     sources_cfg = [s for s in _as_list(sources_doc.get("sources")) if isinstance(s, dict) and s.get("id")]
 
@@ -146,7 +150,7 @@ def load_all(root: Path) -> dict[str, Any]:
                 warnings.append(f"docs/{path.name} : fichier illisible")
 
     return {
-        "sites": sites, "zones": zones, "assets": assets, "actors": actors, "risk": risk,
+        "sites": sites, "zones": zones, "assets": assets, "actors": actors, "risk": risk, "risks_doc": risks_doc,
         "sources_cfg": sources_cfg, "findings_doc": findings_doc, "status_doc": status_doc,
         "docs": docs, "warnings": warnings,
     }
@@ -504,6 +508,9 @@ def build_model(root: Path, today: date | None = None) -> dict[str, Any]:
     for d in docs:
         d["href"] = f"docs/{d['slug']}.html"
 
+    risks = build_risks(raw["risks_doc"], actors, assets, f_state == "ok")
+    risks["doc_href"] = next((d["href"] for d in docs if d["stem"] == "editer-matrice-risques"), None)
+
     return {
         "raw": raw, "risk": risk, "sites": list(sites.values()), "site_idx": sites,
         "zones": list(zones.values()), "zone_idx": zones, "assets": sorted(assets.values(), key=lambda a: (a["site_name"], a["id"])),
@@ -511,7 +518,7 @@ def build_model(root: Path, today: date | None = None) -> dict[str, Any]:
         "actor_idx": actors, "findings": findings, "findings_state": f_state, "findings_doc": fdoc or {},
         "generated_at": (fdoc or {}).get("generated_at"), "summary": summary, "watch": watch,
         "blind_spots": blind, "blind_origin": blind_origin, "quality": quality, "sources": sources,
-        "docs": docs, "warnings": raw["warnings"], "ref_day": ref_day.isoformat(),
+        "risks": risks, "docs": docs, "warnings": raw["warnings"], "ref_day": ref_day.isoformat(),
         "stale_inventory_days": STALE_INVENTORY_DAYS,
     }
 

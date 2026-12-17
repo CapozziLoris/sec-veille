@@ -1,4 +1,4 @@
-"""Export CSV des détections (site/findings.csv).
+"""Exports CSV : détections (site/findings.csv) et matrice des risques (site/matrice-risques.csv).
 
 Séparateur point-virgule et UTF-8 avec BOM : s'ouvre directement dans Excel en français.
 Les cellules qui commencent par = + - @ sont neutralisées (injection de formules à l'ouverture).
@@ -47,3 +47,44 @@ def to_csv(findings: list[dict]) -> str:
         }
         w.writerow([_cell(row[c]) for c in COLUMNS])
     return "﻿" + buf.getvalue()
+
+
+RISK_COLUMNS = [
+    "id", "name", "description", "status", "owner", "last_review", "probability", "probability_label", "probability_origin",
+    "probability_imposed", "probability_derived", "probability_note", "impact", "impact_label", "impact_note", "risk",
+    "level", "actors", "actors_draft", "scope_assets", "scope_asset_kinds", "scope_zones", "assets_in_scope",
+    "open_findings", "open_critique", "open_elevee", "open_moyenne", "open_faible", "open_kev", "blind_spots",
+    "techniques", "existing_controls", "treatment", "sources",
+]
+_ORIGINS = {"imposee": "imposee", "derivee": "derivee"}
+
+
+def risks_to_csv(risks: dict) -> str:
+    """Une ligne par scénario, du risque le plus élevé au plus faible. En-tête seul si aucune matrice."""
+    buf = io.StringIO(newline="")
+    w = csv.writer(buf, delimiter=";", lineterminator="\r\n")
+    w.writerow(RISK_COLUMNS)
+    for s in risks.get("scenarios", []):
+        counted = s["findings_available"]  # sans analyse, les compteurs de détections restent vides (et non 0)
+        row = {
+            "id": s["id"], "name": s["name"], "description": s["description"], "status": s["status"], "owner": s["owner"],
+            "last_review": s["last_review"], "probability": s["probability"], "probability_label": s["probability_label"],
+            "probability_origin": _ORIGINS.get(s["probability_origin"], ""),
+            "probability_imposed": s["probability_imposed"], "probability_derived": s["probability_derived"],
+            "probability_note": s["probability_note"], "impact": s["impact"], "impact_label": s["impact_label"],
+            "impact_note": s["impact_note"], "risk": s["risk"], "level": s["level"] if s["risk"] is not None else "",
+            "actors": ", ".join(s["actor_ids"]),
+            "actors_draft": ", ".join(a["id"] for a in s["actors"] if a["status"] != "validated"),
+            "scope_assets": ", ".join(s["scope_assets"]), "scope_asset_kinds": ", ".join(s["scope_kinds"]),
+            "scope_zones": ", ".join(s["scope_zones"]), "assets_in_scope": s["n_assets"],
+            "open_findings": s["n_open"] if counted else None,
+            "open_critique": s["open_by_prio"]["critique"] if counted else None,
+            "open_elevee": s["open_by_prio"]["elevee"] if counted else None,
+            "open_moyenne": s["open_by_prio"]["moyenne"] if counted else None,
+            "open_faible": s["open_by_prio"]["faible"] if counted else None,
+            "open_kev": s["n_kev"] if counted else None, "blind_spots": s["n_blind"],
+            "techniques": ", ".join(s["techniques"]), "existing_controls": " | ".join(s["existing_controls"]),
+            "treatment": s["treatment"], "sources": " ".join(s["sources"]),
+        }
+        w.writerow([_cell(row[c]) for c in RISK_COLUMNS])
+    return "\ufeff" + buf.getvalue()

@@ -1,0 +1,56 @@
+# Jeu de test de la matrice des risques : 6 équipements, 2 zones, 3 types.
+assets:
+  - id: srv1
+    name: "Serveur 1"
+    site: s-it
+    kind: server
+    interfaces: [ { zone: z-it, ip: 10.1.0.11 } ]
+    criticality: 4
+    patchable: true
+    components:
+      - { id: os, type: os, vendor: microsoft, product: windows_server, version: "2022", source: script, confidence: confirmed, observed: 2026-12-01 }
+  - id: srv2
+    name: "Serveur 2"
+    site: s-it
+    kind: server
+    interfaces: [ { zone: z-it, ip: 10.1.0.12 } ]
+    criticality: 3
+    patchable: true
+    components:
+      - { id: os, type: os, vendor: microsoft, product: windows_server, version: "2019", source: script, confidence: confirmed, observed: 2026-12-01 }
+  - id: fw1
+    name: "Pare-feu 1"
+    site: s-it
+    kind: firewall
+    interfaces: [ { zone: z-it, ip: 10.1.0.1 } ]
+    criticality: 5
+    patchable: true
+    components:
+      - { id: firmware, type: firmware, vendor: fortinet, product: fortios, version: "7.2.4", source: script, confidence: confirmed, observed: 2026-12-01 }
+  - id: plc1
+    name: "Automate 1"
+    site: s-ot
+    kind: plc
+    interfaces: [ { zone: z-ot, ip: 10.2.0.11 } ]
+    criticality: 5
+    patchable: false
+    components:
+      - { id: firmware, type: firmware, vendor: siemens, product: simatic_s7-1500, version: "V2.8", source: passive, confidence: declared, observed: 2026-12-01 }
+  - id: plc2
+    name: "Automate 2"
+    site: s-ot
+    kind: plc
+    interfaces: [ { zone: z-ot, ip: 10.2.0.12 } ]
+    criticality: 5
+    patchable: false
+    components:
+      - { id: firmware, type: firmware, vendor: null, product: null, version: null, source: docs, confidence: assumed, observed: null }
+  - id: hmi1
+    name: "IHM 1"
+    site: s-ot
+    kind: hmi
+    interfaces: [ { zone: z-ot, ip: 10.2.0.21 } ]
+    criticality: 3
+    patchable: unknown
+    components:
+      - { id: os, type: os, vendor: microsoft, product: windows_10, version: "21H2", source: manual, confidence: declared, observed: 2026-12-01 }

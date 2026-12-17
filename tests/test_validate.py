@@ -22,6 +22,7 @@ ACTORS = "cti/actors.yml"
 RISK = "config/risk.yml"
 SOURCES = "config/sources.yml"
 REMED = "remediation/status.yml"
+RISKS = "cti/risques.yml"
 
 
 @pytest.fixture
@@ -63,7 +64,7 @@ def test_depot_reel() -> None:
 
 def test_schemas_sont_des_schemas_valides() -> None:
     files = sorted((REPO / "schemas").glob("*.schema.json"))
-    assert len(files) == 6
+    assert len(files) == 7
     for f in files:
         Draft202012Validator.check_schema(json.loads(f.read_text(encoding="utf-8")))
 
@@ -318,3 +319,115 @@ def test_cli_validate(repo: Path, capsys: pytest.CaptureFixture[str]) -> None:
     replace(repo, ASSETS_P1, "confidence: confirmed", "confidence: sur")
     assert cli_main(["--root", str(repo), "validate"]) == 1
     assert "ERREUR : inventory/assets/paris-1.yml" in capsys.readouterr().err
+
+
+# ---------------------------------------------------------------- matrice des risques (cti/risques.yml, facultatif)
+
+RISK_CASES = [
+    # (ancien texte, nouveau texte, morceaux attendus dans les erreurs)
+    ("id: R02", "id: R01", ["cti/risques.yml", "scénario R01", "déjà utilisé par le scénario n°1"]),
+    ("id: R02", "id: r01", ["identifiant 'r01' déjà utilisé", "sans tenir compte des majuscules"]),
+    ("id: R02", 'id: "R 02"', ["scénario R 02, id", "au mauvais format", "sans espace"]),
+    ("    impact: 5\n", "", ["scénario R01", "clé obligatoire absente : 'impact'"]),
+    ("    name: \"Rançongiciel sur l'Active Directory\"\n", "", ["clé obligatoire absente : 'name'"]),
+    ("impact: 5", "impact: 6", ["scénario R01", "impact", "entre 1 et 5"]),
+    ("impact: 5", "impact: 0", ["impact", "entre 1 et 5"]),
+    ("impact: 5", "impact: 2.5", ["impact", "doit être un nombre entier"]),
+    ("impact: 5", "impact: null", ["impact", "doit être un nombre entier"]),
+    ("impact: 5", 'impact: "grave"', ["impact", "doit être un nombre entier"]),
+    ("probability: 3", "probability: 9", ["scénario R02", "probability", "entre 1 et 5"]),
+    ("probability: 3", 'probability: "possible"', ["probability", "doit être un nombre entier"]),
+    ("actors: [ransomware-opportuniste]", "actors: [ransomware-opportuniste, ransomware-opportuniste]", ["actors", "doublon"]),
+    ("actors: [ransomware-opportuniste]", "actors: [ransomware-opportunist]",
+     ["scénario R01", "actors[0]", "acteur 'ransomware-opportunist' inconnu dans cti/actors.yml", "faute de frappe pour 'ransomware-opportuniste'"]),
+    ("actors: [ransomware-opportuniste]", "actors: [fantome]", ["acteur 'fantome' inconnu"]),
+    ("actors: [ransomware-opportuniste]\n    probability: null", "actors: []\n    probability: null",
+     ["scénario R01", "probability", "aucune probabilité calculable"]),
+    ("assets: [ter-dc01]", "assets: [ter-dc99]", ["scope.assets[0]", "équipement 'ter-dc99' inconnu dans l'inventaire"]),
+    ("zones: [p1-ind-z1]", "zones: [p1-nope]", ["scope.zones[0]", "zone 'p1-nope' inconnue dans inventory/sites.yml"]),
+    ("asset_kinds: [server]", "asset_kinds: [serveur]", ["asset_kinds[0]", "valeur 'serveur' inconnue"]),
+    ("assets: [ter-dc01]", "actifs: [ter-dc01]", ["clé inconnue 'actifs'"]),
+    ("techniques: [T0855]", "techniques: [0855]", ["techniques[0]", "MITRE ATT&CK"]),
+    ("status: draft", "status: brouillon", ["status", "draft ou validated"]),
+    ("last_review: 2026-12-10", "last_review: hier", ["last_review", "date ISO 8601"]),
+    ('existing_controls: ["Sauvegardes hors ligne"]', "existing_controls: Sauvegardes", ["existing_controls", "une liste"]),
+    ("thresholds: { critique: 15, eleve: 10, moyen: 5 }", "thresholds: { critique: 10, eleve: 10, moyen: 5 }",
+     ["thresholds", "les seuils doivent décroître strictement", "critique (10) > eleve (10)"]),
+    ("thresholds: { critique: 15, eleve: 10, moyen: 5 }", "thresholds: { critique: 15, eleve: 10, moyen: 12 }",
+     ["les seuils doivent décroître", "moyen (12)"]),
+    ("thresholds: { critique: 15, eleve: 10, moyen: 5 }", "thresholds: { critique: 30, eleve: 10, moyen: 5 }", ["thresholds.critique", "entre 1 et 25"]),
+    ("thresholds: { critique: 15, eleve: 10, moyen: 5 }", "thresholds: { critique: 15, eleve: 10, bas: 5 }", ["clé inconnue 'bas'"]),
+    ("thresholds: { critique: 15, eleve: 10, moyen: 5 }", "thresholds: { critique: 15, eleve: 4 }", ["critique (15) > eleve (4) > moyen (5)"]),
+    ("    5: \"Critique\"", "    6: \"Critique\"", ["scales.impact", "clé inconnue '6'"]),
+    ("    5: \"Critique\"", "    5: \"\"", ["scales.impact.5", "texte vide"]),
+    ("scenarios:", "scenario:", ["clé inconnue 'scenario'", "clé obligatoire absente : 'scenarios'"]),
+]
+
+
+def risk_repo(repo: Path, old: str, new: str) -> Path:
+    replace(repo, RISKS, old, new)
+    return repo
+
+
+@pytest.mark.parametrize("old,new,expected", RISK_CASES, ids=[f"risques:{i}" for i in range(len(RISK_CASES))])
+def test_risques_erreurs(repo: Path, old: str, new: str, expected: list[str]) -> None:
+    errors = validate_all(risk_repo(repo, old, new))
+    assert errors, "une erreur était attendue"
+    text = "\n".join(errors)
+    for piece in expected:
+        assert piece in text, f"'{piece}' absent de :\n{text}"
+
+
+def test_risques_jeu_valide_sans_erreur_ni_avertissement(repo: Path) -> None:
+    assert (repo / RISKS).is_file()
+    assert validate_report(repo) == ([], [])
+
+
+def test_risques_absent_tout_marche(repo: Path) -> None:
+    (repo / RISKS).unlink()
+    assert validate_report(repo) == ([], [])
+
+
+def test_risques_fichier_vide(repo: Path) -> None:
+    (repo / RISKS).write_text("", encoding="utf-8")
+    assert "cti/risques.yml : fichier vide" in errors_text(repo)
+
+
+def test_risques_message_avec_fichier_et_ligne(repo: Path) -> None:
+    replace(repo, RISKS, "impact: 4", "impact: 8")
+    line = next(i for i, row in enumerate((repo / RISKS).read_text(encoding="utf-8").splitlines(), 1) if "impact: 8" in row)
+    assert f"cti/risques.yml, ligne {line}, scénario R02, impact : valeur 8 hors limites" in errors_text(repo)
+
+
+def test_risques_probabilite_imposee_sans_acteur_acceptee(repo: Path) -> None:
+    replace(repo, RISKS, "actors: [hacktivistes-ics]\n    probability: 3", "actors: []\n    probability: 3")
+    assert validate_report(repo) == ([], [])
+
+
+def test_risques_seuils_par_defaut_et_partiels(repo: Path) -> None:
+    replace(repo, RISKS, "thresholds: { critique: 15, eleve: 10, moyen: 5 }", "thresholds: { critique: 20 }")
+    assert validate_all(repo) == []  # eleve 10 et moyen 5 par défaut
+    replace(repo, RISKS, "thresholds: { critique: 20 }", "thresholds: { critique: 8 }")
+    assert "critique (8) > eleve (10)" in errors_text(repo)
+
+
+def test_risques_type_d_equipement_sans_equipement_avertissement(repo: Path) -> None:
+    replace(repo, RISKS, "asset_kinds: [plc]", "asset_kinds: [plc, firewall]")
+    errors, warnings = validate_report(repo)
+    assert errors == []
+    assert any("scénario R02" in w and "scope.asset_kinds[1]" in w and "aucun équipement de type 'firewall'" in w for w in warnings), warnings
+
+
+def test_risques_references_non_controlees_si_fichier_source_absent(repo: Path) -> None:
+    """Sans cti/actors.yml, l'erreur du fichier manquant suffit : pas de cascade sur les acteurs des scénarios."""
+    (repo / ACTORS).unlink()
+    text = errors_text(repo)
+    assert "cti/actors.yml : fichier introuvable" in text
+    assert "inconnu dans cti/actors.yml" not in text
+
+
+def test_risques_cli_validate(repo: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    assert cli_main(["--root", str(repo), "validate"]) == 0
+    replace(repo, RISKS, "impact: 5", "impact: 9")
+    assert cli_main(["--root", str(repo), "validate"]) == 1
+    assert "ERREUR : cti/risques.yml" in capsys.readouterr().err

@@ -2,6 +2,11 @@
 <span class="badge prio-{{ p }}">{{ p|prio }}</span>
 {%- endmacro %}
 
+{# Niveau de risque : toujours écrit en toutes lettres, la couleur n'est qu'un renfort. #}
+{% macro risk_badge(level, label) -%}
+<span class="badge rm-{{ level }}">{{ label }}</span>
+{%- endmacro %}
+
 {% macro status_badge(s) -%}
 <span class="badge status-{{ s }}">{{ s|status }}</span>
 {%- endmacro %}

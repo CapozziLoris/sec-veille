@@ -23,6 +23,8 @@ from jsonschema import Draft202012Validator, FormatChecker
 
 log = logging.getLogger("secveille.validate")
 
+RISKS_FILE = "cti/risques.yml"
+RISK_THRESHOLD_DEFAULTS = (("critique", 15), ("eleve", 10), ("moyen", 5))
 DOMAINS = ("internet", "exchange", "security", "it", "industrial", "ot-site")
 SOURCE_KNOWN_KEYS = (
     "id", "name", "kind", "enabled", "url", "urls", "refresh_hours", "stale_after_hours", "api_key_env", "note",
@@ -70,7 +72,8 @@ def _normalize(value: Any) -> Any:
     if isinstance(value, date):
         return value.isoformat()
     if isinstance(value, dict):
-        return {k: _normalize(v) for k, v in value.items()}
+        # Clés numériques (échelles de cti/risques.yml : `1: "Négligeable"`) : le schéma attend du texte.
+        return {(str(k) if isinstance(k, int) and not isinstance(k, bool) else k): _normalize(v) for k, v in value.items()}
     if isinstance(value, list):
         return [_normalize(v) for v in value]
     return value
@@ -148,6 +151,10 @@ class _Doc:
             item = _item(data.get("actors"), path[1])
             ident = item.get("id") if isinstance(item, dict) else None
             return (f"acteur {ident}" if isinstance(ident, str) else f"acteur n°{path[1] + 1}"), path[2:]
+        if self.kind == "risks" and head == "scenarios" and len(path) >= 2 and isinstance(path[1], int):
+            item = _item(data.get("scenarios"), path[1])
+            ident = item.get("id") if isinstance(item, dict) else None
+            return (f"scénario {ident}" if isinstance(ident, str) else f"scénario n°{path[1] + 1}"), path[2:]
         if self.kind == "sources" and head == "sources" and len(path) >= 2 and isinstance(path[1], int):
             item = _item(data.get("sources"), path[1])
             ident = item.get("id") if isinstance(item, dict) else None
@@ -431,7 +438,7 @@ def validate_report(root: Path) -> tuple[list[str], list[str]]:
             rep.errors.append(f"schemas/{name} : schéma illisible ({exc})")
             return None
 
-    docs: dict[str, list[_Doc]] = {k: [] for k in ("sites", "assets", "actors", "risk", "sources", "remediation")}
+    docs: dict[str, list[_Doc]] = {k: [] for k in ("sites", "assets", "actors", "risk", "sources", "remediation", "risks")}
     plan: list[tuple[str, str, str, bool]] = [
         ("sites", "inventory/sites.yml", "inventory-sites.schema.json", True),
         ("actors", "cti/actors.yml", "actors.schema.json", True),
@@ -439,6 +446,9 @@ def validate_report(root: Path) -> tuple[list[str], list[str]]:
         ("sources", "config/sources.yml", "sources.schema.json", True),
         ("remediation", "remediation/status.yml", "remediation.schema.json", True),
     ]
+    # Matrice des risques : fichier facultatif. Absent, on ne contrôle rien et rien n'est signalé.
+    if (root / RISKS_FILE).is_file():
+        plan.append(("risks", RISKS_FILE, "risks.schema.json", False))
     assets_dir = root / "inventory" / "assets"
     asset_files = sorted(p for p in assets_dir.glob("*") if p.suffix in (".yml", ".yaml")) if assets_dir.is_dir() else []
     if not asset_files:
@@ -463,6 +473,8 @@ def validate_report(root: Path) -> tuple[list[str], list[str]]:
         _check_actors(doc, rep)
     for doc in docs["risk"]:
         _check_risk(doc, rep)
+    for doc in docs["risks"]:
+        _check_risks(doc, docs, zones, rep)
     for doc in docs["sources"]:
         _check_sources(doc, rep)
     for doc in docs["remediation"]:
@@ -653,6 +665,69 @@ def _check_risk(doc: _Doc, rep: _Report) -> None:
             a, b, c = rel.get("A"), rel.get("B"), rel.get("C")
             if all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in (a, b, c)) and not a >= b >= c:
                 rep.warn(doc, ["scoring", "relevance_multiplier"], f"on attend A >= B >= C (A={a}, B={b}, C={c})")
+
+
+def _check_risks(doc: _Doc, docs: dict[str, list[_Doc]], zones: dict[str, dict], rep: _Report) -> None:
+    """Matrice des risques : ids uniques, références connues, probabilité calculable, seuils décroissants."""
+    data = doc.data if isinstance(doc.data, dict) else {}
+
+    thr = data.get("thresholds")
+    if isinstance(thr, dict):
+        values = []
+        for key, default in RISK_THRESHOLD_DEFAULTS:
+            v = thr.get(key, default)
+            values.append(v if isinstance(v, int) and not isinstance(v, bool) else None)
+        if None not in values and not values[0] > values[1] > values[2]:
+            rep.error(doc, ["thresholds"],
+                      f"les seuils doivent décroître strictement : critique ({values[0]}) > eleve ({values[1]}) > moyen ({values[2]})")
+
+    actor_ids: set[str] = set()
+    for adoc in docs["actors"]:
+        adata = adoc.data if isinstance(adoc.data, dict) else {}
+        actor_ids.update(a["id"] for _, a in _dict_items(adata.get("actors")) if isinstance(a.get("id"), str))
+    asset_ids: set[str] = set()
+    asset_kinds: set[str] = set()
+    for adoc in docs["assets"]:
+        adata = adoc.data if isinstance(adoc.data, dict) else {}
+        for _, a in _dict_items(adata.get("assets")):
+            if isinstance(a.get("id"), str):
+                asset_ids.add(a["id"])
+            if isinstance(a.get("kind"), str):
+                asset_kinds.add(a["kind"])
+    have_actors, have_assets, have_zones = bool(docs["actors"]), bool(docs["assets"]), bool(docs["sites"])
+
+    seen: dict[str, int] = {}
+    for i, sc in _dict_items(data.get("scenarios")):
+        base = ["scenarios", i]
+        ident = sc.get("id")
+        if isinstance(ident, str):
+            key = ident.casefold()  # R01 et r01 donneraient la même ancre dans la page
+            if key in seen:
+                rep.error(doc, base + ["id"], f"identifiant '{ident}' déjà utilisé par le scénario n°{seen[key] + 1} (sans tenir compte des majuscules)")
+            else:
+                seen[key] = i
+        actors = _str_list(sc.get("actors"))
+        if have_actors:
+            for j, actor in enumerate(sc.get("actors") or []):
+                if isinstance(actor, str) and actor not in actor_ids:
+                    close = difflib.get_close_matches(actor, sorted(actor_ids), n=1, cutoff=0.6)
+                    hint = f" (faute de frappe pour '{close[0]}' ?)" if close else ""
+                    rep.error(doc, base + ["actors", j], f"acteur '{actor}' inconnu dans cti/actors.yml{hint}")
+        if sc.get("probability") is None and not actors:
+            rep.error(doc, base + ["probability"],
+                      "aucune probabilité calculable : renseigner 'probability' (1 à 5) ou lier au moins un acteur dans 'actors' (la probabilité en est déduite)")
+        scope = sc.get("scope") if isinstance(sc.get("scope"), dict) else {}
+        if have_assets:
+            for j, asset in enumerate(scope.get("assets") or []):
+                if isinstance(asset, str) and asset not in asset_ids:
+                    rep.error(doc, base + ["scope", "assets", j], f"équipement '{asset}' inconnu dans l'inventaire (inventory/assets/*.yml)")
+            for j, kind in enumerate(scope.get("asset_kinds") or []):
+                if isinstance(kind, str) and kind not in asset_kinds:
+                    rep.warn(doc, base + ["scope", "asset_kinds", j], f"aucun équipement de type '{kind}' dans l'inventaire : cette entrée du périmètre ne couvre rien")
+        if have_zones:
+            for j, zone in enumerate(scope.get("zones") or []):
+                if isinstance(zone, str) and zone not in zones:
+                    rep.error(doc, base + ["scope", "zones", j], f"zone '{zone}' inconnue dans inventory/sites.yml")
 
 
 def _check_sources(doc: _Doc, rep: _Report) -> None:

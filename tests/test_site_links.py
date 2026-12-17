@@ -100,3 +100,37 @@ def test_site_works_when_moved_to_a_subfolder(site, tmp_path):
 def test_zone_links_point_to_existing_anchors(site):
     html = (site / "equipements" / "plc-n4-emu01.html").read_text(encoding="utf-8")
     assert "../sites/normandy-4.html#z-n4-process" in html
+
+
+@pytest.fixture(scope="module")
+def site_with_risks(tmp_path_factory) -> Path:
+    """Même site, avec une matrice des risques d'essai (cti/risques.yml est facultatif et absent du dépôt)."""
+    root = _make_root(tmp_path_factory.mktemp("links-risks"))
+    shutil.copyfile(FIXTURES / "cti" / "risques.yml", root / "cti" / "risques.yml")
+    return build(root)
+
+
+def test_risk_page_links_and_anchors_are_valid(site_with_risks):
+    page = site_with_risks / "matrice-risques.html"
+    info = _parse(page)
+    assert {"r-r01", "r-r-2.b", "r-r03", "h-grille"} <= info.ids
+    assert "#r-r01" in info.links and "matrice-risques.csv" in info.links
+    assert _check_site(site_with_risks) > 500
+
+
+def test_risk_page_works_when_moved_to_a_subfolder(site_with_risks, tmp_path):
+    moved = tmp_path / "a" / "b" / "veille"
+    shutil.copytree(site_with_risks, moved)
+    assert _check_site(moved) > 500
+
+
+def test_risk_page_is_linked_from_navigation_everywhere(site_with_risks):
+    for page in site_with_risks.rglob("*.html"):
+        depth = len(page.relative_to(site_with_risks).parts) - 1
+        assert f'href="{"../" * depth}matrice-risques.html"' in page.read_text(encoding="utf-8"), page
+
+
+def test_risk_page_of_the_real_repo_has_no_broken_links(site):
+    # avec ou sans cti/risques.yml dans le dépôt réel, la page existe et ses liens sont valides
+    assert (site / "matrice-risques.html").is_file()
+    assert _check_site(site) > 500

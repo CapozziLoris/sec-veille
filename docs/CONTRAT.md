@@ -22,6 +22,7 @@ config/sources.yml         sources de veille activées, URLs, fraîcheur
 inventory/sites.yml        sites et zones réseau
 inventory/assets/*.yml     équipements et composants (un fichier par site ou par zone)
 cti/actors.yml             acteurs de menace (alimenté par la CTI)
+cti/risques.yml            matrice des risques, probabilité x impact (facultatif, rédigé avec le service risque ; voir §14)
 remediation/status.yml     suivi de remédiation tenu à la main
 schemas/*.schema.json      JSON Schema de chacun des fichiers ci-dessus, lus par `validate` depuis la racine du dépôt (voir §11)
 src/secveille/             code Python
@@ -240,11 +241,11 @@ Version connue **hors** de toutes les plages : **pas de détection**. Comparaiso
 Racine `items:` : `vuln_id`, `asset_id`, `status` (`open | planned | mitigated | patched | accepted | not_applicable`), `owner`, `due`, `note`, `updated`.
 
 ### Site (`site/`)
-Pages (HTML + CSS locaux) : accueil (« à regarder maintenant », compteurs, bandeau de fraîcheur des sources), détections (tableau filtrable par priorité, site, zone, statut, acteur), fiche d'une détection, fiche d'un équipement (composants, détections, angles morts), vue par site et par zone, acteurs (et les détections qu'ils visent), angles morts et qualité de l'inventaire, état des sources, paramètres de risque en vigueur, aide (liens vers docs). Un fichier `site/findings.csv` pour export. Une source en retard ou en échec est signalée en tête de **chaque** page.
+Pages (HTML + CSS locaux) : accueil (« à regarder maintenant », compteurs, bandeau de fraîcheur des sources), détections (tableau filtrable par priorité, site, zone, statut, acteur), fiche d'une détection, fiche d'un équipement (composants, détections, angles morts), vue par site et par zone, acteurs (et les détections qu'ils visent), angles morts et qualité de l'inventaire, état des sources, paramètres de risque en vigueur, aide (liens vers docs). Une page matrice des risques (§14) et un fichier `site/matrice-risques.csv` pour la GRC. Un fichier `site/findings.csv` pour export. Une source en retard ou en échec est signalée en tête de **chaque** page.
 
 ## 11. Validation (`validate`)
 
-Contrôle de format par JSON Schema (`schemas/`) puis cohérence croisée : identifiants uniques, `site`/`zone` existants, IP dans le CIDR de la zone quand les deux sont connus, `reachable_from` dans des zones connues, valeurs d'énumération, `likelihood` 1 à 5, `criticality` 1 à 5, entrées de remédiation qui visent un équipement existant (avertissement sinon). Messages en français, avec fichier et chemin de la clé fautive.
+Contrôle de format par JSON Schema (`schemas/`) puis cohérence croisée : identifiants uniques, `site`/`zone` existants, IP dans le CIDR de la zone quand les deux sont connus, `reachable_from` dans des zones connues, valeurs d'énumération, `likelihood` 1 à 5, `criticality` 1 à 5, entrées de remédiation qui visent un équipement existant (avertissement sinon), et, si `cti/risques.yml` existe, ses règles propres (§14). Messages en français, avec fichier et chemin de la clé fautive.
 
 ## 12. Déploiement (Debian, Docker, `/opt/sec-veille`)
 
@@ -268,3 +269,56 @@ Tous les scripts d'installation sont **copiables dans une console Guacamole** : 
 - Chaque fonction publique a un test hors ligne. `pytest` doit passer sans réseau.
 - Aucun poids de risque, aucune URL de source en dur ailleurs que dans `config/`.
 - Documentation (`docs/`) : éditer l'inventaire, les acteurs, les paramètres de risque, la remédiation ; lire les pages ; ajouter une source ; installer et exploiter. Tutoriels à la première personne du pluriel, exemples réels du dépôt, pour quelqu'un qui n'a jamais ouvert le code.
+
+## 14. Matrice des risques (`cti/risques.yml`)
+
+Matrice légère probabilité x impact, éditable sans toucher au code, affichée dans le site et exportable pour la GRC. **Ce n'est pas le score des détections** : le moteur, `config/risk.yml` et `data/findings.json` ne sont ni modifiés ni étendus ; le site lit seulement `findings.json` pour compter les détections du périmètre. Guide d'édition : [editer-matrice-risques.md](editer-matrice-risques.md).
+
+Le fichier est **facultatif**. Absent : `validate`, `analyze` et `build` fonctionnent, la page `matrice-risques.html` affiche « Aucune matrice configurée » et `matrice-risques.csv` ne contient que l'en-tête.
+
+### Format
+
+```yaml
+scales:                      # facultatif : libellés des niveaux (défauts dans le code, modifiables par niveau)
+  probability: { 1: "Très improbable", 2: "Peu probable", 3: "Possible", 4: "Probable", 5: "Quasi certain" }
+  impact:      { 1: "Négligeable", 2: "Limité", 3: "Important", 4: "Grave", 5: "Critique" }
+thresholds: { critique: 15, eleve: 10, moyen: 5 }   # facultatif ; entiers de 1 à 25, strictement décroissants
+scenarios:
+  - id: R01                  # obligatoire, unique (sans tenir compte des majuscules), ^[A-Za-z0-9._-]+$
+    name: "..."              # obligatoire
+    description: "..."
+    actors: [ransomware-opportuniste]   # ids présents dans cti/actors.yml ; liste, peut être vide
+    probability: null        # null ou absent : dérivée des acteurs ; 1 à 5 : valeur imposée
+    probability_note: ""
+    impact: 5                # obligatoire, 1 à 5
+    impact_note: "..."
+    scope: { assets: [], asset_kinds: [], zones: [] }   # ids d'équipements, types d'équipement, ids de zones
+    techniques: []           # identifiants MITRE ATT&CK, ex. T0855
+    existing_controls: []    # liste de textes
+    treatment: ""            # réduire, accepter, transférer ou éviter, avec la mesure
+    owner: ""
+    status: draft            # draft | validated
+    last_review: null        # date ISO ou null
+    sources: []
+```
+
+Schéma : `schemas/risks.schema.json`. Les clés numériques des échelles (`1:` à `5:`) sont lues comme du texte par le contrôle.
+
+### Validation
+
+Erreurs : types et bornes (1 à 5 pour `probability` et `impact`, 1 à 25 pour les seuils), identifiants de scénario en double, `actors` absents de `cti/actors.yml`, `scope.assets` absents de l'inventaire, `scope.zones` absentes de `inventory/sites.yml`, `scope.asset_kinds` hors de l'énumération des types, seuils non strictement décroissants (un seuil omis prend sa valeur par défaut avant la comparaison), et **aucune probabilité calculable** (`probability` vide et aucun acteur lié). Avertissement : un type de `asset_kinds` qui ne correspond à aucun équipement. Les références ne sont contrôlées que si le fichier cible existe (son absence est déjà une erreur).
+
+### Calcul (module `secveille.site.risks`)
+
+- **Probabilité** : `probability` si elle est un entier de 1 à 5 (valeur imposée, elle prime), sinon la `likelihood` maximale des acteurs liés connus (valeur dérivée). Les deux sont conservées pour l'affichage.
+- **Impact** : `impact`.
+- **Risque** = probabilité x impact (1 à 25). **Niveau** : `critique` si risque >= `thresholds.critique`, sinon `eleve` si >= `thresholds.eleve`, sinon `moyen` si >= `thresholds.moyen`, sinon `faible` (défauts 15, 10 et 5). Des seuils incohérents, qui n'arrivent que si `validate` a été ignoré, font revenir aux défauts.
+- **Périmètre** : union sans doublon des équipements de `scope.assets`, des équipements dont le `kind` est dans `scope.asset_kinds` et des équipements ayant une interface dans une zone de `scope.zones`.
+- **Détections ouvertes** : détections de `findings.json` sur ces équipements dont le statut n'est ni `patched`, ni `accepted`, ni `not_applicable`, comptées par priorité, dont celles exploitées (KEV CISA ou ENISA). **Angles morts** : entrées de `blind_spots` sur ces équipements. Sans `findings.json`, ces compteurs sont signalés « non calculé » (vides dans le CSV).
+- Un scénario sans probabilité ou impact exploitable (cas hors `validate`) n'est pas placé dans la grille : il est listé à part et n'a pas de niveau.
+- Tri : risque décroissant, puis impact décroissant, puis identifiant.
+
+### Sorties
+
+- `site/matrice-risques.html` : répartition par niveau, grille 5 x 5 (probabilité de 5 en haut à 1 en bas, impact de 1 à 5), tableau des scénarios, détail par scénario (ancres `r-<id en minuscules>`), échelles et seuils.
+- `site/matrice-risques.csv` : une ligne par scénario, mêmes conventions que `findings.csv` (UTF-8 avec BOM, séparateur point-virgule, cellules neutralisées contre l'injection de formules). Colonnes : `id`, `name`, `description`, `status`, `owner`, `last_review`, `probability`, `probability_label`, `probability_origin` (`derivee` ou `imposee`), `probability_imposed`, `probability_derived`, `probability_note`, `impact`, `impact_label`, `impact_note`, `risk`, `level`, `actors`, `actors_draft`, `scope_assets`, `scope_asset_kinds`, `scope_zones`, `assets_in_scope`, `open_findings`, `open_critique`, `open_elevee`, `open_moyenne`, `open_faible`, `open_kev`, `blind_spots`, `techniques`, `existing_controls` (séparées par ` | `), `treatment`, `sources`.
