@@ -100,11 +100,10 @@ Seule une vulnérabilité **exploitée** (KEV), sur un équipement **joignable d
 
 ### 5.4 Quarantaine des nouvelles versions
 
-Une mise à jour qui ne corrige pas une vulnérabilité exploitée n'est pas appliquée le jour de sa sortie en production. On attend un **délai de quarantaine** pour laisser apparaître une régression, un retrait de version ou une compromission de la chaîne d'approvisionnement.
+La quarantaine ne concerne que les **mises à jour hors urgence**, c'est-à-dire sans enjeu de sécurité : pas de CVE élevée ni critique corrigée, par exemple une nouvelle version fonctionnelle ou un correctif mineur. On ne les applique pas le jour de leur sortie en production : on attend un **délai de quarantaine** pour laisser apparaître une régression, un retrait de version ou une compromission de la chaîne d'approvisionnement.
 
-- **Plus long pour l'OT et pour la production** que pour les postes IT ou un serveur pilote.
-- **Pas de quarantaine pour une vulnérabilité exploitée et joignable :** on applique la mesure compensatoire tout de suite et le correctif dès qu'il est éprouvé (section 5.3 pour l'OT).
-- **Durée par criticité :** fixée avec l'exploitation, puis inscrite dans `config/risk.yml` quand elle sera arrêtée.
+- **Aucune quarantaine pour un correctif de CVE élevée ou critique,** exploitée ou non : les délais de la section 5.1 s'appliquent (en OT, la fenêtre de la section 5.2). Le correctif reste testé sur un serveur pilote avant la production, mais on n'attend pas.
+- **Durée selon le domaine :** courte en IT, plus longue en OT et en production. Elle est fixée avec l'exploitation, puis inscrite dans `config/risk.yml`.
 - **Versions figées :** les images et paquets de la production sont épinglés sur une version précise ; on change cette version volontairement, pas à chaque reconstruction.
 
 ### 5.5 Scans actifs
