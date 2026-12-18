@@ -1,0 +1,139 @@
+# Politique de gestion des vulnérabilités HydraChems
+
+Version de travail du 18/12/2026, rédigée par le groupe veille avec l'aide d'une IA, à relire par la GRC et par l'exploitation. Les points marqués **À confirmer** sont des hypothèses, pas des décisions.
+
+Ce document dit qui fait quoi, dans quels délais et avec quelles règles, pour le domaine IT et le domaine OT, site par site. Il sert aussi de plan d'action : la section 7 donne les étapes pour passer du manuel à l'automatique. Il s'appuie sur l'outil `sec-veille` (détection et priorisation), qui n'applique aucun correctif.
+
+## 1. Objet et périmètre
+
+- **But :** repérer les vulnérabilités qui touchent nos équipements, décider quoi en faire et le tracer, sans mettre la production ni la sûreté en danger.
+- **Périmètre :** tous les équipements de `inventory/assets/` (Paris-1 et Normandy-4 à ce jour).
+- **Hors périmètre :** les équipements absents de l'inventaire. Le premier chantier est donc de le compléter (section 7, phase 0).
+
+## 2. Principes
+
+1. **Le risque se décide, il ne se subit pas.** Pour chaque détection : corriger, atténuer, ou accepter avec une justification et une date de revue.
+2. **La sûreté passe avant le correctif.** On n'applique jamais un patch sur un automate de sécurité ou un équipement de process hors de sa fenêtre planifiée, sauf procédure d'urgence validée (section 5.3).
+3. **L'outil propose, des personnes décident.** Les scores et les délais affichés sont des recommandations. Le suivi est tenu à la main dans `remediation/status.yml`.
+4. **Une vulnérabilité exploitée passe avant une vulnérabilité notée.** Une CVE du catalogue KEV (CISA ou ENISA) sur un équipement joignable est traitée avant une CVE à fort score mais sans exploitation connue.
+5. **Ce qui est inconnu est dit comme tel.** Une version non relevée, un correctif non confirmé, une analyse rédigée par IA : on l'écrit.
+
+## 3. Domaines et sites
+
+Le domaine d'un équipement vient de sa zone dans `inventory/sites.yml`.
+
+| Site | Zone | Domaine | Équipements (exemples) | Mode de correction |
+|---|---|---|---|---|
+| Paris-1 | Exchange, Security | IT | pare-feu cœur, DNS/proxy, SIEM, VM de veille | manuel au début, puis automatisé |
+| Paris-1 | Tertiary (Administration, Application) | IT | AD tertiaire, WSUS, bastions, ERP et base | manuel au début, puis automatisé |
+| Paris-1 | Tertiary, échange industriel | **Frontière IT/OT** | Data Historian | traité comme l'OT : manuel, avec l'accord de l'exploitation |
+| Paris-1 | Industrial 1 et 2 | OT | AD industriel, SCADA central, pare-feu industriel | manuel, fenêtre planifiée |
+| Normandy-4 | Process, Safety, Maintenance | OT | automates, IHM, switches, SCADA local, poste d'ingénierie | manuel, fenêtre planifiée |
+
+Règle de classement : un équipement dont la panne arrête le process, ou qui parle à un automate, est traité comme de l'OT, même s'il tourne sous Windows ou Linux.
+
+## 4. Rôles
+
+Les noms sont à renseigner, les rôles à confirmer. **À confirmer** avec la GRC.
+
+| Rôle | Responsabilité |
+|---|---|
+| Veille (nous) | maintenir l'outil, relire les détections, proposer priorités et délais |
+| Exploitation IT | appliquer les correctifs IT, tenir WSUS et les mises à jour des serveurs |
+| Exploitation OT et intégrateur | décider de la fenêtre, tester, appliquer sur l'OT, fournir les versions des automates |
+| RSSI ou GRC | accepter les risques, valider cette politique, arbitrer les urgences |
+| Audit | contrôler que les relevés sont à jour et que les décisions sont tracées |
+
+## 5. Règles par domaine
+
+### 5.1 IT (Paris-1)
+
+Phase de démarrage : **manuel.** Un responsable applique les correctifs après décision, par exemple `apt upgrade` sur les Debian et WSUS sur les Windows. Chaque action est notée dans `remediation/status.yml`.
+
+Délais cibles recommandés, repris de `config/risk.yml` :
+
+| Niveau de priorité | Délai cible | Remarque |
+|---|---|---|
+| Critique | 7 jours | exploitée et joignable : sous 72 h si possible **À confirmer** |
+| Élevée | 30 jours | |
+| Moyenne | 90 jours | prochain cycle de correctifs |
+| Faible | suivi | revue trimestrielle |
+
+Test avant production : un serveur pilote d'abord, puis le reste, avec une sauvegarde ou un instantané de la machine virtuelle avant l'intervention.
+
+### 5.2 OT (Paris-1 industriel, Normandy-4)
+
+Mode : **manuel, une fenêtre planifiée par an** (arrêt annuel). **À confirmer** avec l'exploitation, car c'est une hypothèse du groupe.
+
+- **Pas de délai cible en jours** pour l'OT : l'outil affiche « fenêtre de maintenance planifiée » et non un nombre de jours. Un correctif OT se pose pendant la fenêtre, pas dans un délai de 7 ou 30 jours.
+- **Entre deux fenêtres, la réponse est la mesure compensatoire :** filtrage par le pare-feu, coupure d'un accès distant, restriction des comptes, surveillance renforcée, retrait d'un équipement d'Internet.
+- **Avant la fenêtre :** préparer la liste des correctifs, vérifier leur compatibilité avec l'éditeur ou l'intégrateur, les tester sur une maquette ou un équipement de rechange, prévoir la sauvegarde des programmes et un retour arrière.
+- **Après la fenêtre :** vérifier le fonctionnement, relever les nouvelles versions dans l'inventaire, clore les entrées de suivi.
+- **Automate de sécurité (safety) :** aucun correctif ni interrogation active hors fenêtre, validation de la sûreté obligatoire.
+
+### 5.3 Urgence hors fenêtre (OT)
+
+Seule une vulnérabilité **exploitée** (KEV), sur un équipement **joignable depuis une zone moins fiable**, sans mesure compensatoire suffisante, peut déclencher une intervention hors fenêtre. Elle exige l'accord de l'exploitation OT et du RSSI, un plan de retour arrière, et elle est tracée avec sa justification.
+
+## 6. Décider quoi faire d'une détection
+
+Pour chaque détection, répondre dans cet ordre :
+
+1. **L'équipement est-il bien concerné ?** Version relevée ? Les correctifs Debian rétroportés peuvent rendre une CVE sans objet : à vérifier avant de s'inquiéter.
+2. **La vulnérabilité est-elle exploitée ?** Présente dans le KEV de la CISA ou de l'ENISA ? Un acteur de la CTI l'utilise-t-il ?
+3. **L'équipement est-il joignable ?** Depuis Internet, depuis une autre zone, depuis un prestataire.
+4. **Peut-on corriger ?** On utilise un état de correctif :
+
+| État | Sens | Réponse type |
+|---|---|---|
+| Correctif disponible | l'éditeur a publié une version corrigée | planifier le patch (IT : délai, OT : fenêtre) |
+| Contournement seulement | l'éditeur propose une atténuation | appliquer la mesure, suivre le correctif |
+| Pas de correctif prévu | produit en fin de vie ou abandonné | mesure compensatoire, plan de remplacement du matériel |
+| Pas de correctif pour l'instant | l'éditeur n'a rien publié | mesure compensatoire, surveiller l'avis |
+| Inconnu | aucune information | demander à l'éditeur, noter la date de la demande |
+
+Ces états existent déjà partiellement dans les avis CISA ICS (CSAF). L'outil ne les affiche pas encore sous forme de filtre : c'est une évolution prévue (section 7, phase 1).
+
+5. **Décider :** corriger, atténuer, accepter. Une acceptation de risque porte un nom, une raison et une date de revue.
+
+Le suivi utilise les statuts de l'outil : `open`, `planned`, `mitigated`, `patched`, `accepted`, `not_applicable`.
+
+## 7. Plan d'action
+
+Les échéances sont à fixer avec la GRC. Elles sont exprimées par phases pour ne pas inventer de dates.
+
+| Phase | Contenu | Livrable | Responsable |
+|---|---|---|---|
+| 0. Socle | compléter l'inventaire : versions des automates, IHM, switches, révisions Windows (`winver`), logiciel du SCADA, ERP, historian | inventaire à jour | veille, Audit, intégrateur |
+| 1. Lecture des détections | filtres par site et par domaine IT ou OT (déjà en place), ajout d'un filtre « correctif disponible ou non », colonne « prochaine fenêtre » | page détections enrichie | veille |
+| 2. IT manuel | premier cycle de correctifs sur les serveurs IT, suivi dans `remediation/status.yml`, revue hebdomadaire des détections critiques | premier cycle documenté | exploitation IT |
+| 3. OT planifié | fixer la date de la fenêtre annuelle, préparer la liste de correctifs et les mesures compensatoires entre deux fenêtres | calendrier de la fenêtre | exploitation OT, RSSI |
+| 4. IT automatisé | WSUS avec approbation planifiée pour les Windows, mises à jour de sécurité automatiques pour les Debian, avec anneaux de test | correctifs IT planifiés | exploitation IT |
+| 5. Supervision | envoi des journaux de l'outil et des traces de correctifs vers le SIEM (`sec-se01`), alertes sur une CVE exploitée nouvelle | tableau de bord SIEM | veille, sécurité |
+
+L'automatisation ne concerne **que l'IT**. L'OT reste manuel : l'automatiser n'est pas envisagé.
+
+## 8. Indicateurs
+
+- Nombre de détections ouvertes par site, par domaine et par niveau de priorité.
+- Détections exploitées (KEV) ouvertes, avec leur âge.
+- Part des détections dans le délai cible (IT) et part traitée à la dernière fenêtre (OT).
+- Part des composants dont la version est inconnue (angles morts).
+- Nombre d'acceptations de risque et leur date de revue.
+
+## 9. Usage de l'IA
+
+L'IA peut aider à analyser et à rédiger des notes sur les vulnérabilités qui ressortent, mais :
+
+- les textes rédigés avec l'IA sont signalés comme tels (cette politique l'est) ;
+- une personne les relit avant toute décision ou tout envoi ;
+- l'IA ne reçoit ni mot de passe, ni jeton, ni donnée de l'inventaire qui n'a pas à sortir ;
+- elle ne décide ni ne corrige rien : les décisions restent aux rôles de la section 4.
+
+## 10. Points à confirmer
+
+- Une seule fenêtre annuelle pour l'OT : valable pour Paris-1 industriel et pour Normandy-4 ? Existe-t-il une fenêtre intermédiaire pour une urgence ?
+- Délais IT exacts demandés par la GRC (7, 30, 90 jours sont ceux de l'outil).
+- Statut du Data Historian : IT ou OT.
+- Qui accepte un risque, et jusqu'à quelle gravité ?
+- Fréquence de revue de cette politique.
