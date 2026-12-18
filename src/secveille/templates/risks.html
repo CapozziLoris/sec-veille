@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "_macros.html" import findings_table, risk_badge, tech_list %}
 {% set r = m.risks %}
+{% set no_js = true %}
 {% block content %}
 <h1>Matrice des risques</h1>
 {% if not r.present %}
@@ -151,7 +152,7 @@
     <p>Les détections ne sont pas disponibles : lancer <code>secveille analyze</code>.</p>
 {% elif sc.n_open %}
     <p>{% for p in ['critique', 'elevee', 'moyenne', 'faible'] %}{{ sc.open_by_prio[p] }} {{ p|prio|lower }}{% if not loop.last %}, {% endif %}{% endfor %} ; dont {{ sc.n_kev }} exploitée(s) (KEV). Sont ouvertes les détections dont le statut n'est ni corrigé, ni risque accepté, ni non applicable.</p>
-    {{ findings_table(sc.open_findings[:r.shown_findings], rel, 'risk-findings-' ~ sc.anchor, 'Détections ouvertes du scénario ' ~ sc.id ~ (' (les ' ~ r.shown_findings ~ ' premières par score)' if sc.n_open > r.shown_findings else ''), ['asset']) }}
+    {{ findings_table(sc.open_findings[:r.shown_findings], rel, 'risk-findings-' ~ sc.anchor, 'Détections ouvertes du scénario ' ~ sc.id ~ (' (les ' ~ r.shown_findings ~ ' premières par score)' if sc.n_open > r.shown_findings else ''), ['asset'], false) }}
     <p><a href="{{ rel }}detections.html{% if sc.n_assets == 1 %}?q={{ sc.assets[0].id|urlencode }}{% endif %}">Voir la page des détections</a>{% if sc.n_assets > 1 %} (filtrer par équipement, site ou zone){% endif %}.</p>
 {% else %}
     <p>Aucune détection ouverte sur les équipements de ce périmètre{% if sc.n_assets == 0 %} (le périmètre ne correspond à aucun équipement){% endif %}.</p>

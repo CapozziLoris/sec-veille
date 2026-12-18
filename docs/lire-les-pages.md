@@ -32,7 +32,8 @@ Une détection est un couple (vulnérabilité, composant d'un équipement). Sa f
 
 | Page | Contenu |
 |---|---|
-| Détections | tableau filtrable par priorité, site, zone, statut, acteur ; export `findings.csv` |
+| Détections | tableau filtrable par priorité, site, zone, statut, acteur, paginé (50 lignes par page) ; export `findings.csv` |
+| Équipements | liste paginée (50 par page), avec recherche, filtre IT/OT et filtre par site |
 | Équipement | composants, détections, angles morts d'un équipement |
 | Sites et zones | l'inventaire vu par site et par zone |
 | Acteurs | les acteurs, leur statut (brouillon ou validé), leur vraisemblance, leurs techniques MITRE ATT&CK, leurs sources citées (liens cliquables), leur dernière revue et les détections qu'ils visent ; un bloc rappelle comment la vraisemblance est évaluée ; un encadré repliable « Typologie des sources de risque (EBIOS RM) » donne les huit types d'acteur avec leur définition, et la fiche d'un acteur rappelle la définition de son type ; export `acteurs.csv`. Voir ci-dessous |
@@ -42,6 +43,18 @@ Une détection est un couple (vulnérabilité, composant d'un équipement). Sa f
 | Sources | état de chaque source : dernier succès, âge, nombre d'enregistrements, erreur éventuelle |
 | Paramètres de risque | les poids et seuils en vigueur |
 | Aide | liens vers cette documentation |
+
+### La pagination des tableaux
+
+Les tableaux de détections (page Détections, fiches équipement, site et acteur, accueil) et la liste des équipements affichent **50 lignes par page**. Sous le tableau, une barre donne :
+
+- le sélecteur « Éléments par page » (25, 50, 100, 200 ou Tout) ;
+- les boutons Première, Précédente, Suivante, Dernière ;
+- la position, par exemple « Page 2 sur 14, 51 à 100 sur 690 ».
+
+Sur la page Détections et la liste des équipements, la pagination ne compte que les lignes qui correspondent aux filtres, et le compteur au-dessus dit « N détection(s) correspondent aux filtres, sur M ». Changer un filtre, la recherche, le tri ou la taille de page ramène à la page 1 ; le tri porte sur toutes les lignes, pas seulement la page affichée. Un tableau de 25 lignes ou moins n'a pas de barre.
+
+Le choix du nombre d'éléments par page est mémorisé dans le navigateur (clé `secveille.pageSize` du stockage local) et vaut pour tous les tableaux. On peut aussi le forcer dans l'adresse : `detections.html?per=100` (valeurs 25, 50, 100, 200 ou `all`) et `detections.html?page=3`, en combinaison avec les filtres (`?priority=critique&per=25&page=2`). Sans JavaScript, **toutes les lignes restent affichées** (sans filtre, tri ni pagination), et les exports CSV sont toujours complets.
 
 ## 5. La matrice des risques
 

@@ -191,6 +191,14 @@ input[type="search"], select, button { font: inherit; padding: 0.3rem 0.5rem; bo
 button { cursor: pointer; }
 #f-count { flex-basis: 100%; margin: 0; }
 
+.pager { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: end; padding: 0.5rem 0.75rem; border: 1px solid var(--border); background: var(--surface); margin: 0.6rem 0; }
+.pager-size { flex-direction: row; align-items: center; gap: 0.5rem; }
+.pager-buttons { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.pager button[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+.pager button:focus-visible, .pager select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.pager-info { margin: 0; flex: 1 1 14rem; }
+@media (max-width: 40rem) { .pager { flex-direction: column; align-items: stretch; } .pager-buttons button { flex: 1 1 auto; } }
+
 .toc { background: var(--surface); border: 1px solid var(--border); padding: 0.4rem 0.9rem; margin: 1rem 0; }
 .toc p { margin: 0.2rem 0; }
 .toc ul { margin: 0.2rem 0; padding-left: 1.2rem; columns: 2; }
@@ -200,7 +208,7 @@ button { cursor: pointer; }
 
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
 @media print {
-  .site-header nav, .filters, .skip { display: none; }
+  .site-header nav, .filters, .pager, .skip { display: none; }
   body { background: #fff; color: #000; }
   .table-wrap { overflow: visible; border: 0; }
   /* Matrice des risques : couleurs conservées si le navigateur le permet, bordures et texte du niveau sinon. */

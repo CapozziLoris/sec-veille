@@ -75,9 +75,6 @@
 </form>
 
 {{ findings_table(m.findings, rel, 'det-table', 'Détections (' ~ m.findings|length ~ ')', ['asset', 'site']) }}
-<p class="muted">Sans JavaScript, le tableau complet reste lisible mais non filtrable. <a href="{{ rel }}findings.csv">Exporter en CSV</a> (séparateur point-virgule, ouvrable dans un tableur).</p>
+<p class="muted">Sans JavaScript, le tableau complet reste lisible, sans filtre, tri ni pagination (50 lignes par page avec JavaScript). <a href="{{ rel }}findings.csv">Exporter en CSV</a> (séparateur point-virgule, ouvrable dans un tableur).</p>
 {% endif %}
-{% endblock %}
-{% block scripts %}
-<script src="{{ rel }}static/app.js" defer></script>
 {% endblock %}

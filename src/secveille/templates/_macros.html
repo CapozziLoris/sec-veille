@@ -49,9 +49,9 @@
 {% endmacro %}
 
 {# Tableau de détections. cols : liste de colonnes facultatives ('asset', 'site'). #}
-{% macro findings_table(rows, rel, table_id, caption, cols=['asset']) %}
+{% macro findings_table(rows, rel, table_id, caption, cols=['asset'], paginate=true) %}
 <div class="table-wrap" tabindex="0" role="region" aria-label="{{ caption }}">
-<table id="{{ table_id }}" class="data">
+<table id="{{ table_id }}" class="data"{% if paginate %} data-paginate="50"{% endif %}>
   <caption>{{ caption }}</caption>
   <thead>
     <tr>

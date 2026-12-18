@@ -41,6 +41,9 @@
   {% if m.generated_at %}Détections calculées le {{ m.generated_at }}.{% endif %}
   L'outil n'applique aucun correctif : la remédiation reste manuelle. <a href="{{ rel }}findings.csv">Exporter les détections (CSV)</a>.</p>
 </footer>
+{% if no_js is not defined %}
+<script src="{{ rel }}static/app.js" defer></script>
+{% endif %}
 {% block scripts %}{% endblock %}
 </body>
 </html>
