@@ -2,13 +2,13 @@
 
 Version de travail du 18/12/2026, rédigée par le groupe veille.
 
-Ce document dit qui fait quoi, dans quels délais et avec quelles règles, pour le domaine IT et le domaine OT, site par site. Il sert aussi de plan d'action : la section 7 donne les étapes pour passer du manuel à l'automatique. Il s'appuie sur l'outil `sec-veille` (détection et priorisation), qui n'applique aucun correctif.
+Ce document dit qui fait quoi, dans quels délais et avec quelles règles, pour le domaine IT et le domaine OT, site par site. Le plan d'action, avec le programme de CTI, est dans un document à part (section 7). Il s'appuie sur l'outil `sec-veille` (détection et priorisation), qui n'applique aucun correctif.
 
 ## 1. Objet et périmètre
 
 - **But :** repérer les vulnérabilités qui touchent nos équipements, décider quoi en faire et le tracer, sans mettre la production ni la sûreté en danger.
 - **Périmètre :** tous les équipements de `inventory/assets/` (Paris-1 et Normandy-4 à ce jour).
-- **Hors périmètre :** les équipements absents de l'inventaire. Le premier chantier est donc de le compléter (section 7, phase 0).
+- **Hors périmètre :** les équipements absents de l'inventaire. Le premier chantier est donc de le compléter (voir le plan d'action).
 
 ## 2. Principes
 
@@ -142,7 +142,7 @@ Pour chaque détection, répondre dans cet ordre :
 | Pas de correctif pour l'instant | l'éditeur n'a rien publié | mesure compensatoire, surveiller l'avis |
 | Inconnu | aucune information | demander à l'éditeur, noter la date de la demande |
 
-Ces états existent déjà partiellement dans les avis CISA ICS (CSAF). L'outil ne les affiche pas encore sous forme de filtre : c'est une évolution prévue (section 7, phase 1).
+Ces états existent déjà partiellement dans les avis CISA ICS (CSAF). L'outil ne les affiche pas encore sous forme de filtre : c'est une évolution prévue (voir le plan d'action).
 
 5. **Décider :** corriger, atténuer, tolérer ou accepter. Une **tolérance** est temporaire : elle exige un plan d'action daté (par exemple un remplacement) et des mesures compensatoires, et on la suit en `planned`. Une **acceptation** est une décision de la direction, conseillée par la GRC : elle porte un nom, une raison et une date de revue. Un composant hors support n'est jamais accepté.
 
@@ -150,54 +150,14 @@ Le suivi utilise les statuts de l'outil : `open`, `planned`, `mitigated`, `patch
 
 ## 7. Plan d'action
 
-### Les 72 premières heures
+Le plan d'action est dans un document à part : [plan d'action](plan-action.md). Il réunit ce plan de gestion des vulnérabilités et le programme de CTI proactive du groupe CTI, avec un calendrier commun, le budget, la gouvernance et les risques du plan.
 
-Avant de dérouler les phases, on commence par ces actions. Elles ne demandent aucun patch OT.
+L'essentiel pour cette politique, détaillé dans [gestion des vulnérabilités et des correctifs](plan-action-vulnerabilites.md) :
 
-| Délai | Action | Responsable |
-|---|---|---|
-| 24 h | désigner un référent IT et un référent OT, et confier l'arbitrage à la direction ; geler tout patch OT non urgent ; sauvegarder configurations et programmes avant toute action | direction, exploitation |
-| 24 h | **aucun scan actif en OT** ; on s'en tient aux relevés passifs et aux données déjà reçues | veille |
-| 48 h | vérifier ce qui est joignable depuis Internet, le tertiaire et les prestataires, et fermer ce qui n'a pas à l'être | exploitation IT, réseau |
-| 48 h | vulnérabilités exploitées (KEV) sur les équipements IT joignables : par exemple le service WSUS (CVE-2025-59287) sur `ter-up01` si le rôle est actif, et l'interface Webmin de `dns01-p1` (port 10000) à restreindre | exploitation IT |
-| 48 h | poste d'ingénierie de Normandy-4 sous Windows 7 : isoler (pas d'accès à Internet, accès seulement depuis le bastion, ports USB contrôlés) et lancer son remplacement ; le risque est toléré tant que ce plan existe | exploitation OT |
-| 72 h | relever la révision de chaque Windows (`winver`), revoir les détections critiques et exploitées, et inscrire une décision pour chacune dans `remediation/status.yml` (`planned`, `mitigated` ou, pour la direction, `accepted`) | veille, exploitation |
-
-### Ressource dédiée
-
-**Il n'y a pas d'équipe cyber dédiée aujourd'hui.** Sans une personne dédiée à la gestion des vulnérabilités et des correctifs, les délais de la section 5.1 seront très difficiles à tenir : revue quotidienne des vulnérabilités exploitées, qualification des détections, relevés d'inventaire, suivi des décisions, coordination entre l'exploitation IT, l'exploitation OT et l'intégrateur.
-
-- **Action :** recruter, ou affecter à temps plein, un responsable des vulnérabilités et des correctifs (*vulnerability and patch manager*). La direction décide.
-- **En attendant :** un référent IT et un référent OT désignés, avec un temps dédié et un remplaçant, pour que la revue des vulnérabilités exploitées ne s'arrête jamais.
-- **Sans ce poste :** les délais IT sont des objectifs non garantis, et la fenêtre OT n'est pas préparée à l'avance.
-
-Les phases suivantes sont ordonnées mais sans dates : les échéances sont décidées par la direction, sur conseil de la GRC.
-
-| Phase | Contenu | Livrable | Responsable |
-|---|---|---|---|
-| 0. Socle | compléter l'inventaire : versions des automates, IHM, switches, révisions Windows (`winver`), logiciel du SCADA, ERP, historian | inventaire à jour | veille, Audit, intégrateur |
-| 1. Lecture des détections | filtres par site et par domaine IT ou OT (déjà en place), ajout d'un filtre « correctif disponible ou non », colonne « prochaine fenêtre » | page détections enrichie | veille |
-| 2. IT manuel | premier cycle de correctifs sur les serveurs IT, suivi dans `remediation/status.yml`, revue hebdomadaire des détections critiques | premier cycle documenté | exploitation IT |
-| 3. OT planifié | fixer la date de la fenêtre annuelle, préparer la liste de correctifs et les mesures compensatoires entre deux fenêtres ; revue de la politique à la même date | calendrier de la fenêtre | exploitation OT, direction |
-| 4. IT automatisé | solution de gestion centralisée des correctifs (section 5.1) avec WSUS pour les Windows, mises à jour de sécurité automatiques pour les Debian, avec anneaux de test | correctifs IT planifiés | exploitation IT |
-| 5. Supervision | envoi des journaux de l'outil et des traces de correctifs vers le SIEM (`sec-se01`), alertes sur une CVE exploitée nouvelle | tableau de bord SIEM | veille, sécurité |
-| 6. Sensibilisation et formation | voir la section 7.1 | supports et sessions | GRC, exploitation |
-| 7. IA assistée | première année : analyse assistée de chaque détection, confirmation humaine, conservation des analyses ; bilan puis cadrage plus poussé (section 9) | bilan à un an | responsable des vulnérabilités, GRC |
-| 8. Fin de vie | inventorier les dates de fin de support, plan de migration des OS et logiciels dépréciés, durée de vie des automates (section 5.6) | tableau de fin de vie | veille, exploitation |
-
-L'automatisation ne concerne **que l'IT**. L'OT reste manuel : l'automatiser n'est pas envisagé.
-
-### 7.1 Sensibilisation et formation
-
-Une politique de correctifs ne tient que si les personnes suivent. Ces actions peuvent aussi vivre dans un plan de sensibilisation à part.
-
-| Public | Message ou formation |
-|---|---|
-| Collaborateurs avec un poste Windows | éteindre ou verrouiller le poste en fin de journée selon la consigne, pour que les mises à jour s'appliquent la nuit ; ne pas repousser les redémarrages demandés |
-| Équipes qui installent leurs outils (R&D si elle existe dans le périmètre, ingénierie) | utiliser un gestionnaire de paquets (par exemple `winget`) pour tenir leurs logiciels à jour plutôt que des installateurs téléchargés à la main |
-| Équipes techniques IT et OT | ne pas mettre `latest` partout, figer des versions, respecter la quarantaine de la section 5.4, notamment en production et côté OT |
-| Exploitation OT et intégrateur | préparer une fenêtre : sauvegardes, retour arrière, liste de correctifs, mesures compensatoires entre deux fenêtres |
-| Équipe veille et relecteurs | lire une détection (pertinence, exploitation, joignabilité) et relire un texte rédigé par une IA |
+- **72 premières heures :** désigner les référents, geler les patchs OT non urgents, interdire le scan actif en OT, fermer les expositions inutiles, traiter les vulnérabilités exploitées des équipements IT joignables, isoler le poste Windows 7 de Normandy-4 et lancer son remplacement, relever les révisions Windows.
+- **Ressource dédiée :** il n'y a pas d'équipe cyber dédiée. Sans un responsable des vulnérabilités et des correctifs, les délais de la section 5.1 seront très difficiles à tenir. La direction décide du poste.
+- **Calendrier :** inventaire complété, premier cycle IT manuel, date de la fenêtre OT, puis correction IT automatisée, supervision dans le SIEM, plan de fin de vie, sensibilisation et IA assistée.
+- **Automatisation :** uniquement pour l'IT. L'OT reste manuel.
 
 ## 8. Indicateurs
 
