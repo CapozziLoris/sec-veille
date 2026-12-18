@@ -12,7 +12,7 @@ Chaque phase a des critères de sortie : on ne passe à la suivante que si la pr
 
 | Phase | Durée | Moyens | Critères de sortie |
 |---|---|---|---|
-| 1. Manuelle | M0 à M5 | le responsable des vulnérabilités et des correctifs, pour environ la moitié de son temps ; outils gratuits ou presque ; `sec-veille` | PIR validées ; cadre juridique validé et charte signée ; au moins 100 sources qualifiées et cotées ; 12 bulletins diffusés avec retours ; temps passé mesuré par type de tâche |
+| 1. Manuelle | M0 à M5 | le responsable des vulnérabilités et des correctifs (au minimum à mi-temps sur les vulnérabilités), pour le reste de son temps ; outils gratuits ou presque ; `sec-veille` | PIR validées ; cadre juridique validé et charte signée ; au moins 100 sources qualifiées et cotées ; 12 bulletins diffusés avec retours ; temps passé mesuré par type de tâche |
 | 2. Automatisée | M5 à M13 | un analyste CTI à temps plein en plus ; plateforme CTI (OpenCTI ou MISP) intégrée à `sec-veille` ; collecte automatique | 80 % de la collecte automatisée ; détection d'une faille exploitée sur l'inventaire sous 24 h ; au moins un cas où la CTI a déclenché une action ; besoins non couverts identifiés |
 | 3. Équipe dédiée | M12 à M36 | 3 à 4 analystes ; matériel et réseau isolés ; comptes de légende ; fournisseur d'accès au dark web | pas de sortie : régime de croisière, avec un premier audit du programme (juridique, OPSEC, efficacité) entre M24 et M36 |
 
@@ -24,7 +24,7 @@ Les coûts par poste de chaque phase sont donnés dans les sections ci-dessous. 
 
 ### Organisation
 
-- **Le responsable des vulnérabilités et des correctifs** (poste dédié à créer, voir [plan-action-vulnerabilites.md](plan-action-vulnerabilites.md)) consacre environ la moitié de son temps à la CTI, en plus de la veille de vulnérabilités. Le programme d'origine prévoyait un analyste à mi-temps pris sur le SOC ou le groupe veille ; nous n'avons pas d'équipe cyber dédiée. Ses productions sont relues par la GRC, qui conseille la direction.
+- **Le responsable des vulnérabilités et des correctifs** (poste dédié à créer, voir [plan-action-vulnerabilites.md](plan-action-vulnerabilites.md)) consacre à la CTI le temps qui reste après la gestion des vulnérabilités et des correctifs, environ la moitié (le minimum pour les vulnérabilités est un mi-temps). Le programme d'origine prévoyait un analyste à mi-temps pris sur le SOC ou le groupe veille ; nous n'avons pas d'équipe cyber dédiée. Ses productions sont relues par la GRC, qui conseille la direction.
 - **Rituel quotidien (1 h) :** avis officiels, KEV, flux RSS, listes de réseaux sociaux, agrégateurs de rançongiciels.
 - **Rituel hebdomadaire (2 h) :** rapports CTI, revue de presse des sites, mise à jour du suivi.
 - **Point mensuel** avec la GRC et un représentant de la sûreté des sites. La direction reçoit le compte rendu.
@@ -68,7 +68,7 @@ Critères de sortie :
 
 **But :** que les machines collectent, trient et dédoublonnent, pour que l'analyste passe son temps à analyser.
 
-**Équipe :** un analyste CTI à temps plein s'ajoute au responsable des vulnérabilités et des correctifs, qui garde la gestion des vulnérabilités. Autre option, que la direction peut retenir : le poste évolue vers la CTI à temps plein, à condition que la gestion des vulnérabilités soit reprise par une autre personne. Sans cela, les délais de la [politique](politique-gestion-vulnerabilites.md) ne sont plus tenus.
+**Équipe :** un analyste CTI dédié à temps plein, nécessaire pour le niveau avancé, s'ajoute au responsable des vulnérabilités et des correctifs, qui garde la gestion des vulnérabilités. Autre option, que la direction peut retenir : le poste évolue vers la CTI à temps plein, à condition que la gestion des vulnérabilités soit reprise par une autre personne. Sans cela, les délais de la [politique](politique-gestion-vulnerabilites.md) ne sont plus tenus.
 
 ### Plateforme
 

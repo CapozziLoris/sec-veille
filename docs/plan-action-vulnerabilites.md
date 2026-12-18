@@ -21,8 +21,8 @@ Avant tout le reste, on commence par ces actions. Elles ne demandent aucun patch
 
 **Il n'y a pas d'équipe cyber dédiée aujourd'hui.** Sans une personne dédiée à la gestion des vulnérabilités et des correctifs, les délais de la section 5.1 de la politique seront très difficiles à tenir : revue quotidienne des vulnérabilités exploitées, qualification des détections, relevés d'inventaire, suivi des décisions, coordination entre l'exploitation IT, l'exploitation OT et l'intégrateur.
 
-- **Action :** recruter, ou affecter à temps plein, un responsable des vulnérabilités et des correctifs (*vulnerability and patch manager*). La direction décide.
-- **Première ressource du programme CTI :** ce poste est aussi la ressource de la phase 1 de la CTI. Il consacre environ la moitié de son temps à la CTI (voir [phases de la CTI](plan-action-cti-phases.md)). Un analyste CTI à temps plein s'y ajoute en phase 2.
+- **Action :** recruter, ou affecter, un responsable des vulnérabilités et des correctifs (*vulnerability and patch manager*). **Le minimum est un mi-temps** dédié à ce sujet ; un temps plein est préférable. La direction décide.
+- **Première ressource du programme CTI :** ce poste est aussi la ressource de la phase 1 de la CTI : le temps qui reste après les vulnérabilités, environ la moitié, va à la CTI (voir [phases de la CTI](plan-action-cti-phases.md)). **Le niveau avancé de la CTI (phases 2 et 3) exige un analyste CTI dédié**, qui s'ajoute à ce poste.
 - **En attendant :** un référent IT et un référent OT désignés, avec un temps dédié et un remplaçant, pour que la revue des vulnérabilités exploitées ne s'arrête jamais.
 - **Sans ce poste :** les délais IT sont des objectifs non garantis, et la fenêtre OT n'est pas préparée à l'avance.
 

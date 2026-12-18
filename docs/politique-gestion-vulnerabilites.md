@@ -155,7 +155,7 @@ Le plan d'action est dans un document à part : [plan d'action](plan-action.md).
 L'essentiel pour cette politique, détaillé dans [gestion des vulnérabilités et des correctifs](plan-action-vulnerabilites.md) :
 
 - **72 premières heures :** désigner les référents, geler les patchs OT non urgents, interdire le scan actif en OT, fermer les expositions inutiles, traiter les vulnérabilités exploitées des équipements IT joignables, isoler le poste Windows 7 de Normandy-4 et lancer son remplacement, relever les révisions Windows.
-- **Ressource dédiée :** il n'y a pas d'équipe cyber dédiée. Sans un responsable des vulnérabilités et des correctifs, les délais de la section 5.1 seront très difficiles à tenir. La direction décide du poste.
+- **Ressource dédiée :** il n'y a pas d'équipe cyber dédiée. Sans un responsable des vulnérabilités et des correctifs, au minimum à mi-temps, les délais de la section 5.1 seront très difficiles à tenir. Le niveau avancé de la CTI exige en plus un analyste CTI dédié. La direction décide des postes.
 - **Calendrier :** inventaire complété, premier cycle IT manuel, date de la fenêtre OT, puis correction IT automatisée, supervision dans le SIEM, plan de fin de vie, sensibilisation et IA assistée.
 - **Automatisation :** uniquement pour l'IT. L'OT reste manuel.
 

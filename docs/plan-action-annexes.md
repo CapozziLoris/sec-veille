@@ -50,7 +50,7 @@ Le programme du groupe CTI suppose un RSSI et un SOC. Notre contexte n'a ni l'un
 |---|---|
 | RSSI | Direction, conseillée par la GRC. Elle valide les PIR, le cadre juridique et la charte, et porte le risque. |
 | SOC | Supervision (SOC interne ou prestataire, selon la décision de la direction). |
-| Analyste de la phase 1, issu du SOC ou du groupe veille | Responsable des vulnérabilités et des correctifs (poste dédié à créer), qui consacre environ la moitié de son temps à la CTI. Tant que le poste n'existe pas, le groupe veille et les référents IT et OT assurent l'intérim. |
+| Analyste de la phase 1, issu du SOC ou du groupe veille | Responsable des vulnérabilités et des correctifs (poste dédié à créer), qui consacre à la CTI le temps restant après les vulnérabilités (au minimum un mi-temps pour les vulnérabilités). Tant que le poste n'existe pas, le groupe veille et les référents IT et OT assurent l'intérim. |
 | Direction (revue annuelle du programme) | Direction, conseillée par la GRC. |
 | DPO | DPO (inchangé). |
 | Direction juridique | Direction juridique (inchangé). |

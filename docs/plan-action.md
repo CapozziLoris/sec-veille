@@ -23,12 +23,12 @@ HydraChems fait aujourd'hui de la **veille réactive** : l'outil `sec-veille` ra
 1. **Tenir la gestion des vulnérabilités et des correctifs** selon la politique : délais de 24 h et 72 h en IT, fenêtre annuelle en OT, objectif zéro équipement hors support.
 2. **Passer à une CTI proactive** : chercher la menace avant qu'elle touche l'entreprise, y compris la menace physique contre les sites.
 
-Les deux partagent une même ressource de départ, le responsable des vulnérabilités et des correctifs, une même plateforme et une même chaîne d'alertes vers le SIEM.
+Les deux partagent une même ressource de départ (au minimum un mi-temps pour les vulnérabilités et les correctifs ; un analyste CTI dédié devient nécessaire dès le niveau avancé), le responsable des vulnérabilités et des correctifs, une même plateforme et une même chaîne d'alertes vers le SIEM.
 
 | Phase | Durée | Moyens | Ordre de grandeur hors salaires |
 |---|---|---|---|
-| 1. Manuel | M0 à M5 | responsable des vulnérabilités et des correctifs (poste dédié), dont environ la moitié sur la CTI ; outils gratuits ; `sec-veille` | moins de 5 k€ |
-| 2. Automatisé | M5 à M13 | un analyste CTI à temps plein s'ajoute ; plateforme CTI (OpenCTI ou MISP) ; collecte automatique ; solution de gestion centralisée des correctifs en IT | 15 à 30 k€ par an |
+| 1. Manuel | M0 à M5 | responsable des vulnérabilités et des correctifs (poste dédié, au minimum à mi-temps), le reste de son temps sur la CTI ; outils gratuits ; `sec-veille` | moins de 5 k€ |
+| 2. Automatisé | M5 à M13 | un analyste CTI dédié à temps plein s'ajoute (nécessaire pour le niveau avancé) ; plateforme CTI (OpenCTI ou MISP) ; collecte automatique ; solution de gestion centralisée des correctifs en IT | 15 à 30 k€ par an |
 | 3. Équipe dédiée | M12 à M36 | 3 à 4 analystes ; matériel et réseau isolés ; comptes de légende ; fournisseur d'accès au dark web | 320 à 450 k€ par an, salaires compris |
 
 `M0` est la date où la direction valide la politique et ce plan. Chaque phase a des critères de sortie : on ne passe à la suivante que si la précédente produit un résultat mesuré.
