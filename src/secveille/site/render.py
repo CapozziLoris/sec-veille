@@ -7,6 +7,7 @@ from typing import Any
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, Undefined
 
+from .cti import fr_date
 from .explain import DOMAIN_LABELS, fmt
 
 TEMPLATES_DIR = Path(__file__).resolve().parent.parent / "templates"
@@ -113,6 +114,7 @@ def make_env() -> Environment:
         "atype": _lookup(ACTOR_TYPE_LABELS), "atype_def": _lookup(ACTOR_TYPE_DEFINITIONS), "vector": _lookup(VECTOR_LABELS),
         "astatus": _lookup(ACTOR_STATUS_LABELS), "domain": _lookup(DOMAIN_LABELS),
         "sstate": _lookup(SOURCE_STATE_LABELS), "num": fmt, "dash": dash, "tri": tri, "safe_url": safe_url,
+        "frdate": fr_date,
     })
     env.globals["actor_types"] = ACTOR_TYPES
     return env

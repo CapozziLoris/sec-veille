@@ -1,40 +1,487 @@
 # Catalogue des techniques MITRE ATT&CK for ICS utilisées par les acteurs (cti/actors.yml) et les scénarios
-# (cti/risques.yml). Noms et tactiques relevés sur attack.mitre.org le 2026-12-17 (ATT&CK v20.1).
-# Les tactiques laissées vides n'ont pas été relevées sur la page de la technique. Ajouter une technique :
-# docs/editer-acteurs.md. Attention : certains identifiants ICS ont été renumérotés en T1xxx (par exemple
-# T1692.001 « Unauthorized Message: Command Message », qui remplace très probablement T0855, dont la page est vide).
+# (cti/risques.yml), avec les mesures de protection (mitigations) et les stratégies de détection recopiées
+# depuis la page MITRE de chaque technique. Relevé sur attack.mitre.org le 2026-12-18 (ATT&CK v20.1, champ
+# `imported`) ; `reviewed` est la date de notre propre analyse. Les notes des mesures résument la description
+# MITRE, sans avis de notre part. Ajouter une technique : docs/editer-acteurs.md. Certains identifiants ICS ont
+# été renumérotés en T1xxx : T0855 redirige vers T1692.001 et T0812 vers T1694.001 (redirections du site MITRE).
+
+imported: 2026-12-18
+attack_version: "v20.1"
 
 techniques:
-  - { id: T0801, name: "Monitor Process State", tactic: "Collection" }
-  - { id: T0802, name: "Automated Collection", tactic: "Collection" }
-  - { id: T0806, name: "Brute Force I/O", tactic: "Impair Process Control" }
-  - { id: T0813, name: "Denial of Control" }
-  - { id: T0816, name: "Device Restart/Shutdown", tactic: "Inhibit Response Function" }
-  - { id: T0817, name: "Drive-by Compromise" }
-  - { id: T0819, name: "Exploit Public-Facing Application", tactic: "Initial Access", note: "Voir aussi T0883 quand aucun exploit n'est nécessaire." }
-  - { id: T0821, name: "Modify Controller Tasking", tactic: "Execution" }
-  - { id: T0822, name: "External Remote Services", tactic: "Initial Access", note: "Exemple de la page MITRE : les VPN." }
-  - { id: T0823, name: "Graphical User Interface", tactic: "Execution" }
-  - { id: T0826, name: "Loss of Availability" }
-  - { id: T0827, name: "Loss of Control" }
-  - { id: T0828, name: "Loss of Productivity and Revenue" }
-  - { id: T0830, name: "Adversary-in-the-Middle" }
-  - { id: T0831, name: "Manipulation of Control", tactic: "Impact" }
-  - { id: T0836, name: "Modify Parameter", tactic: "Impair Process Control" }
-  - { id: T0843, name: "Program Download", tactic: "Lateral Movement", note: "Transfert d'un programme vers l'automate (téléchargement), pas l'inverse." }
-  - { id: T0843.003, name: "Program Download: Program Append" }
-  - { id: T0847, name: "Replication Through Removable Media", tactic: "Initial Access" }
-  - { id: T0858, name: "Change Operating Mode", tactic: "Execution, Evasion" }
-  - { id: T0859, name: "Valid Accounts", tactic: "Persistence, Lateral Movement" }
-  - { id: T0862, name: "Supply Chain Compromise", tactic: "Initial Access" }
-  - { id: T0866, name: "Exploitation of Remote Services", tactic: "Initial Access, Lateral Movement" }
-  - { id: T0867, name: "Lateral Tool Transfer", tactic: "Lateral Movement" }
-  - { id: T0872, name: "Indicator Removal on Host" }
-  - { id: T0880, name: "Loss of Safety", tactic: "Impact" }
-  - { id: T0881, name: "Service Stop", tactic: "Inhibit Response Function" }
-  - { id: T0883, name: "Internet Accessible Device", tactic: "Initial Access" }
-  - { id: T0886, name: "Remote Services", tactic: "Initial Access, Lateral Movement" }
-  - { id: T0888, name: "Remote System Information Discovery", tactic: "Discovery" }
-  - { id: T0889, name: "Modify Program", tactic: "Persistence" }
-  - { id: T1692.001, name: "Unauthorized Message: Command Message", note: "Remplace très probablement T0855 (Unauthorized Command Message), dont la page MITRE est vide." }
-  - { id: T1693.001, name: "Modify Firmware: System Firmware" }
+  - id: T0801
+    name: "Monitor Process State"
+    tactic: "Collection"
+    mitigations:
+      - { id: M0816, name: "Mitigation Limited or Not Effective", note: "Cette technique abuse des fonctions du système, donc difficile à contrer par des contrôles préventifs." }
+    detections:
+      - { id: DET0727, name: "Detection of Monitor Process State" }
+    reviewed: 2026-12-18
+  - id: T0802
+    name: "Automated Collection"
+    tactic: "Collection"
+    mitigations:
+      - { id: M0807, name: "Network Allowlists", note: "Limiter par liste d'autorisation les connexions inutiles vers équipements et services réseau, surtout si le nombre de sessions est limité." }
+      - { id: M0930, name: "Network Segmentation", note: "Empêcher les systèmes non autorisés d'accéder aux serveurs de contrôle ou équipements de terrain, notamment aux protocoles d'automatisme (DNP3, OPC)." }
+    detections:
+      - { id: DET0734, name: "Detection of Automated Collection" }
+    reviewed: 2026-12-18
+  - id: T0806
+    name: "Brute Force I/O"
+    tactic: "Impair Process Control"
+    mitigations:
+      - { id: M0937, name: "Filter Network Traffic", note: "Listes d'autorisation ou de blocage pour bloquer un système qui ouvre trop de connexions d'E/S sur une période donnée." }
+      - { id: M0807, name: "Network Allowlists", note: "Limiter par liste d'autorisation les connexions inutiles vers équipements et services, surtout si le nombre de sessions simultanées est limité." }
+      - { id: M0930, name: "Network Segmentation", note: "Segmenter actifs opérationnels et outils d'administration selon leur rôle, pour isoler plus strictement les éléments les plus critiques." }
+      - { id: M0813, name: "Software Process and Device Authentication", note: "Les équipements doivent authentifier tous les messages entre maître et esclaves." }
+    detections:
+      - { id: DET0737, name: "Detection of Brute Force I/O" }
+    reviewed: 2026-12-18
+  - id: T0813
+    name: "Denial of Control"
+    tactic: "Impact"
+    mitigations:
+      - { id: M0953, name: "Data Backup", note: "Sauvegarder serveurs critiques et images de référence sur stockage durci et séparé du réseau bureautique; exercer les plans de réponse." }
+      - { id: M0810, name: "Out-of-Band Communications Channel", note: "Donner aux opérateurs un canal de communication redondant hors bande, sur technologies diverses, pour piloter pendant une panne réseau." }
+      - { id: M0811, name: "Redundancy of Service", note: "Équipements en veille chaude sur sites distincts, et protocoles de redondance réseau (PRP), pour maintenir l'exploitation en cas de compromission." }
+    detections:
+      - { id: DET0786, name: "Detection of Denial of Control" }
+    reviewed: 2026-12-18
+  - id: T0816
+    name: "Device Restart/Shutdown"
+    tactic: "Inhibit Response Function"
+    mitigations:
+      - { id: M0801, name: "Access Management", note: "Exiger l'authentification pour tout changement et toute fonction d'administration, avec contrôle d'autorisation sur les interfaces de gestion." }
+      - { id: M0800, name: "Authorization Enforcement", note: "Les contrôleurs de terrain limitent la modification des programmes à certains utilisateurs (ingénieurs, techniciens), par rôles." }
+      - { id: M0802, name: "Communication Authenticity", note: "Protocoles de commande authentifiés (MAC, signatures); sinon boîtiers intermédiaires ou VPN pour les équipements anciens." }
+      - { id: M0942, name: "Disable or Remove Feature or Program", note: "Désactiver les commandes distantes d'arrêt d'équipement si inutiles, par exemple le code fonction DNP3 0x0D." }
+      - { id: M0937, name: "Filter Network Traffic", note: "Bloquer par liste de refus les fonctions de protocole d'arrêt ou redémarrage (DNP3 0x0D) et les vulnérabilités déclenchant un arrêt." }
+      - { id: M0804, name: "Human User Authentication", note: "Les contrôleurs exigent l'authentification pour toute session de gestion, locale ou distante, avec politiques de comptes et mots de passe." }
+      - { id: M0807, name: "Network Allowlists", note: "Listes d'autorisation sur l'équipement: connexions seulement depuis stations maîtres et postes d'ingénierie ou de gestion connus." }
+      - { id: M0930, name: "Network Segmentation", note: "Segmenter le réseau opérationnel pour restreindre l'accès aux fonctions critiques à des systèmes de gestion prédéfinis." }
+      - { id: M0813, name: "Software Process and Device Authentication", note: "Authentifier les connexions des logiciels et équipements pour empêcher l'accès non autorisé aux fonctions de gestion protégées." }
+    detections:
+      - { id: DET0801, name: "Detection of Device Restart/Shutdown" }
+    reviewed: 2026-12-18
+  - id: T0817
+    name: "Drive-by Compromise"
+    tactic: "Initial Access"
+    mitigations:
+      - { id: M0948, name: "Application Isolation and Sandboxing", note: "Les bacs à sable intégrés aux navigateurs et l'isolation des applications contiennent les logiciels malveillants web." }
+      - { id: M0950, name: "Exploit Protection", note: "Utiliser une protection contre l'exploitation pour empêcher les actions exploitables via des sites web malveillants." }
+      - { id: M0921, name: "Restrict Web-Based Content", note: "Restreindre les navigateurs pour limiter les capacités des publicités et du JavaScript malveillants." }
+      - { id: M0951, name: "Update Software", note: "Maintenir navigateurs et modules à jour pour empêcher la phase d'exploitation; utiliser des navigateurs modernes avec sécurités activées." }
+    detections:
+      - { id: DET0782, name: "Detection of Drive-by Compromise" }
+    reviewed: 2026-12-18
+  - id: T0819
+    name: "Exploit Public-Facing Application"
+    tactic: "Initial Access"
+    note: "Voir aussi T0883 quand aucun exploit n'est nécessaire."
+    mitigations:
+      - { id: M0948, name: "Application Isolation and Sandboxing", note: "L'isolation limite les processus et fonctions système accessibles à une cible exploitée (AppLocker, SELinux, AppArmor)." }
+      - { id: M0950, name: "Exploit Protection", note: "Des pare-feux applicatifs web limitent l'exposition des applications et le trafic d'exploitation." }
+      - { id: M0930, name: "Network Segmentation", note: "Séparer serveurs et services exposés du reste du réseau par une DMZ ou un hébergement distinct." }
+      - { id: M0926, name: "Privileged Account Management", note: "Appliquer le moindre privilège aux comptes de service." }
+      - { id: M0951, name: "Update Software", note: "Scanner régulièrement les systèmes exposés et corriger rapidement dès qu'une vulnérabilité critique est découverte ou divulguée." }
+      - { id: M0916, name: "Vulnerability Scanning", note: "Scanner régulièrement les systèmes exposés et corriger rapidement dès qu'une vulnérabilité critique est découverte ou divulguée." }
+    detections:
+      - { id: DET0740, name: "Detection of Exploit Public-Facing Application" }
+    reviewed: 2026-12-18
+  - id: T0821
+    name: "Modify Controller Tasking"
+    tactic: "Execution"
+    mitigations:
+      - { id: M0947, name: "Audit", note: "Vérifier l'intégrité des tâches du contrôleur, de préférence par hachage cryptographique (SHA-2, SHA-3) plutôt que CRC ou sommes de contrôle." }
+      - { id: M0800, name: "Authorization Enforcement", note: "Les contrôleurs limitent la modification des tâches à certains utilisateurs (ingénieurs, techniciens), par rôles." }
+      - { id: M0945, name: "Code Signing", note: "Signatures de code pour vérifier intégrité et authenticité des programmes et tâches installés sur actifs de sécurité ou de contrôle." }
+      - { id: M0804, name: "Human User Authentication", note: "Les contrôleurs exigent l'authentification pour toute session de gestion, locale ou distante, avec politiques de comptes et mots de passe." }
+    detections:
+      - { id: DET0741, name: "Detection of Modify Controller Tasking" }
+    reviewed: 2026-12-18
+  - id: T0822
+    name: "External Remote Services"
+    tactic: "Initial Access"
+    note: "Exemple de la page MITRE : les VPN."
+    mitigations:
+      - { id: M0936, name: "Account Use Policies", note: "Configurer verrouillage après échecs, horaires de connexion et robustesse des mots de passe, selon l'impact sur sûreté et disponibilité." }
+      - { id: M0942, name: "Disable or Remove Feature or Program", note: "Supprimer les services distants peu utilisés ou ne les activer qu'au besoin; points d'accès externes avec fonctionnalités minimales." }
+      - { id: M0935, name: "Limit Access to Resource Over Network", note: "Limiter l'accès distant à des concentrateurs gérés centralement, comme les VPN et autres systèmes d'accès distant gérés." }
+      - { id: M0932, name: "Multi-factor Authentication", note: "MFA forte sur les comptes d'accès distant contre le vol d'identifiants; attention aux techniques d'interception du MFA." }
+      - { id: M0930, name: "Network Segmentation", note: "Interdire l'accès distant direct aux systèmes internes (proxys, passerelles, pare-feux); serveur de rebond en DMZ, y compris pour les fournisseurs." }
+      - { id: M0927, name: "Password Policies", note: "Définir et appliquer des politiques de mots de passe sûres pour les comptes." }
+      - { id: M0918, name: "User Account Management", note: "Utiliser des serveurs de rebond pour l'accès distant et une gestion dynamique des comptes, supprimés quand inutilisés." }
+    detections:
+      - { id: DET0803, name: "Detection of External Remote Services" }
+    reviewed: 2026-12-18
+  - id: T0823
+    name: "Graphical User Interface"
+    tactic: "Execution"
+    mitigations:
+      - { id: M0816, name: "Mitigation Limited or Not Effective", note: "Une fois l'accès GUI distant obtenu, l'adversaire peut abuser des fonctions légitimes du système, comme celles de l'IHM." }
+    detections:
+      - { id: DET0772, name: "Detection of Graphical User Interface" }
+    reviewed: 2026-12-18
+  - id: T0826
+    name: "Loss of Availability"
+    tactic: "Impact"
+    mitigations:
+      - { id: M0953, name: "Data Backup", note: "Sauvegarder serveurs et postes critiques, sauvegardes durcies et isolées, images et configurations de référence, réponse à incident exercée." }
+      - { id: M0810, name: "Out-of-Band Communications Channel", note: "Donner aux opérateurs une communication hors bande redondante et diversifiée (ex. sans fil 3G/4G) pour superviser et reprendre la main." }
+      - { id: M0811, name: "Redundancy of Service", note: "Des secours à chaud sur sites distincts assurent la continuité ; au niveau réseau, protocoles de redondance parallèle (PRP)." }
+    detections:
+      - { id: DET0729, name: "Detection of Loss of Availability" }
+    reviewed: 2026-12-18
+  - id: T0827
+    name: "Loss of Control"
+    tactic: "Impact"
+    mitigations:
+      - { id: M0953, name: "Data Backup", note: "Sauvegarder serveurs et postes critiques, sauvegardes durcies et isolées, images et configurations de référence, réponse à incident exercée." }
+      - { id: M0810, name: "Out-of-Band Communications Channel", note: "Donner aux opérateurs une communication hors bande redondante et diversifiée (ex. sans fil 3G/4G) pour superviser et reprendre la main." }
+      - { id: M0811, name: "Redundancy of Service", note: "Des secours à chaud sur sites distincts assurent la continuité ; au niveau réseau, protocoles de redondance parallèle (PRP)." }
+    detections:
+      - { id: DET0778, name: "Detection of Loss of Control" }
+    reviewed: 2026-12-18
+  - id: T0828
+    name: "Loss of Productivity and Revenue"
+    tactic: "Impact"
+    mitigations:
+      - { id: M0953, name: "Data Backup", note: "Sauvegarder serveurs et postes critiques, sauvegardes durcies et isolées, images et configurations de référence, réponse à incident exercée." }
+    detections:
+      - { id: DET0757, name: "Detection of Loss of Productivity and Revenue" }
+    reviewed: 2026-12-18
+  - id: T0829
+    name: "Loss of View"
+    tactic: "Impact"
+    mitigations:
+      - { id: M0953, name: "Data Backup", note: "Sauvegardes durcies et séparées du réseau d'entreprise, images de référence et plans de réponse exercés pour restaurer vue et contrôle." }
+      - { id: M0810, name: "Out-of-Band Communications Channel", note: "Fournir aux opérateurs une communication redondante hors bande, sur technologies diverses (ex. 3G, 4G), pour superviser et contrôler le process." }
+      - { id: M0811, name: "Redundancy of Service", note: "Équipements en veille chaude sur sites distincts et protocoles redondants (PRP) pour poursuivre l'exploitation en cas de compromission." }
+    detections:
+      - { id: DET0763, name: "Detection of Loss of View" }
+    reviewed: 2026-12-18
+  - id: T0830
+    name: "Adversary-in-the-Middle"
+    tactic: "Collection"
+    mitigations:
+      - { id: M0947, name: "Audit", note: "Limiter l'accès aux équipements réseau et ressources pouvant servir à détourner ou remodeler le trafic." }
+      - { id: M0802, name: "Communication Authenticity", note: "L'authenticité des messages permet de détecter leur altération (pas l'écoute) ; l'étendre aux protocoles de découverte comme DNS." }
+      - { id: M0942, name: "Disable or Remove Feature or Program", note: "Désactiver les protocoles réseau hérités inutiles pouvant servir à l'interception." }
+      - { id: M0931, name: "Network Intrusion Prevention", note: "Des IDS/IPS qui repèrent les schémas de trafic typiques de l'interception permettent de la contrer au niveau réseau." }
+      - { id: M0930, name: "Network Segmentation", note: "Isoler les composants qui n'ont pas besoin d'un large accès réseau réduit la portée de l'interception." }
+      - { id: M0810, name: "Out-of-Band Communications Channel", note: "Valider l'intégrité des données du canal principal par une communication hors bande." }
+      - { id: M0813, name: "Software Process and Device Authentication", note: "Pas d'identifiants en clair sur le réseau, protection contre le rejeu (nonces, horodatages), authentification par défi-réponse." }
+      - { id: M0814, name: "Static Network Configuration", note: "Des entrées ARP statiques empêchent la manipulation du trafic commuté par usurpation ARP." }
+    detections:
+      - { id: DET0764, name: "Detection of Adversary-in-the-Middle" }
+    reviewed: 2026-12-18
+  - id: T0831
+    name: "Manipulation of Control"
+    tactic: "Impact"
+    mitigations:
+      - { id: M0802, name: "Communication Authenticity", note: "Protocoles de commande authentifiés (MAC, signatures) ; sinon boîtiers en coupure ou VPN pour les équipements anciens (contrôleurs, RTU)." }
+      - { id: M0953, name: "Data Backup", note: "Sauvegarder serveurs et postes critiques, sauvegardes durcies et isolées, images et configurations de référence, réponse à incident exercée." }
+      - { id: M0810, name: "Out-of-Band Communications Channel", note: "Valider l'intégrité des données du canal principal par une communication hors bande." }
+    detections:
+      - { id: DET0747, name: "Detection of Manipulation of Control" }
+    reviewed: 2026-12-18
+  - id: T0836
+    name: "Modify Parameter"
+    tactic: "Impair Process Control"
+    mitigations:
+      - { id: M0947, name: "Audit", note: "Permettre de vérifier l'intégrité et l'authenticité des modifications de valeurs de paramètres." }
+      - { id: M0800, name: "Authorization Enforcement", note: "Limiter la modification des paramètres à certains rôles (ingénieurs, techniciens), restreindre les modifications en ligne, activer la protection en écriture." }
+      - { id: M0804, name: "Human User Authentication", note: "Exiger l'authentification pour toute session de gestion des contrôleurs, avec politiques de comptes et de mots de passe." }
+      - { id: M0818, name: "Validate Program Inputs", note: "Les équipements et programmes doivent valider le contenu des changements de paramètres distants (IHM, serveurs, postes d'ingénierie)." }
+    detections:
+      - { id: DET0776, name: "Detection of Modify Parameter" }
+    reviewed: 2026-12-18
+  - id: T0840
+    name: "Network Connection Enumeration"
+    tactic: "Discovery"
+    mitigations:
+      - { id: M0816, name: "Mitigation Limited or Not Effective", note: "Mitigation peu efficace : l'énumération s'appuie sur des outils système courants (netstat, ipconfig)." }
+    detections:
+      - { id: DET0770, name: "Detection of Network Connection Enumeration" }
+    reviewed: 2026-12-18
+  - id: T0843
+    name: "Program Download"
+    tactic: "Lateral Movement"
+    note: "Transfert d'un programme vers l'automate (téléchargement), pas l'inverse."
+    mitigations:
+      - { id: M0801, name: "Access Management", note: "Authentifier tout accès aux contrôleurs avant de modifier état, logique ou programmes ; l'authentification centralisée aide à gérer les comptes." }
+      - { id: M0947, name: "Audit", note: "Vérifier l'intégrité des programmes téléversés, de préférence par hachage cryptographique (SHA-2, SHA-3) plutôt que CRC ou sommes de contrôle." }
+      - { id: M0800, name: "Authorization Enforcement", note: "Restreindre le téléchargement de programmes (modifications en ligne et ajouts compris) à certains rôles, via un contrôle d'accès par rôle." }
+      - { id: M0945, name: "Code Signing", note: "Utiliser des signatures de code pour vérifier l'intégrité et l'authenticité des programmes téléchargés sur l'équipement." }
+      - { id: M0802, name: "Communication Authenticity", note: "Les protocoles de gestion d'équipement doivent authentifier tous les messages réseau pour empêcher les changements non autorisés." }
+      - { id: M0937, name: "Filter Network Traffic", note: "Filtrer les protocoles et charges associés au téléchargement de programmes pour empêcher les configurations non autorisées." }
+      - { id: M0804, name: "Human User Authentication", note: "Exiger l'authentification pour toute session de gestion des contrôleurs, avec politiques de comptes et de mots de passe." }
+      - { id: M0807, name: "Network Allowlists", note: "Listes d'autorisation sur les équipements : n'accepter que les maîtres et postes de gestion ou d'ingénierie connus." }
+      - { id: M0930, name: "Network Segmentation", note: "Segmenter le réseau opérationnel pour réserver l'accès aux fonctions critiques à des systèmes de gestion prédéfinis." }
+      - { id: M0813, name: "Software Process and Device Authentication", note: "Authentifier les connexions des logiciels et équipements pour empêcher l'accès non autorisé aux fonctions de gestion protégées." }
+    detections:
+      - { id: DET0752, name: "Detection of Program Download" }
+    reviewed: 2026-12-18
+  - id: T0843.003
+    name: "Program Download: Program Append"
+    tactic: "Lateral Movement"
+    mitigations:
+      - { id: M0801, name: "Access Management", note: "Authentifier tout accès aux contrôleurs avant de modifier état, logique ou programmes ; l'authentification centralisée aide à gérer les comptes." }
+      - { id: M0947, name: "Audit", note: "Vérifier l'intégrité des programmes téléversés, de préférence par hachage cryptographique (SHA-2, SHA-3) plutôt que CRC ou sommes de contrôle." }
+      - { id: M0800, name: "Authorization Enforcement", note: "Restreindre le téléchargement de programmes (modifications en ligne et ajouts compris) à certains rôles, via un contrôle d'accès par rôle." }
+      - { id: M0945, name: "Code Signing", note: "Utiliser des signatures de code pour vérifier l'intégrité et l'authenticité des programmes téléchargés sur l'équipement." }
+      - { id: M0802, name: "Communication Authenticity", note: "Les protocoles de gestion d'équipement doivent authentifier tous les messages réseau pour empêcher les changements non autorisés." }
+      - { id: M0937, name: "Filter Network Traffic", note: "Filtrer les protocoles et charges associés au téléchargement de programmes pour empêcher les configurations non autorisées." }
+      - { id: M0804, name: "Human User Authentication", note: "Exiger l'authentification pour toute session de gestion des contrôleurs, avec politiques de comptes et de mots de passe." }
+      - { id: M0807, name: "Network Allowlists", note: "Listes d'autorisation sur les équipements : n'accepter que les maîtres et postes de gestion ou d'ingénierie connus." }
+      - { id: M0930, name: "Network Segmentation", note: "Segmenter le réseau opérationnel pour réserver l'accès aux fonctions critiques à des systèmes de gestion prédéfinis." }
+      - { id: M0813, name: "Software Process and Device Authentication", note: "Authentifier les connexions des logiciels et équipements pour empêcher l'accès non autorisé aux fonctions de gestion protégées." }
+    detections:
+      - { id: DET0914, name: "Detection of Program Append" }
+    reviewed: 2026-12-18
+  - id: T0847
+    name: "Replication Through Removable Media"
+    tactic: "Initial Access"
+    mitigations:
+      - { id: M0942, name: "Disable or Remove Feature or Program", note: "Envisager de désactiver des fonctions comme AutoRun." }
+      - { id: M0934, name: "Limit Hardware Installation", note: "Appliquer des politiques système ou restrictions physiques limitant le matériel, comme les périphériques USB, sur les actifs critiques." }
+      - { id: M0928, name: "Operating System Configuration", note: "Durcir le système via ses contrôles pour empêcher l'usage de supports amovibles malveillants, connus ou non." }
+    detections:
+      - { id: DET0733, name: "Detection of Replication Through Removable Media" }
+    reviewed: 2026-12-18
+  - id: T0849
+    name: "Masquerading"
+    tactic: "Evasion"
+    mitigations:
+      - { id: M0945, name: "Code Signing", note: "Exiger des binaires signés." }
+      - { id: M0938, name: "Execution Prevention", note: "Contrôle applicatif fondé sur d'autres attributs que le nom de fichier pour les utilitaires système et applicatifs courants." }
+      - { id: M0922, name: "Restrict File and Directory Permissions", note: "Protéger par des contrôles d'accès les dossiers système et applicatifs." }
+    detections:
+      - { id: DET0725, name: "Detection of Masquerading" }
+    reviewed: 2026-12-18
+  - id: T0858
+    name: "Change Operating Mode"
+    tactic: "Execution, Evasion"
+    mitigations:
+      - { id: M0801, name: "Access Management", note: "Authentifier tout accès aux contrôleurs de terrain avant de modifier état, logique ou programmes ; l'authentification centralisée aide." }
+      - { id: M0800, name: "Authorization Enforcement", note: "Réserver les changements de mode aux utilisateurs authentifiés requis, de préférence par rôles ; des clés physiques peuvent aider." }
+      - { id: M0802, name: "Communication Authenticity", note: "Les protocoles d'administration doivent authentifier tous les messages réseau pour empêcher les changements non autorisés." }
+      - { id: M0804, name: "Human User Authentication", note: "Exiger l'authentification pour toute session d'administration, locale ou distante, avec politiques de compte et de mot de passe." }
+      - { id: M0807, name: "Network Allowlists", note: "Listes d'autorisation sur les équipements pour n'accepter que maîtres et postes d'ingénierie connus." }
+      - { id: M0930, name: "Network Segmentation", note: "Segmenter le réseau opérationnel pour restreindre l'accès aux fonctions critiques à des systèmes de gestion prédéfinis." }
+      - { id: M0813, name: "Software Process and Device Authentication", note: "Authentifier les connexions des logiciels et équipements pour bloquer l'accès non autorisé aux fonctions de gestion." }
+    detections:
+      - { id: DET0755, name: "Detection of Change Operating Mode" }
+    reviewed: 2026-12-18
+  - id: T0859
+    name: "Valid Accounts"
+    tactic: "Persistence, Lateral Movement"
+    mitigations:
+      - { id: M0801, name: "Access Management", note: "Authentifier tout accès aux contrôleurs de terrain avant de modifier état, logique ou programmes ; l'authentification centralisée aide." }
+      - { id: M0936, name: "Account Use Policies", note: "Configurer verrouillage après échecs, horaires de connexion et robustesse des mots de passe, selon l'impact sur sûreté et disponibilité." }
+      - { id: M0915, name: "Active Directory Configuration", note: "Envisager un service d'authentification réseau (Active Directory, LDAP, RADIUS) présent dans certains équipements ICS." }
+      - { id: M0913, name: "Application Developer Guidance", note: "Veiller à ce que applications et équipements ne stockent pas d'identifiants de façon non sécurisée (code, dépôts, stockage cloud public)." }
+      - { id: M0947, name: "Audit", note: "Auditer régulièrement code source, configurations, dépôts ouverts et stockage cloud public pour repérer les identifiants mal stockés." }
+      - { id: M0937, name: "Filter Network Traffic", note: "Combiner liste d'adresses IP autorisées et gestion des comptes pour limiter l'usage d'identifiants volés." }
+      - { id: M0932, name: "Multi-factor Authentication", note: "Intégrer l'authentification multifacteur à la politique pour réduire le risque de vol d'identifiants valides, y compris pour cloud et API." }
+      - { id: M0927, name: "Password Policies", note: "Changer immédiatement les identifiants par défaut des applications et équipements avant la mise en production." }
+      - { id: M0926, name: "Privileged Account Management", note: "Auditer régulièrement comptes de domaine et locaux, comptes par défaut activés ou non autorisés ; limiter l'usage privilégié." }
+      - { id: M0918, name: "User Account Management", note: "Droits adaptés aux rôles via la gestion des identités et accès ; comptes individuels pour la non-répudiation." }
+    detections:
+      - { id: DET0724, name: "Detection of Valid Accounts" }
+    reviewed: 2026-12-18
+  - id: T0862
+    name: "Supply Chain Compromise"
+    tactic: "Initial Access"
+    mitigations:
+      - { id: M0947, name: "Audit", note: "Auditer systèmes et configurations ; contrôler périodiquement l'intégrité du firmware, des logiciels et des programmes par hachages ou signatures." }
+      - { id: M0945, name: "Code Signing", note: "Utiliser une racine de confiance matérielle et logicielle, signatures ou hachages, pour vérifier logiciels et firmware dans la chaîne d'approvisionnement." }
+      - { id: M0817, name: "Supply Chain Management", note: "Évaluer la fiabilité des fournisseurs, valider l'intégrité des équipements reçus (signature, nomenclature) et formaliser les exigences à l'achat." }
+      - { id: M0951, name: "Update Software", note: "Gestion des correctifs pour contrôler dépendances inutilisées, non maintenues ou vulnérables, et fonctions ou composants superflus." }
+      - { id: M0916, name: "Vulnerability Scanning", note: "Surveiller en continu les sources de vulnérabilités et utiliser des outils de revue de code automatiques et manuels." }
+    detections:
+      - { id: DET0730, name: "Detection of Supply Chain Compromise" }
+    reviewed: 2026-12-18
+  - id: T0863
+    name: "User Execution"
+    tactic: "Execution"
+    mitigations:
+      - { id: M0949, name: "Antivirus/Antimalware", note: "L'antivirus doit détecter les fichiers malveillants exécutables par l'utilisateur (macros Office, installeurs)." }
+      - { id: M0945, name: "Code Signing", note: "Interdire les exécutables et scripts non signés, comme les installeurs." }
+      - { id: M0938, name: "Execution Prevention", note: "Le contrôle applicatif peut bloquer des exécutables déguisés en autres fichiers." }
+      - { id: M0931, name: "Network Intrusion Prevention", note: "Les IPS et outils d'analyse des téléchargements bloquent l'activité lorsqu'un utilisateur visite un lien malveillant." }
+      - { id: M0921, name: "Restrict Web-Based Content", note: "Bloquer par défaut les fichiers inconnus ou inutiles (.scr, .exe...) en transit ou depuis des sites suspects, archives comprises." }
+      - { id: M0917, name: "User Training", note: "Sensibiliser aux techniques d'hameçonnage et de spearphishing et aux événements suspects." }
+    detections:
+      - { id: DET0791, name: "Detection of User Execution" }
+    reviewed: 2026-12-18
+  - id: T0865
+    name: "Spearphishing Attachment"
+    tactic: "Initial Access"
+    mitigations:
+      - { id: M0949, name: "Antivirus/Antimalware", note: "Déployer un antivirus sur tous les systèmes qui gèrent la messagerie externe." }
+      - { id: M0931, name: "Network Intrusion Prevention", note: "Les IPS et outils d'analyse des pièces jointes malveillantes de courriel peuvent bloquer l'activité." }
+      - { id: M0921, name: "Restrict Web-Based Content", note: "Restreindre l'accès à la messagerie dans les environnements critiques ; sinon désactiver téléchargements et pièces jointes." }
+      - { id: M0917, name: "User Training", note: "Former les utilisateurs à reconnaître l'ingénierie sociale et les courriels de spearphishing." }
+    detections:
+      - { id: DET0781, name: "Detection of Spearphishing Attachment" }
+    reviewed: 2026-12-18
+  - id: T0866
+    name: "Exploitation of Remote Services"
+    tactic: "Initial Access, Lateral Movement"
+    mitigations:
+      - { id: M0948, name: "Application Isolation and Sandboxing", note: "Le bac à sable, la virtualisation et la microsegmentation compliquent l'exploitation de failles non corrigées ; des risques subsistent." }
+      - { id: M0942, name: "Disable or Remove Feature or Program", note: "Fermer les ports et services inutiles pour limiter la découverte et l'exploitation." }
+      - { id: M0950, name: "Exploit Protection", note: "Outils de détection de comportements d'exploitation et contrôle d'intégrité du flux ; compatibilité variable selon les logiciels." }
+      - { id: M0930, name: "Network Segmentation", note: "Segmenter réseaux et systèmes pour réduire l'accès aux systèmes et communications critiques." }
+      - { id: M0926, name: "Privileged Account Management", note: "Réduire les permissions des comptes de service pour limiter l'impact d'une exploitation." }
+      - { id: M0919, name: "Threat Intelligence Program", note: "Développer une capacité de renseignement sur la menace pour savoir quelles menaces utilisent exploits et 0-days contre l'organisation." }
+      - { id: M0951, name: "Update Software", note: "Mettre à jour régulièrement via la gestion des correctifs des postes et serveurs internes." }
+      - { id: M0916, name: "Vulnerability Scanning", note: "Scanner régulièrement le réseau interne pour repérer services nouveaux et potentiellement vulnérables." }
+    detections:
+      - { id: DET0767, name: "Detection of Exploitation of Remote Services" }
+    reviewed: 2026-12-18
+  - id: T0867
+    name: "Lateral Tool Transfer"
+    tactic: "Lateral Movement"
+    mitigations:
+      - { id: M0931, name: "Network Intrusion Prevention", note: "Les IDS/IPS à signatures réseau détectent logiciels malveillants et transferts inhabituels (FTP) ; les adversaires changent leurs signatures." }
+    detections:
+      - { id: DET0745, name: "Detection of Lateral Tool Transfer" }
+    reviewed: 2026-12-18
+  - id: T0869
+    name: "Standard Application Layer Protocol"
+    tactic: "Command and Control"
+    mitigations:
+      - { id: M0807, name: "Network Allowlists", note: "Listes d'autorisation sur l'hôte fixant les connexions externes permises (IP, MAC, port, protocole) ; niveau applicatif : filtrage du trafic." }
+      - { id: M0931, name: "Network Intrusion Prevention", note: "IDS/IPS à signatures réseau pour repérer le trafic de logiciels malveillants précis et limiter l'activité au niveau réseau." }
+      - { id: M0930, name: "Network Segmentation", note: "Segmenter correctement entre ressources d'entreprise de niveau supérieur et environnement de contrôle du process." }
+    detections:
+      - { id: DET0799, name: "Detection of Standard Application Layer Protocol" }
+    reviewed: 2026-12-18
+  - id: T0872
+    name: "Indicator Removal on Host"
+    tactic: "Evasion"
+    mitigations:
+      - { id: M0922, name: "Restrict File and Directory Permissions", note: "Protéger les fichiers locaux par des permissions adaptées pour limiter la suppression d'indicateurs d'activité." }
+    detections:
+      - { id: DET0750, name: "Detection of Indicator Removal on Host" }
+    reviewed: 2026-12-18
+  - id: T0880
+    name: "Loss of Safety"
+    tactic: "Impact"
+    mitigations:
+      - { id: M0805, name: "Mechanical Protection Layers", note: "Les dispositifs de protection (verrouillages, disques de rupture, soupapes) doivent avoir un minimum de composants numériques." }
+      - { id: M0812, name: "Safety Instrumented Systems", note: "Segmenter tous les systèmes instrumentés de sécurité des réseaux opérationnels pour éviter qu'ils soient ciblés." }
+    detections:
+      - { id: DET0779, name: "Detection of Loss of Safety" }
+    reviewed: 2026-12-18
+  - id: T0881
+    name: "Service Stop"
+    tactic: "Inhibit Response Function"
+    mitigations:
+      - { id: M0930, name: "Network Segmentation", note: "Segmenter le réseau opérationnel pour restreindre l'accès aux fonctions critiques à des systèmes de gestion prédéfinis." }
+      - { id: M0922, name: "Restrict File and Directory Permissions", note: "Permissions de processus et de fichiers adaptées pour empêcher la désactivation ou l'interférence avec les services critiques." }
+      - { id: M0924, name: "Restrict Registry Permissions", note: "Permissions du registre adaptées pour empêcher la désactivation ou l'interférence avec les services critiques." }
+      - { id: M0918, name: "User Account Management", note: "Limiter les privilèges des comptes et groupes : seuls les administrateurs autorisés modifient l'état des services." }
+    detections:
+      - { id: DET0765, name: "Detection of Service Stop" }
+    reviewed: 2026-12-18
+  - id: T0882
+    name: "Theft of Operational Information"
+    tactic: "Impact"
+    mitigations:
+      - { id: M0803, name: "Data Loss Prevention", note: "Appliquer une DLP pour protéger la confidentialité des informations opérationnelles : sites, configurations, programmes, bases, secrets industriels." }
+      - { id: M0941, name: "Encrypt Sensitive Information", note: "Chiffrer les données opérationnelles fortement confidentielles, dont secrets industriels, recettes et propriété intellectuelle." }
+      - { id: M0809, name: "Operational Information Confidentiality", note: "Réduire la diffusion et le stockage ou masquer l'information (noms de code) ; souvent difficile car nécessaire à l'exploitation." }
+      - { id: M0922, name: "Restrict File and Directory Permissions", note: "Protéger les fichiers locaux par des permissions adaptées pour limiter la collecte depuis les bases de données." }
+    detections:
+      - { id: DET0732, name: "Detection of Theft of Operational Information" }
+    reviewed: 2026-12-18
+  - id: T0883
+    name: "Internet Accessible Device"
+    tactic: "Initial Access"
+    mitigations:
+      - { id: M0930, name: "Network Segmentation", note: "Interdire l'accès distant direct aux systèmes internes (proxys, passerelles, pare-feu) et inventorier périodiquement les équipements joignables depuis Internet." }
+    detections:
+      - { id: DET0796, name: "Detection of Internet Accessible Device" }
+    reviewed: 2026-12-18
+  - id: T0886
+    name: "Remote Services"
+    tactic: "Initial Access, Lateral Movement"
+    mitigations:
+      - { id: M0801, name: "Access Management", note: "Imposer l'authentification sur les services distants critiques : administration d'équipements, serveurs de données, sessions IHM." }
+      - { id: M0800, name: "Authorization Enforcement", note: "Limiter les privilèges des sessions IHM, priorité aux opérateurs locaux, empêcher qu'une session distante prenne la main sur la locale." }
+      - { id: M0937, name: "Filter Network Traffic", note: "Filtrer les messages applicatifs des services distants pour bloquer toute activité non autorisée." }
+      - { id: M0804, name: "Human User Authentication", note: "Exiger une authentification forte avant tout accès utilisateur à un service distant." }
+      - { id: M0807, name: "Network Allowlists", note: "Définir par liste blanche les connexions externes (IP, MAC, port, protocole) permises depuis un équipement." }
+      - { id: M0930, name: "Network Segmentation", note: "Séparer IT et OT par DMZ unidirectionnelles, restreindre le web depuis l'OT, limiter la connectivité des postes d'ingénierie." }
+      - { id: M0927, name: "Password Policies", note: "Imposer des mots de passe robustes contre la force brute utilisée pour le mouvement latéral." }
+      - { id: M0813, name: "Software Process and Device Authentication", note: "Authentifier toutes les sessions de communication vers les services distants." }
+      - { id: M0918, name: "User Account Management", note: "Limiter les comptes autorisés à utiliser les services distants et réduire les permissions des comptes à risque." }
+    detections:
+      - { id: DET0804, name: "Detection of Remote Services" }
+    reviewed: 2026-12-18
+  - id: T0888
+    name: "Remote System Information Discovery"
+    tactic: "Discovery"
+    mitigations:
+      - { id: M0814, name: "Static Network Configuration", note: "ICS plutôt statique : limiter les protocoles de découverte IT (DHCP, LLDP) et les fonctions de découverte des protocoles d'automatisation." }
+    detections:
+      - { id: DET0787, name: "Detection of Remote System Information Discovery" }
+    reviewed: 2026-12-18
+  - id: T0889
+    name: "Modify Program"
+    tactic: "Persistence"
+    mitigations:
+      - { id: M0947, name: "Audit", note: "Pouvoir vérifier l'intégrité de la logique de contrôle chargée sur un automate, de préférence avec des hachages cryptographiques (SHA-2, SHA-3)." }
+      - { id: M0800, name: "Authorization Enforcement", note: "Restreindre la modification des programmes des automates à certains utilisateurs, de préférence par contrôle d'accès basé sur les rôles." }
+      - { id: M0945, name: "Code Signing", note: "Signatures de code pour vérifier intégrité et authenticité des programmes installés sur les équipements de contrôle ou de sécurité." }
+      - { id: M0804, name: "Human User Authentication", note: "Exiger l'authentification pour toute session de gestion locale ou distante des automates, avec politiques de comptes et mots de passe." }
+    detections:
+      - { id: DET0783, name: "Detection of Modify Program" }
+    reviewed: 2026-12-18
+  - id: T1692.001
+    name: "Unauthorized Message: Command Message"
+    tactic: "Impact, Evasion, Impair Process Control"
+    note: "Remplace T0855 (Unauthorized Command Message) : la page MITRE de T0855 redirige vers cette technique."
+    mitigations:
+      - { id: M0802, name: "Communication Authenticity", note: "Authentifier les protocoles de contrôle (MAC, signatures) ; sinon bump-in-the-wire ou VPN pour les équipements anciens." }
+      - { id: M0937, name: "Filter Network Traffic", note: "Autoriser en ligne uniquement certaines commandes des protocoles d'automatisation, sans bloquer par erreur les messages légitimes." }
+      - { id: M0807, name: "Network Allowlists", note: "Listes blanches sur les hôtes pour n'accepter que les connexions des maîtres ou postes d'ingénierie connus." }
+      - { id: M0930, name: "Network Segmentation", note: "Segmenter actifs opérationnels et équipements de gestion selon leur rôle fonctionnel, isoler plus strictement les éléments critiques." }
+      - { id: M0813, name: "Software Process and Device Authentication", note: "Les équipements doivent authentifier tous les messages entre maîtres et esclaves." }
+      - { id: M0818, name: "Validate Program Inputs", note: "Les équipements recevant des commandes distantes doivent les vérifier avant toute action." }
+    detections:
+      - { id: DET0794, name: "Detection of Unauthorized Command Message" }
+    reviewed: 2026-12-18
+  - id: T1693.001
+    name: "Modify Firmware: System Firmware"
+    tactic: "Persistence, Inhibit Response Function, Impair Process Control"
+    mitigations:
+      - { id: M0801, name: "Access Management", note: "Exiger l'authentification pour tout changement et toute fonction d'administration, surtout si l'équipement n'a pas d'authentification forte native." }
+      - { id: M0947, name: "Audit", note: "Contrôler l'intégrité du firmware avant téléversement, par hachage cryptographique comparé à une référence de confiance." }
+      - { id: M0946, name: "Boot Integrity", note: "Vérifier l'intégrité du BIOS ou EFI existant, utiliser un TPM et ancrer la racine de confiance dans le matériel." }
+      - { id: M0945, name: "Code Signing", note: "Les équipements doivent vérifier que le firmware est signé par le fabricant avant installation." }
+      - { id: M0802, name: "Communication Authenticity", note: "Les protocoles de gestion doivent authentifier tous les messages réseau pour empêcher les changements non autorisés." }
+      - { id: M0808, name: "Encrypt Network Traffic", note: "Envisager le chiffrement du firmware pour empêcher l'identification de vulnérabilités par l'adversaire." }
+      - { id: M0941, name: "Encrypt Sensitive Information", note: "Envisager le chiffrement du firmware pour empêcher l'identification de vulnérabilités par l'adversaire." }
+      - { id: M0937, name: "Filter Network Traffic", note: "Filtrer les protocoles et charges associés à l'activation ou à la mise à jour de firmware." }
+      - { id: M0804, name: "Human User Authentication", note: "Exiger l'authentification avant toute modification distante du firmware, avec politiques de comptes et de mots de passe." }
+      - { id: M0807, name: "Network Allowlists", note: "Listes blanches sur les hôtes pour n'accepter que les connexions des maîtres ou postes d'ingénierie connus." }
+      - { id: M0930, name: "Network Segmentation", note: "Segmenter le réseau opérationnel pour restreindre l'accès aux fonctions critiques à des systèmes de gestion prédéfinis." }
+      - { id: M0813, name: "Software Process and Device Authentication", note: "Authentifier les connexions des logiciels et équipements pour empêcher l'accès non autorisé aux fonctions de gestion." }
+      - { id: M0951, name: "Update Software", note: "Corriger le BIOS et l'EFI si nécessaire." }
+    detections:
+      - { id: DET0731, name: "Detection of System Firmware" }
+    reviewed: 2026-12-18
+  - id: T1694.001
+    name: "Insecure Credentials: Default Credentials"
+    note: "Remplace T0812 (Default Credentials) : la page MITRE de T0812 redirige vers cette technique."
+    tactic: "Persistence, Lateral Movement"
+    mitigations:
+      - { id: M0801, name: "Access Management", note: "Protéger par la gestion des accès les équipements embarqués et réseau, dont les comptes par défaut sont souvent inconnus." }
+      - { id: M0927, name: "Password Policies", note: "Relire les documents et alertes des fabricants pour repérer les identifiants par défaut inconnus ou oubliés." }
+    detections:
+      - { id: DET0756, name: "Detection of Default Credentials" }
+    reviewed: 2026-12-18

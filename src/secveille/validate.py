@@ -764,7 +764,22 @@ def _check_techniques(docs: list[_Doc], rep: _Report) -> set[str] | None:
             else:
                 seen[ident] = i
                 known.add(ident)
+            _check_unique_ids(doc, ["techniques", i, "mitigations"], tech.get("mitigations"), "mesure", rep)
+            _check_unique_ids(doc, ["techniques", i, "detections"], tech.get("detections"), "détection", rep)
     return known
+
+
+def _check_unique_ids(doc: _Doc, base: list, items: Any, label: str, rep: _Report) -> None:
+    """Une même mesure (ou détection) ne peut figurer qu'une fois dans une technique."""
+    seen: dict[str, int] = {}
+    for j, item in _dict_items(items):
+        ident = item.get("id")
+        if not isinstance(ident, str):
+            continue
+        if ident in seen:
+            rep.error(doc, base + [j, "id"], f"{label} '{ident}' déjà listée dans cette technique (n°{seen[ident] + 1}) : une seule fois suffit")
+        else:
+            seen[ident] = j
 
 
 def _warn_unknown_techniques(doc: _Doc, key: str, catalogue: set[str], rep: _Report) -> None:

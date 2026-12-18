@@ -14,7 +14,7 @@ from typing import Any
 
 import yaml
 
-from .cti import build_techniques, source_items
+from .cti import build_actions, build_techniques, source_items
 from .explain import explain_score, relevance_text
 from .risks import build_risks
 
@@ -532,6 +532,8 @@ def build_model(root: Path, today: date | None = None) -> dict[str, Any]:
             ac["concerned"] = True
     actors_shown = [a for a in ordered if a["concerned"]]
     actors_hidden = [a for a in ordered if not a["concerned"]]
+    # Actions CTI : mesures MITRE des techniques de chaque acteur et scénario (acteurs dans l'ordre de la liste).
+    actions = build_actions(techniques, ordered, risks["scenarios"], "matrice-risques.html")
 
     return {
         "raw": raw, "risk": risk, "sites": list(sites.values()), "site_idx": sites,
@@ -540,7 +542,7 @@ def build_model(root: Path, today: date | None = None) -> dict[str, Any]:
         "actors_shown": actors_shown, "actors_hidden": actors_hidden, "actor_idx": actors, "findings": findings, "findings_state": f_state, "findings_doc": fdoc or {},
         "generated_at": (fdoc or {}).get("generated_at"), "summary": summary, "watch": watch,
         "blind_spots": blind, "blind_origin": blind_origin, "quality": quality, "sources": sources,
-        "risks": risks, "techniques": techniques, "docs": docs, "doc_idx": doc_idx, "warnings": raw["warnings"], "ref_day": ref_day.isoformat(),
+        "risks": risks, "techniques": techniques, "actions": actions, "docs": docs, "doc_idx": doc_idx, "warnings": raw["warnings"], "ref_day": ref_day.isoformat(),
         "stale_inventory_days": STALE_INVENTORY_DAYS,
     }
 

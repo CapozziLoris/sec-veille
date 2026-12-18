@@ -107,6 +107,31 @@ Règles :
 - une technique du catalogue que personne ne cite est acceptée : elle apparaît sur la page Techniques avec « aucun » acteur ;
 - une technique citée par un acteur ou un scénario mais absente du catalogue n'est **pas une erreur** : avertissement au contrôle (`technique 'T0802' absente de cti/techniques.yml`), identifiant seul sur le site.
 
+### Ajouter les mesures MITRE d'une technique
+
+Les actions de la page [Actions CTI](lire-les-pages.md) viennent **uniquement** des mesures de mitigation que MITRE associe à chaque technique : nous ne les inventons pas. Pour renseigner une technique :
+
+1. ouvrir sa page sur attack.mitre.org (`https://attack.mitre.org/techniques/T0855/`) et descendre au tableau « Mitigations » ;
+2. recopier chaque ligne dans la liste `mitigations` de la technique : `id` (`M0930`), `name` (le nom anglais exact) et, si utile, une `note` d'une phrase qui résume ce que MITRE demande pour cette technique ;
+3. à la racine du catalogue, mettre à jour `imported` (date du jour de la copie) et `attack_version` (par exemple `"v20.1"`) : le site les affiche pour que le lecteur sache de quand date l'information ;
+4. si vous avez commenté ou relu la technique, noter la date dans `reviewed` ; si la page MITRE indique qu'elle est remplacée, renseigner `replaced_by`.
+
+```yaml
+imported: 2026-12-17
+attack_version: "v20.1"
+techniques:
+  - id: T0855
+    name: "Unauthorized Command Message"
+    reviewed: 2026-12-18
+    mitigations:
+      - { id: M0930, name: "Network Segmentation", note: "Isoler les automates des réseaux de l'entreprise." }
+      - { id: M0937, name: "Filter Network Traffic" }
+    detections:                    # facultatif, non affiché : stratégies de détection (DET0727) ou anciennes sources de données (DS0029)
+      - { id: DET0727, name: "..." }
+```
+
+Le contrôle refuse un identifiant de mesure qui n'a pas la forme `M` suivie de 4 chiffres, une même mesure écrite deux fois dans une technique, et une date qui n'est pas `AAAA-MM-JJ`. Une technique sans `mitigations` est acceptée : la page Actions CTI la compte dans « n techniques sans mesure préventive relevée ».
+
 ### Brouillon ou validé
 
 Les acteurs `draft` comptent dans les scores mais sont marqués « brouillon (à valider) » dans les pages. Pour passer un acteur à `validated` :
@@ -162,4 +187,5 @@ Si vous avez Python : `python -m secveille validate` affiche les problèmes. Sin
 | `acteur initie, sources : un acteur 'validated' doit avoir au moins une source` | ajouter une source ou rester en `draft` |
 | `Avertissement : ... technique 'T0802' absente de cti/techniques.yml` | ajouter la technique au catalogue (voir plus haut) ; ce n'est pas bloquant |
 | `cti/techniques.yml, ligne 12, technique T0855, id : identifiant 'T0855' déjà utilisé par la technique n°1` | une technique est écrite deux fois dans le catalogue |
+| `technique T0855, mitigations[2].id : mesure 'M0930' déjà listée dans cette technique (n°1)` | une mesure est recopiée deux fois : supprimer la ligne en trop |
 | `clé inconnue 'vector' (faute de frappe pour 'vectors' ?)` | corriger l'orthographe de la clé |

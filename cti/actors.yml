@@ -6,7 +6,7 @@
 # `likelihood` n'est PAS tiré des sources : c'est un jugement de vraisemblance pour HydraChems (1 à 4, comme la GRC :
 # 1 minime, 2 significative, 3 forte, 4 quasi certaine). L'acteur étatique est à 4 sur consigne de la GRC.
 # Identifiants de techniques : ATT&CK v20.1 (certains identifiants ICS ont été renumérotés en T1xxx, par exemple
-# T1692.001, qui remplace très probablement T0855). Le catalogue des noms est dans cti/techniques.yml.
+# T1692.001, qui remplace T0855). Le catalogue des noms est dans cti/techniques.yml.
 #
 # Lien avec les détections (voir docs/CONTRAT.md, « Acteurs ») : un acteur est rattaché à une détection si
 #  - la CVE est dans exploited_cves, ou
@@ -46,29 +46,35 @@ actors:
       - "https://www.dragos.com/threat/xenotime/"
       - "https://techcrunch.com/2026/04/15/sweden-blames-russian-hackers-for-attempting-destructive-cyberattack-on-thermal-plant/"
       - "https://www.bankinfosecurity.com/cisa-fbi-warn-ot-operators-about-third-party-hacking-a-32942"
-    last_review: 2026-12-17
+    last_review: 2026-12-18
     note: "Vraisemblance 4 sur consigne de la GRC. Groupes documentés. SANDWORM (alias ELECTRUM, Seashell Blizzard, APT44) : unité 74455 du GRU, réseaux électriques ukrainiens 2015, 2016 et 2022, Industroyer2 (IEC 104). DRAGONFLY / BERSERK BEAR (alias Static Tundra, Ghost Blizzard) : attaques destructives du 29/12/2025 en Pologne contre plus de 30 parcs éoliens et photovoltaïques, une entreprise manufacturière et une cogénération (RTU endommagés, sans effet sur la production, wiper bloqué par un EDR) ; l'attribution à Sandworm n'est PAS celle de CERT Polska ; entrée par un VPN FortiGate sans MFA selon Help Net Security, pas selon CERT Polska. VOLT TYPHOON (alias VOLTZITE) : prépositionnement aux États-Unis, accès initial par des équipements réseau exposés, CVE-2022-42475 (formulation « likely » de l'avis AA24-038A), aucune technique ICS chez MITRE ; Dragos : SYLVANITE lui transmet l'accès initial. XENOTIME (TEMP.Veles, TRITON) : installation pétrochimique en Arabie saoudite en 2017, accès au poste d'ingénierie du SIS ; arrêt jugé involontaire par Mandiant ; logiciel taillé pour un Triconex précis. Suède : tentative sur une centrale thermique attribuée à des hackers liés aux services russes (début 2025). Intégrateur SCADA américain compromis en mars-avril 2025, acteurs « probablement étatiques », avis CISA et FBI de septembre 2026 non lu. L'avis AA24-038A et les pages MITRE G0034 et G1017 ont été lus de façon partielle. Espionnage de la R&D (SR5 de la GRC) : source ANSSI non lue, à sourcer."
 
   - id: crime-organise
     name: "Crime organisé"
     type: crime-organise
     status: validated
-    examples: ["Groupes de rançongiciel visant l'industrie (Dragos)"]
+    examples: ["Groupes de rançongiciel visant l'industrie (Dragos)", "FIN6", "FIN7", "GOLD SOUTHFIELD (REvil)", "Wizard Spider (Ryuk)"]
     motivation: "Gain financier : chiffrement et extorsion, y compris de sites industriels"
     targets:
       sectors: [manufacturing, chemical, energy]
       products: [microsoft:windows_server, microsoft:active_directory, fortinet:fortios, ivanti:connect_secure]
       asset_kinds: [server, workstation]
     vectors: [remote_access, it_to_ot, supply_chain]
-    techniques: []
+    techniques: [T0827, T0828, T0829, T0840, T0849, T0859, T0863, T0865, T0866, T0867, T0869, T0881, T0882, T0886]
     exploited_cves: [CVE-2022-42475, CVE-2023-27997, CVE-2023-46805, CVE-2024-21887]
     likelihood: 4
     sources:
+      - "https://attack.mitre.org/software/S0496/"
+      - "https://attack.mitre.org/software/S0372/"
+      - "https://attack.mitre.org/software/S0605/"
+      - "https://attack.mitre.org/software/S0366/"
+      - "https://attack.mitre.org/groups/G0046/"
+      - "https://attack.mitre.org/groups/G0037/"
       - "https://dragos.com/blog/dragos-2026-ot-cybersecurity-year-in-review"
       - "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
       - "https://helpnetsecurity.com/2026/02/17/ot-cybersecurity-threats-2026-research"
-    last_review: 2026-12-17
-    note: "Rançongiciel. Dragos (17/02/2026) : 119 groupes ont touché 3 300 organisations industrielles en 2025 (80 groupes en 2024), la fabrication fait plus des deux tiers des victimes ; des identifiants VPN ou de jumphost compromis dans 73 % des interventions ; mauvaise segmentation IT/OT dans 81 % des évaluations ; chiffrement d'hyperviseurs ESXi qui hébergent des applications OT. Les quatre CVE ci-dessus sont marquées « utilisée par des rançongiciels » dans le catalogue KEV de la CISA. Aucune famille nommée à ce stade : la CTI doit préciser pour la chimie en France. Le WSUS (CVE-2025-59287) est au KEV depuis le 24/10/2025, sans usage rançongiciel connu (« Unknown »). Le Panorama ANSSI 2025 n'a pas pu être lu par nos outils."
+    last_review: 2026-12-18
+    note: "Rançongiciel. Dragos (17/02/2026) : 119 groupes ont touché 3 300 organisations industrielles en 2025 (80 groupes en 2024), la fabrication fait plus des deux tiers des victimes ; des identifiants VPN ou de jumphost compromis dans 73 % des interventions ; mauvaise segmentation IT/OT dans 81 % des évaluations ; chiffrement d'hyperviseurs ESXi qui hébergent des applications OT. Les quatre CVE ci-dessus sont marquées « utilisée par des rançongiciels » dans le catalogue KEV de la CISA. Familles : aucune n'est établie pour la chimie en France à ce stade, la CTI doit le préciser. Techniques ICS : celles que MITRE ATT&CK for ICS rattache à des rançongiciels et groupes financiers (FIN6, FIN7, GOLD SOUTHFIELD, Wizard Spider ; REvil, LockerGoga, Ryuk, EKANS, WannaCry, BlackEnergy), relevées le 18/12/2026, surtout des effets d'impact et de propagation. Ce sont des exemples documentés, pas une attribution à HydraChems. Le WSUS (CVE-2025-59287) est au KEV depuis le 24/10/2025, sans usage rançongiciel connu (« Unknown »). Le Panorama ANSSI 2025 n'a pas pu être lu par nos outils."
 
   - id: terroriste
     name: "Terroriste"

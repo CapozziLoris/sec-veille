@@ -140,6 +140,8 @@
       <dd>{% if sc.existing_controls %}<ul>{% for c in sc.existing_controls %}<li>{{ c }}</li>{% endfor %}</ul>{% else %}aucune renseignée{% endif %}</dd>
       <dt>Traitement</dt>
       <dd>{{ sc.treatment|dash('non défini') }}</dd>
+      <dt>Mesures MITRE</dt>
+      <dd>{% set agg = sc.mitigation_agg %}{% if agg.mitigations %}<ul class="tlist">{% for mit in agg.mitigations[:5] %}<li>{{ mit.id }} · {{ mit.name }} <span class="muted">({{ mit.covered }} sur {{ mit.total }} techniques)</span></li>{% endfor %}</ul><a href="{{ rel }}actions-cti.html#s-{{ sc.anchor }}">{% if agg.mitigations|length > 5 %}Voir les {{ agg.mitigations|length }} mesures{% else %}Voir le détail{% endif %} sur la page Actions CTI</a>{% if sc.last_review %} <span class="muted">(Analyse du {{ sc.last_review|frdate }})</span>{% endif %}{% elif agg.total %}aucune mesure relevée pour les techniques de ce scénario{% else %}aucune technique renseignée{% endif %}</dd>
       <dt>Responsable</dt>
       <dd>{{ sc.owner|dash('non désigné') }}</dd>
       <dt>Dernière revue</dt>

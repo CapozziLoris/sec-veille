@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% from "_macros.html" import ext_link %}
+{% set a = m.actions %}
+{% set no_js = true %}
+{% macro measures(target) -%}
+{% if target.mitigations %}
+<div class="table-wrap" tabindex="0" role="region" aria-label="Mesures MITRE de {{ target.name }}">
+<table class="data">
+  <caption>Mesures MITRE de {{ target.name }} ({{ target.mitigations|length }})</caption>
+  <thead>
+    <tr><th scope="col">Mesure</th><th scope="col">Techniques couvertes</th><th scope="col">Note MITRE</th></tr>
+  </thead>
+  <tbody>
+{% for mit in target.mitigations %}
+    <tr>
+      <th scope="row">{{ ext_link(mit.url, mit.id ~ ' · ' ~ mit.name, 'Mesure MITRE ' ~ mit.id) }}</th>
+      <td>{{ mit.covered }} sur {{ mit.total }}<br><span class="muted">{{ mit.techniques|join(', ') }}</span></td>
+      <td>{% if mit.note %}{{ mit.note }}{% else %}<span class="muted">aucune</span>{% endif %}</td>
+    </tr>
+{% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="muted">Aucune mesure relevée dans le catalogue pour ces techniques.</p>
+{% endif %}
+{% if target.without %}
+<p class="muted">{{ target.without|length }} technique{{ 's' if target.without|length > 1 else '' }} sans mesure préventive relevée : {{ target.without|join(', ') }}.</p>
+{% endif %}
+{%- endmacro %}
+{% block content %}
+<h1>Actions CTI</h1>
+<p class="lead">Les actions ci-dessous viennent des mesures de mitigation que MITRE ATT&amp;CK associe aux techniques de chaque acteur de menace et de chaque scénario de risque. Ce n'est pas un avis de notre part : c'est le référentiel, regroupé et dédoublonné.</p>
+<p class="muted" id="import-mitre">{% if a.imported_fr or a.attack_version %}Données MITRE ATT&amp;CK for ICS{% if a.attack_version %} {{ a.attack_version }}{% endif %}{% if a.imported_fr %}, importées le {{ a.imported_fr }}{% endif %}.{% else %}Date d'import MITRE non renseignée{% if not a.catalogue %} (le catalogue <code>cti/techniques.yml</code> n'existe pas){% endif %}.{% endif %} Voir les <a href="{{ rel }}techniques.html">techniques</a>. <a href="{{ rel }}actions-cti.csv">Exporter les actions (CSV)</a> (séparateur point-virgule, ouvrable dans un tableur).</p>
+
+{% if not a.actors and not a.scenarios %}
+<div class="notice notice-info" role="note">
+  <p><strong>Aucune action à afficher.</strong> Aucun acteur de <code>cti/actors.yml</code> ni aucun scénario de <code>cti/risques.yml</code> ne cite de technique.{% if m.doc_idx.get('editer-acteurs') %} Voir le guide <a href="{{ rel }}{{ m.doc_idx['editer-acteurs'] }}">éditer les acteurs</a>.{% endif %}</p>
+</div>
+{% else %}
+<section aria-labelledby="h-acteurs">
+  <h2 id="h-acteurs">Par acteur ({{ a.actors|length }})</h2>
+{% for x in a.actors %}
+  <section aria-labelledby="{{ x.anchor }}">
+    <h3 id="{{ x.anchor }}"><a href="{{ rel }}{{ x.href }}">{{ x.name }}</a></h3>
+    <p class="muted">{% if x.analysis_fr %}Analyse du {{ x.analysis_fr }}{% else %}Analyse : jamais{% endif %}</p>
+    {{ measures(x) }}
+  </section>
+{% else %}
+  <p class="muted">Aucun acteur ne cite de technique.</p>
+{% endfor %}
+</section>
+
+<section aria-labelledby="h-scenarios">
+  <h2 id="h-scenarios">Par scénario de risque ({{ a.scenarios|length }})</h2>
+{% for x in a.scenarios %}
+  <section aria-labelledby="{{ x.anchor }}">
+    <h3 id="{{ x.anchor }}"><a href="{{ rel }}{{ x.href }}">{{ x.id }} : {{ x.name }}</a></h3>
+    <p class="muted">{% if x.analysis_fr %}Analyse du {{ x.analysis_fr }}{% else %}Analyse : jamais{% endif %}</p>
+    {{ measures(x) }}
+  </section>
+{% else %}
+  <p class="muted">Aucun scénario ne cite de technique.</p>
+{% endfor %}
+</section>
+{% endif %}
+{% endblock %}

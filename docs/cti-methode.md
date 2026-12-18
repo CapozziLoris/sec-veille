@@ -52,7 +52,7 @@ Lecture : **complète** (page lue jusqu'au bout), **partielle** (texte tronqué 
 | CISA, bulletin WSUS CVE-2025-59287 | 24/10/2025 | complète | WSUS de ter-up01 |
 | MITRE G0088, S1009, S1072, C0030 | ATT&CK v20.1 | complète | XENOTIME, TRITON, Industroyer2 |
 | MITRE G0034, G1017 | ATT&CK v20.1 | partielle | Sandworm, Volt Typhoon |
-| MITRE, 30 pages de techniques | ATT&CK v20.1 | complète, sauf T0855 et T0812 (pages vides) | catalogue `cti/techniques.yml` |
+| MITRE, 41 pages de techniques, avec mesures de protection | ATT&CK v20.1, relevé du 18/12/2026 | complète ; T0855 et T0812 redirigent vers T1692.001 et T1694.001 | catalogue `cti/techniques.yml` |
 | Dragos, bilan 2025 | 17/02/2026 | complète | rançongiciels, SYLVANITE, VOLTZITE |
 | Dragos, fiche XENOTIME | sans date | complète | XENOTIME |
 | Mandiant, TRITON | 14/12/2017 | complète | chemin d'attaque vers le SIS |
@@ -70,8 +70,18 @@ Lecture : **complète** (page lue jusqu'au bout), **partielle** (texte tronqué 
 | SecurityWeek, Infosecurity Magazine, The Hacker News, dig.watch | | non lues (accès refusé) | |
 | Waterfall, rapport 2026 | | partielle, sans le passage sur JLR | à confirmer |
 
+## Des techniques aux actions
+
+Les actions CTI viennent uniquement de MITRE ATT&CK for ICS, sans avis de notre part.
+
+1. Chaque acteur et chaque scénario de risque cite des techniques ATT&CK for ICS (pages [Acteurs](acteurs.html) et [Matrice des risques](matrice-risques.html)). Une technique n'est inscrite que si une source le dit : pour six types de sources de risque, MITRE ne documente aucune technique ICS, et la liste reste vide.
+2. Le catalogue `cti/techniques.yml` recopie, pour chaque technique, le tableau « Mitigations » de sa page MITRE (identifiant, nom, résumé court) et les stratégies de détection, avec la date d'import (`imported`, version `attack_version`) et la date de notre analyse (`reviewed`).
+3. La page [Actions CTI](actions-cti.html) regroupe sans doublon les mesures de chaque acteur et scénario, triées par nombre de techniques couvertes (export `actions-cti.csv`). La mesure M0816 (« limited or not effective ») n'est pas comptée comme une action.
+4. Les actions retenues, leur porteur et le calendrier sont dans le [plan d'action CTI](plan-action-cti-actions.md).
+
 ## Limites
 
+- Shodan n'a pas été utilisé (voir le [plan d'action CTI](plan-action-cti-actions.md)) : on ne sait pas si des équipements sont exposés.
 - Les attributions (qui a fait quoi) sont des hypothèses d'analystes, pas des preuves : elles sont signalées comme telles dans `note`.
-- Certains identifiants de techniques ICS ont changé dans ATT&CK v20 (T1692.001 remplace très probablement T0855). Vérifier sur attack.mitre.org avant de citer un identifiant.
+- Certains identifiants de techniques ICS ont changé dans ATT&CK v20 (T1692.001 remplace T0855 et T1694.001 remplace T0812, d'après les redirections du site MITRE). Vérifier sur attack.mitre.org avant de citer un identifiant.
 - L'acteur d'espionnage industriel (vol de R&D) vient du groupe CTI de la GRC : sa source, le Panorama ANSSI, n'a pas pu être lue par nos outils, il reste à sourcer.

@@ -1,4 +1,5 @@
-"""Exports CSV : détections (site/findings.csv), matrice des risques (site/matrice-risques.csv), acteurs (site/acteurs.csv).
+"""Exports CSV : détections (site/findings.csv), matrice des risques (site/matrice-risques.csv), acteurs (site/acteurs.csv),
+actions CTI (site/actions-cti.csv).
 
 Séparateur point-virgule et UTF-8 avec BOM : s'ouvre directement dans Excel en français.
 Les cellules qui commencent par = + - @ sont neutralisées (injection de formules à l'ouverture).
@@ -87,6 +88,27 @@ def actors_to_csv(actors: list[dict]) -> str:
         }
         w.writerow([_cell(row[c]) for c in ACTOR_COLUMNS])
     return "﻿" + buf.getvalue()
+
+
+ACTION_COLUMNS = [
+    "kind", "id", "name", "analysis_date", "mitigation_id", "mitigation_name", "techniques_covered", "techniques_total", "techniques",
+]
+
+
+def actions_to_csv(actions: dict) -> str:
+    """Une ligne par (acteur ou scénario, mesure MITRE) : acteurs d'abord, puis scénarios. En-tête seul sans technique."""
+    buf = io.StringIO(newline="")
+    w = csv.writer(buf, delimiter=";", lineterminator="\r\n")
+    w.writerow(ACTION_COLUMNS)
+    for target in [*actions.get("actors", []), *actions.get("scenarios", [])]:
+        for mit in target["mitigations"]:
+            row = {
+                "kind": target["kind"], "id": target["id"], "name": target["name"], "analysis_date": target["analysis"],
+                "mitigation_id": mit["id"], "mitigation_name": mit["name"], "techniques_covered": mit["covered"],
+                "techniques_total": mit["total"], "techniques": ", ".join(mit["techniques"]),
+            }
+            w.writerow([_cell(row[c]) for c in ACTION_COLUMNS])
+    return "\ufeff" + buf.getvalue()
 
 
 def risks_to_csv(risks: dict) -> str:

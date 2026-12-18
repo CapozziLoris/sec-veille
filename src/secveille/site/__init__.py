@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from . import mdlite
-from .csvexport import actors_to_csv, risks_to_csv, to_csv
+from .csvexport import actions_to_csv, actors_to_csv, risks_to_csv, to_csv
 from .model import build_model
 from .render import STATIC_DIR, make_env
 
@@ -74,6 +74,7 @@ def build(root: Path, today: date | None = None) -> Path:
     page("sources.html", "sources.html", "sources", "État des sources")
     page("parametres.html", "params.html", "params", "Paramètres de risque")
     page("techniques.html", "techniques.html", "techniques", "Techniques MITRE ATT&CK")
+    page("actions-cti.html", "actions_cti.html", "actions", "Actions CTI")
     page("matrice-risques.html", "risks.html", "risks", "Matrice des risques")
     page("aide.html", "help.html", "help", "Aide")
 
@@ -96,4 +97,5 @@ def build(root: Path, today: date | None = None) -> Path:
     _write(out, "findings.csv", to_csv(m["findings"]))
     _write(out, "matrice-risques.csv", risks_to_csv(m["risks"]))
     _write(out, "acteurs.csv", actors_to_csv(m["actors"]))
+    _write(out, "actions-cti.csv", actions_to_csv(m["actions"]))
     return out

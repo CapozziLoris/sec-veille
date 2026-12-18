@@ -1,14 +1,28 @@
-# Catalogue du jeu de test du site (tests/test_cti_pages.py et tests/test_site_links.py).
-# T0801 n'est cité par aucun acteur ni scénario ; T9999 est volontairement absent (technique non cataloguée).
+# Catalogue du jeu de test du site (tests/test_cti_pages.py, tests/test_actions_cti.py et tests/test_site_links.py).
+# T0801 n'est cité par aucun scénario et n'a aucune mesure ; T9999 est volontairement absent (technique non cataloguée).
+# M0930 figure dans deux techniques d'un même acteur : l'agrégat doit la dédoublonner.
+imported: 2026-12-17
+attack_version: "v20.1"
 techniques:
   - id: T0855
     name: "Unauthorized Command Message"
     tactic: "Impair Process Control"
     note: "Commande envoyée à un équipement sans autorisation."
     url: null
+    reviewed: 2026-12-15
+    mitigations:
+      - { id: M0930, name: "Network Segmentation", note: "Isoler les automates du réseau de l'entreprise." }
+      - { id: M0807, name: "Network Allowlists" }
+      - { id: M0937, name: "Filter Network Traffic", note: "Filtrer les commandes aux frontières de zone." }
+    detections:
+      - { id: DET0727, name: "Detection of Unauthorized Command Message" }
   - id: T1059.001
     name: "PowerShell"
     tactic: "Execution"
+    mitigations:
+      - { id: M0930, name: "Network Segmentation", note: "Autre note, ignorée à l'agrégation." }
+      - { id: M0938, name: "Execution Prevention", note: "Bloquer PowerShell sur les postes d'ingénierie." }
   - id: T0801
     name: "Monitor Process State"
     url: "https://exemple.org/techniques/t0801"
+    replaced_by: T0855

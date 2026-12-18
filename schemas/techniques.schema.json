@@ -5,6 +5,15 @@
   "required": ["techniques"],
   "additionalProperties": false,
   "properties": {
+    "imported": {
+      "type": ["string", "null"],
+      "format": "iso-date",
+      "x-hint": "date du dernier import depuis MITRE, au format AAAA-MM-JJ, par exemple 2026-12-17"
+    },
+    "attack_version": {
+      "type": ["string", "null"],
+      "x-hint": "version du référentiel ATT&CK utilisée, par exemple v20.1"
+    },
     "techniques": {"type": "array", "items": {"$ref": "#/$defs/technique"}}
   },
   "$defs": {
@@ -25,7 +34,42 @@
           "type": ["string", "null"],
           "pattern": "^https?://[^\\s<>\"']+$",
           "x-hint": "adresse complète commençant par https://, ou null pour le lien MITRE par défaut"
+        },
+        "mitigations": {"type": "array", "items": {"$ref": "#/$defs/mitigation"}},
+        "detections": {"type": "array", "items": {"$ref": "#/$defs/detection"}},
+        "reviewed": {
+          "type": ["string", "null"],
+          "format": "iso-date",
+          "x-hint": "date de notre analyse ou commentaire de cette technique, au format AAAA-MM-JJ"
+        },
+        "replaced_by": {
+          "type": ["string", "null"],
+          "pattern": "^T[0-9]{4}(\\.[0-9]{3})?$",
+          "x-hint": "identifiant de la technique qui la remplace, par exemple T1692.001, ou null"
         }
+      }
+    },
+    "mitigation": {
+      "type": "object",
+      "required": ["id", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^M[0-9]{4}$", "x-hint": "identifiant MITRE d'une mesure, par exemple M0930"},
+        "name": {"type": "string", "minLength": 1, "x-hint": "nom anglais de la mesure, tel qu'écrit sur attack.mitre.org"},
+        "note": {"type": ["string", "null"], "x-hint": "résumé court de ce que la mesure demande pour cette technique"}
+      }
+    },
+    "detection": {
+      "type": "object",
+      "required": ["id", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^(DET|DS)[0-9]{4}$",
+          "x-hint": "identifiant MITRE d'une stratégie de détection (DET0727) ou, pour les anciennes versions, d'une source de données (DS0029)"
+        },
+        "name": {"type": "string", "minLength": 1, "x-hint": "nom anglais de la stratégie de détection ou de la source de données"}
       }
     }
   }

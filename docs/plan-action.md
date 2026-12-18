@@ -9,6 +9,7 @@ Contexte retenu : il n'y a pas d'équipe cyber dédiée. La direction porte le r
 | Thématique | Contenu | Fichier |
 |---|---|---|
 | Gestion des vulnérabilités et des correctifs | 72 premières heures, poste dédié, calendrier IT et OT, fin de vie, sensibilisation, IA assistée | [plan-action-vulnerabilites.md](plan-action-vulnerabilites.md) |
+| CTI : actions issues de MITRE | méthode acteurs, techniques, mesures, actions ; actions par acteur et par scénario ; calendrier ; ce qui n'est pas fait (Shodan) | [plan-action-cti-actions.md](plan-action-cti-actions.md) |
 | CTI : cadrage et sources | objectifs, besoins prioritaires en renseignement, cycle, panorama des sources | [plan-action-cti-cadrage.md](plan-action-cti-cadrage.md) |
 | CTI : cadre juridique et OPSEC | ce qui est autorisé et interdit, données personnelles, règles de sécurité de la CTI | [plan-action-cti-juridique-opsec.md](plan-action-cti-juridique-opsec.md) |
 | CTI : les trois phases | veille manuelle, collecte automatisée, équipe dédiée | [plan-action-cti-phases.md](plan-action-cti-phases.md) |

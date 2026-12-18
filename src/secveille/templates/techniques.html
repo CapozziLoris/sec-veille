@@ -9,6 +9,9 @@
 </div>
 {% else %}
 <p class="lead">Les techniques d'attaque citées par les acteurs de menace et par les scénarios de la matrice des risques, d'après le référentiel MITRE ATT&amp;CK (surtout la matrice ICS, identifiants en <code>T0xxx</code>). Chaque identifiant renvoie à la fiche sur attack.mitre.org : les liens signalés par une flèche sortent de ce site et s'ouvrent dans le même onglet.</p>
+{% if t.imported_fr or t.attack_version %}
+<p class="muted" id="import-mitre">Données MITRE ATT&amp;CK for ICS{% if t.attack_version %} {{ t.attack_version }}{% endif %}{% if t.imported_fr %}, importées le {{ t.imported_fr }}{% endif %}.{% if m.actions.actors or m.actions.scenarios %} Les mesures de chaque technique sont regroupées par acteur et par scénario sur la page <a href="{{ rel }}actions-cti.html">Actions CTI</a>.{% endif %}</p>
+{% endif %}
 {% if t.present %}
 <p class="muted">Les noms et tactiques viennent du catalogue <code>cti/techniques.yml</code>{% if m.doc_idx.get('editer-acteurs') %} (<a href="{{ rel }}{{ m.doc_idx['editer-acteurs'] }}">comment l'enrichir</a>){% endif %}. Une technique « non cataloguée » n'y figure pas encore : seul son identifiant est connu.</p>
 {% else %}
@@ -18,14 +21,15 @@
 <table class="data">
   <caption>Techniques MITRE ATT&amp;CK ({{ t.all|length }}), triées par identifiant</caption>
   <thead>
-    <tr><th scope="col">Technique</th><th scope="col">Nom</th><th scope="col">Tactique</th><th scope="col">Acteurs qui l'utilisent</th><th scope="col">Scénarios concernés</th></tr>
+    <tr><th scope="col">Technique</th><th scope="col">Nom</th><th scope="col">Tactique</th><th scope="col">Mesures MITRE</th><th scope="col">Acteurs qui l'utilisent</th><th scope="col">Scénarios concernés</th></tr>
   </thead>
   <tbody>
 {% for x in t.all %}
     <tr id="t-{{ x.id|lower }}">
       <th scope="row">{% if x.url %}{{ ext_link(x.url, x.id, 'Fiche MITRE ATT&CK de ' ~ x.id) }}{% else %}{{ x.id }}{% endif %}</th>
-      <td>{% if x.name %}{{ x.name }}{% else %}<span class="muted">non catalogué</span>{% endif %}{% if x.note %}<br><span class="muted">{{ x.note }}</span>{% endif %}</td>
+      <td>{% if x.name %}{{ x.name }}{% else %}<span class="muted">non catalogué</span>{% endif %}{% if x.replaced_by %}<br><span class="muted">remplacée par <a href="#t-{{ x.replaced_by|lower }}">{{ x.replaced_by }}</a></span>{% endif %}{% if x.note %}<br><span class="muted">{{ x.note }}</span>{% endif %}{% if x.reviewed_fr %}<br><span class="muted">Analyse du {{ x.reviewed_fr }}</span>{% endif %}</td>
       <td>{{ x.tactic if x.tactic else 'non renseignée' }}</td>
+      <td>{% if x.mitigations %}<ul class="tlist">{% for mit in x.mitigations %}<li>{{ ext_link(mit.url, mit.id ~ ' · ' ~ mit.name, 'Mesure MITRE ' ~ mit.id) }}</li>{% endfor %}</ul>{% else %}<span class="muted">aucune relevée</span>{% endif %}</td>
       <td>{% for a in x.actors %}<a href="{{ rel }}{{ a.href }}">{{ a.name }}</a>{% if a.status != 'validated' %} <span class="muted">(à valider)</span>{% endif %}{% if not loop.last %}, {% endif %}{% else %}<span class="muted">aucun</span>{% endfor %}</td>
       <td>{% for s in x.scenarios %}<a href="{{ rel }}{{ s.href }}" title="{{ s.name }}">{{ s.id }}</a>{% if not loop.last %}, {% endif %}{% else %}<span class="muted">aucun</span>{% endfor %}</td>
     </tr>

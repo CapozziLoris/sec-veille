@@ -30,7 +30,7 @@ scenarios:
     treatment: "À étudier : correctifs prioritaires sur les serveurs exposés, double authentification sur les bastions, sauvegardes hors ligne de l'AD et du SCADA."
     owner: ""
     status: validated
-    last_review: 2026-12-17
+    last_review: 2026-12-18
     sources: []
 
   - id: R02
@@ -50,7 +50,7 @@ scenarios:
     treatment: "À étudier : verrouiller le mode de l'automate de sécurité, isoler son poste de programmation, journaliser les changements de configuration."
     owner: ""
     status: validated
-    last_review: 2026-12-17
+    last_review: 2026-12-18
     sources: []
 
   - id: R03
@@ -70,7 +70,7 @@ scenarios:
     treatment: "À étudier : correctifs sous 15 jours pour les vulnérabilités exploitées, administration depuis un réseau dédié, journaux vers le SIEM."
     owner: ""
     status: validated
-    last_review: 2026-12-17
+    last_review: 2026-12-18
     sources: []
 
   - id: R04
@@ -90,7 +90,7 @@ scenarios:
     treatment: "À étudier : accès de maintenance à la demande avec enregistrement de session, contrôle des supports USB, comptes nominatifs."
     owner: ""
     status: validated
-    last_review: 2026-12-17
+    last_review: 2026-12-18
     sources: []
 
   - id: R05
@@ -105,12 +105,12 @@ scenarios:
       assets: []
       asset_kinds: [plc, hmi]
       zones: []
-    techniques: [T0823, T0883]
+    techniques: [T0823, T0883, T1694.001]
     existing_controls: []
     treatment: "À étudier : changer les mots de passe par défaut, vérifier l'absence d'exposition, désactiver les accès distants inutiles."
     owner: ""
     status: validated
-    last_review: 2026-12-17
+    last_review: 2026-12-18
     sources: []
 
   - id: R06
@@ -130,7 +130,7 @@ scenarios:
     treatment: "À étudier : surveillance des échanges du procédé, sauvegardes des programmes, procédure de reprise manuelle."
     owner: ""
     status: validated
-    last_review: 2026-12-17
+    last_review: 2026-12-18
     sources: []
 
   - id: R07
@@ -150,7 +150,7 @@ scenarios:
     treatment: "À étudier : contrôle des supports amovibles, séparation des rôles, journal des modifications de programme."
     owner: ""
     status: validated
-    last_review: 2026-12-17
+    last_review: 2026-12-18
     sources: []
 
   - id: R08
@@ -170,7 +170,7 @@ scenarios:
     treatment: "À étudier : mises à jour régulières de la VM, sauvegarde du dépôt, rotation du mot de passe."
     owner: ""
     status: validated
-    last_review: 2026-12-17
+    last_review: 2026-12-18
     sources: []
 
   - id: R09
@@ -190,5 +190,5 @@ scenarios:
     treatment: "À étudier : cloisonner les données de R&D, journaliser les accès, durcir les comptes à privilèges."
     owner: ""
     status: validated
-    last_review: 2026-12-17
+    last_review: 2026-12-18
     sources: []

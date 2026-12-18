@@ -56,7 +56,7 @@ def test_assets_table_is_paginated_and_filterable(site):
 
 def test_app_js_is_loaded_once_per_page(site):
     for p in sorted(site.rglob("*.html")):
-        if p.name == "matrice-risques.html":
+        if p.name in ("matrice-risques.html", "actions-cti.html"):
             assert "<script" not in read(p)  # page volontairement lisible sans JavaScript
             continue
         n = len(re.findall(r'<script src="[^"]*static/app\.js" defer></script>', read(p)))
