@@ -17,6 +17,7 @@ Ce document dit qui fait quoi, dans quels délais et avec quelles règles, pour 
 3. **L'outil propose, des personnes décident.** Les scores et les délais affichés sont des recommandations. Le suivi est tenu à la main dans `remediation/status.yml`.
 4. **Une vulnérabilité exploitée passe avant une vulnérabilité notée.** Une CVE du catalogue KEV (CISA ou ENISA) sur un équipement joignable est traitée avant une CVE à fort score mais sans exploitation connue.
 5. **Ce qui est inconnu est dit comme tel.** Une version non relevée, un correctif non confirmé, une analyse rédigée par IA : on l'écrit.
+6. **Un correctif appliqué trop tôt peut faire plus de dégâts qu'une vulnérabilité active.** En OT surtout, un correctif posé sans test ni fenêtre peut arrêter le process ou dégrader la sûreté, alors qu'une vulnérabilité bien réelle peut être contenue par des mesures compensatoires. On corrige quand c'est sûr, on atténue en attendant.
 
 ## 3. Domaines et sites
 
@@ -61,9 +62,19 @@ Délais cibles recommandés, repris de `config/risk.yml` :
 
 Test avant production : un serveur pilote d'abord, puis le reste, avec une sauvegarde ou un instantané de la machine virtuelle avant l'intervention.
 
+**Outil de déploiement.** Au démarrage, les correctifs Windows passent par WSUS et ceux de Debian par `apt`. Pour aller vers l'automatique, on prévoit un outil de gestion centralisée des correctifs, par exemple ManageEngine (Endpoint Central ou Patch Manager Plus), qui couvre Windows, Linux et les logiciels tiers et fournit un rapport de conformité. Cet outil est lui-même une cible : plusieurs produits ManageEngine figurent au catalogue KEV. Il est donc inventorié, mis à jour en priorité, et son accès d'administration est restreint aux bastions.
+
 ### 5.2 OT (Paris-1 industriel, Normandy-4)
 
 Mode : **manuel, une fenêtre planifiée par an** (arrêt annuel).
+
+Contraintes propres à l'OT :
+
+- **Disponibilité et sûreté d'abord :** un redémarrage ou une mise à jour peut arrêter la production ou désactiver une protection. Aucun arrêt hors fenêtre sans accord de l'exploitation.
+- **Compatibilité :** un correctif doit être validé par l'éditeur ou l'intégrateur pour la version exacte de l'automate, de l'IHM et du logiciel d'ingénierie. Un patch non validé peut rendre le process inutilisable.
+- **Matériel ancien et durée de vie longue :** des équipements de plus de dix ans, parfois sans correctif ni support, restent en service. C'est la mesure compensatoire qui les protège, pas le patch.
+- **Intervention sur place limitée :** l'exploitant ne peut pas toujours se déplacer, ce qui rallonge les relevés et les interventions.
+- **Pas de retour arrière rapide :** sauvegarde des programmes et configuration avant toute modification, et un plan de retour arrière écrit.
 
 - **Pas de délai cible en jours** pour l'OT : l'outil affiche « fenêtre de maintenance planifiée » et non un nombre de jours. Un correctif OT se pose pendant la fenêtre, pas dans un délai de 7 ou 30 jours.
 - **Entre deux fenêtres, la réponse est la mesure compensatoire :** filtrage par le pare-feu, coupure d'un accès distant, restriction des comptes, surveillance renforcée, retrait d'un équipement d'Internet.
@@ -85,6 +96,23 @@ Une mise à jour qui ne corrige pas une vulnérabilité exploitée n'est pas app
 - **Pas de quarantaine pour une vulnérabilité exploitée et joignable :** on applique la mesure compensatoire tout de suite et le correctif dès qu'il est éprouvé (section 5.3 pour l'OT).
 - **Durée par criticité :** fixée avec l'exploitation, puis inscrite dans `config/risk.yml` quand elle sera arrêtée.
 - **Versions figées :** les images et paquets de la production sont épinglés sur une version précise ; on change cette version volontairement, pas à chaque reconstruction.
+
+### 5.5 Scans actifs
+
+- **En OT, pas de scan actif par défaut.** Un scan réseau peut faire planter un automate ou saturer un équipement ancien. On préfère l'écoute passive du trafic, les exports de l'outil d'ingénierie et les relevés manuels.
+- **Si un scan actif est nécessaire :** pendant une fenêtre, sur un périmètre précis, avec l'accord de l'exploitation OT, à débit limité, jamais sur l'automate de sécurité.
+- **En IT :** scans autorisés à débit limité, hors des heures critiques, et annoncés à l'exploitation. Un serveur du domaine industriel (AD, SCADA) est traité comme de l'OT.
+- **Chaque relevé indique sa source** dans l'inventaire (`script`, `manual`, `passive`, `active-window`), pour savoir comment il a été obtenu.
+
+### 5.6 Fin de vie et durée de vie
+
+On suit les dates de fin de support de tout ce qui est dans l'inventaire : systèmes d'exploitation, logiciels, firmwares, pare-feu, automates et IHM.
+
+- **Suivi :** la date de fin de support (ou de fin de commercialisation) de chaque composant est notée dans l'inventaire. Un champ dédié reste à ajouter à l'outil ; en attendant, elle se note dans `note`.
+- **Alerte :** un composant dont le support se termine dans moins de douze mois entre dans le plan de migration. Un composant déjà hors support passe en `patchable: false`, avec mesures compensatoires et plan de remplacement.
+- **OS et logiciels dépréciés :** migration planifiée, par exemple le poste d'ingénierie de Normandy-4 sous Windows 7 (hors support depuis 2020), Windows Server 2016 (fin du support étendu début 2027) et Debian 12 (support standard terminé, support long à vérifier).
+- **Automates et équipements de terrain :** vérifier la durée de vie annoncée par l'éditeur, son statut commercial et la disponibilité des pièces et des correctifs. Prévoir le remplacement à l'arrêt annuel, avec son budget, avant que le matériel ne soit plus supporté.
+- **Revue au moins annuelle,** avec la revue de la politique et la fenêtre de patch.
 
 ## 6. Décider quoi faire d'une détection
 
@@ -111,7 +139,20 @@ Le suivi utilise les statuts de l'outil : `open`, `planned`, `mitigated`, `patch
 
 ## 7. Plan d'action
 
-Les échéances sont à fixer avec la GRC. Elles sont exprimées par phases pour ne pas inventer de dates.
+### Les 72 premières heures
+
+Avant de dérouler les phases, on commence par ces actions. Elles ne demandent aucun patch OT.
+
+| Délai | Action | Responsable |
+|---|---|---|
+| 24 h | désigner les responsables IT, OT et l'arbitrage ; geler tout patch OT non urgent ; sauvegarder configurations et programmes avant toute action | RSSI, exploitation |
+| 24 h | **aucun scan actif en OT** ; on s'en tient aux relevés passifs et aux données déjà reçues | veille |
+| 48 h | vérifier ce qui est joignable depuis Internet, le tertiaire et les prestataires, et fermer ce qui n'a pas à l'être | exploitation IT, réseau |
+| 48 h | vulnérabilités exploitées (KEV) sur les équipements IT joignables : par exemple le service WSUS (CVE-2025-59287) sur `ter-up01` si le rôle est actif, et l'interface Webmin de `dns01-p1` (port 10000) à restreindre | exploitation IT |
+| 48 h | poste d'ingénierie de Normandy-4 sous Windows 7 : isoler (pas d'accès à Internet, accès seulement depuis le bastion, ports USB contrôlés) | exploitation OT |
+| 72 h | relever la révision de chaque Windows (`winver`), revoir les détections critiques et exploitées, et inscrire une décision pour chacune dans `remediation/status.yml` (`planned`, `mitigated` ou `accepted`) | veille, exploitation |
+
+Les échéances des phases suivantes sont à fixer avec la GRC. Elles sont exprimées par phases pour ne pas inventer de dates.
 
 | Phase | Contenu | Livrable | Responsable |
 |---|---|---|---|
@@ -119,10 +160,11 @@ Les échéances sont à fixer avec la GRC. Elles sont exprimées par phases pour
 | 1. Lecture des détections | filtres par site et par domaine IT ou OT (déjà en place), ajout d'un filtre « correctif disponible ou non », colonne « prochaine fenêtre » | page détections enrichie | veille |
 | 2. IT manuel | premier cycle de correctifs sur les serveurs IT, suivi dans `remediation/status.yml`, revue hebdomadaire des détections critiques | premier cycle documenté | exploitation IT |
 | 3. OT planifié | fixer la date de la fenêtre annuelle, préparer la liste de correctifs et les mesures compensatoires entre deux fenêtres ; revue de la politique à la même date | calendrier de la fenêtre | exploitation OT, RSSI |
-| 4. IT automatisé | WSUS avec approbation planifiée pour les Windows, mises à jour de sécurité automatiques pour les Debian, avec anneaux de test | correctifs IT planifiés | exploitation IT |
+| 4. IT automatisé | outil de déploiement centralisé (par exemple ManageEngine, section 5.1) avec WSUS pour les Windows, mises à jour de sécurité automatiques pour les Debian, avec anneaux de test | correctifs IT planifiés | exploitation IT |
 | 5. Supervision | envoi des journaux de l'outil et des traces de correctifs vers le SIEM (`sec-se01`), alertes sur une CVE exploitée nouvelle | tableau de bord SIEM | veille, sécurité |
 | 6. Sensibilisation et formation | voir la section 7.1 | supports et sessions | RSSI, exploitation |
 | 7. IA assistée | première année : analyse assistée de chaque détection, confirmation humaine, conservation des analyses ; bilan puis cadrage plus poussé (section 9) | bilan à un an | veille, RSSI |
+| 8. Fin de vie | inventorier les dates de fin de support, plan de migration des OS et logiciels dépréciés, durée de vie des automates (section 5.6) | tableau de fin de vie | veille, exploitation |
 
 L'automatisation ne concerne **que l'IT**. L'OT reste manuel : l'automatiser n'est pas envisagé.
 
@@ -145,6 +187,7 @@ Une politique de correctifs ne tient que si les personnes suivent. Ces actions p
 - Part des détections dans le délai cible (IT) et part traitée à la dernière fenêtre (OT).
 - Part des composants dont la version est inconnue (angles morts).
 - Nombre d'acceptations de risque et leur date de revue.
+- Part des équipements et logiciels hors support ou à moins de douze mois de la fin de support.
 
 ## 9. Usage de l'IA
 
