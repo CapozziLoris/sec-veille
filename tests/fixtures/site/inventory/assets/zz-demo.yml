@@ -57,3 +57,14 @@ assets:
     patchable: unknown
     components:
       - { id: hmi, type: application, vendor: acme, product: hmi_runtime, version: "5.1", source: docs, confidence: assumed, observed: null }
+  - id: demo-plc-inconnu
+    name: "Automate non identifié (démo)"
+    site: normandy-4
+    kind: plc
+    role: "Automate de démonstration dont le composant n'est pas identifié"
+    purdue: 1
+    interfaces: [ { zone: n4-process, vlan: 541, ip: 10.105.41.98 } ]
+    criticality: 3
+    patchable: unknown
+    components:
+      - { id: firmware, type: firmware, vendor: null, product: null, version: null, source: docs, confidence: assumed }

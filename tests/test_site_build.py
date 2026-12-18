@@ -177,7 +177,7 @@ def test_asset_page(demo_root):
     for needle in ("simatic_s7-1500", "V2.8", "Écoute passive", "Déclaré", "2026-07-01", "relevé ancien",
                    "Détections (2)", "Angles morts", "Niveau Purdue", "Site OT"):
         assert needle in txt, needle
-    unknown = visible_text(text_of(demo_root / "site" / "equipements" / "plc-n4-emu01.html"))
+    unknown = visible_text(text_of(demo_root / "site" / "equipements" / "demo-plc-inconnu.html"))
     assert "à identifier" in unknown and "jamais relevé" in unknown.lower()
 
 
