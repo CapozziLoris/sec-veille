@@ -69,6 +69,7 @@ Mode : **manuel, une fenêtre planifiée par an** (arrêt annuel).
 - **Entre deux fenêtres, la réponse est la mesure compensatoire :** filtrage par le pare-feu, coupure d'un accès distant, restriction des comptes, surveillance renforcée, retrait d'un équipement d'Internet.
 - **Avant la fenêtre :** préparer la liste des correctifs, vérifier leur compatibilité avec l'éditeur ou l'intégrateur, les tester sur une maquette ou un équipement de rechange, prévoir la sauvegarde des programmes et un retour arrière.
 - **Après la fenêtre :** vérifier le fonctionnement, relever les nouvelles versions dans l'inventaire, clore les entrées de suivi.
+- **Revue annuelle de la politique :** elle a lieu en même temps que la fenêtre de patch, une fois par an. On y relit les délais, les rôles, les mesures compensatoires et les décisions d'acceptation de risque.
 - **Pas de version « latest » en production :** on installe une version précise, jamais la dernière publiée sans contrôle. Voir la quarantaine en 5.4.
 - **Automate de sécurité (safety) :** aucun correctif ni interrogation active hors fenêtre, validation de la sûreté obligatoire.
 
@@ -117,10 +118,11 @@ Les échéances sont à fixer avec la GRC. Elles sont exprimées par phases pour
 | 0. Socle | compléter l'inventaire : versions des automates, IHM, switches, révisions Windows (`winver`), logiciel du SCADA, ERP, historian | inventaire à jour | veille, Audit, intégrateur |
 | 1. Lecture des détections | filtres par site et par domaine IT ou OT (déjà en place), ajout d'un filtre « correctif disponible ou non », colonne « prochaine fenêtre » | page détections enrichie | veille |
 | 2. IT manuel | premier cycle de correctifs sur les serveurs IT, suivi dans `remediation/status.yml`, revue hebdomadaire des détections critiques | premier cycle documenté | exploitation IT |
-| 3. OT planifié | fixer la date de la fenêtre annuelle, préparer la liste de correctifs et les mesures compensatoires entre deux fenêtres | calendrier de la fenêtre | exploitation OT, RSSI |
+| 3. OT planifié | fixer la date de la fenêtre annuelle, préparer la liste de correctifs et les mesures compensatoires entre deux fenêtres ; revue de la politique à la même date | calendrier de la fenêtre | exploitation OT, RSSI |
 | 4. IT automatisé | WSUS avec approbation planifiée pour les Windows, mises à jour de sécurité automatiques pour les Debian, avec anneaux de test | correctifs IT planifiés | exploitation IT |
 | 5. Supervision | envoi des journaux de l'outil et des traces de correctifs vers le SIEM (`sec-se01`), alertes sur une CVE exploitée nouvelle | tableau de bord SIEM | veille, sécurité |
 | 6. Sensibilisation et formation | voir la section 7.1 | supports et sessions | RSSI, exploitation |
+| 7. IA assistée | première année : analyse assistée de chaque détection, confirmation humaine, conservation des analyses ; bilan puis cadrage plus poussé (section 9) | bilan à un an | veille, RSSI |
 
 L'automatisation ne concerne **que l'IT**. L'OT reste manuel : l'automatiser n'est pas envisagé.
 
@@ -149,6 +151,7 @@ Une politique de correctifs ne tient que si les personnes suivent. Ces actions p
 L'IA aide à analyser et à rédiger des notes sur les vulnérabilités qui ressortent. Elle ne décide rien.
 
 - **La décision est humaine :** un rôle de la section 4 relit, tranche (corriger, atténuer, accepter) et signe. Un texte rédigé avec une IA est signalé comme tel et relu avant tout envoi. Cette politique l'est.
-- **Première phase :** l'IA fait une première analyse (résumé, pertinence pour nos équipements, mesure compensatoire proposée) à partir de consignes cadrées. On garde les cas où l'humain a corrigé ou refusé la proposition.
-- **Entraînement :** ces cas servent à ajuster les consignes et à entraîner l'équipe à relire de façon critique. À terme, on étudiera des options plus poussées, par exemple un modèle plus cadré, adapté à notre inventaire et à nos décisions passées.
+- **Première année :** l'IA fait une première analyse de chaque détection (résumé, pertinence pour nos équipements, mesure compensatoire proposée) à partir de consignes cadrées. Une personne confirme, corrige ou refuse. Toutes les analyses et toutes les décisions humaines sont conservées pendant un an.
+- **Bilan après un an :** ces analyses confirmées servent de base pour juger la qualité de l'IA (part des propositions retenues, erreurs fréquentes) et pour entraîner l'équipe à relire de façon critique.
+- **Ensuite :** on planifie un meilleur cadrage de l'IA, par exemple un modèle entraîné ou ajusté sur notre historique et notre inventaire, pour automatiser davantage d'étapes. Les décisions de correction restent humaines tant que ce bilan ne les a pas justifiées.
 - **Données :** l'IA ne reçoit ni mot de passe, ni jeton, ni donnée de l'inventaire qui n'a pas à sortir.

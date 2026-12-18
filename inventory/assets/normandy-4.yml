@@ -52,7 +52,7 @@ assets:
     criticality: 4
     patchable: false
     components:
-      - { id: os, type: os, vendor: null, product: null, version: null, source: docs, confidence: assumed }
+      - { id: os, type: os, vendor: microsoft, product: windows_7, version: null, source: manual, confidence: declared, observed: 2026-12-18, note: "Windows 7 SP1 (indiqué par l'exploitant). Système sans support de Microsoft depuis janvier 2020 : aucun correctif de sécurité, mesures compensatoires obligatoires. Le NVD n'est pas interrogé pour ce produit tant que la version reste inconnue ; seules les CVE exploitées (KEV) sont listées" }
       - { id: eng-tool, type: application, vendor: null, product: null, version: null, source: docs, confidence: assumed, note: "Outil d'ingénierie des automates à relever" }
 
   # ---------------- Unité EPCU : production et conversion d'énergie
@@ -66,7 +66,7 @@ assets:
     criticality: 4
     patchable: false
     components:
-      - { id: firmware, type: firmware, vendor: null, product: null, version: null, source: docs, confidence: assumed, note: "Marque, modèle et firmware à relever" }
+      - { id: firmware, type: firmware, vendor: schneider-electric, product: modicon_m340_firmware, version: "3.20", source: manual, confidence: declared, observed: 2026-12-18, note: "Automate Schneider Electric Modicon M340, CPU BMXP342020, firmware 3.20 (indiqué par l'exploitant : tous les automates). Relevé à distance, non vérifié sur site" }
   - id: hmi-n4-epcu01
     name: "HMI EPCU01"
     site: normandy-4
@@ -77,7 +77,7 @@ assets:
     criticality: 3
     patchable: unknown
     components:
-      - { id: hmi, type: firmware, vendor: null, product: null, version: null, source: docs, confidence: assumed }
+      - { id: hmi, type: firmware, vendor: schneider-electric, product: xbtgt2930, version: null, source: manual, confidence: declared, observed: 2026-12-18, note: "IHM Schneider Electric Magelis XBTGT2930 (indiqué par l'exploitant). Version du firmware et du logiciel non relevée" }
 
   # ---------------- Unité EMU : électrolyse
   - id: plc-n4-emu01
@@ -90,7 +90,7 @@ assets:
     criticality: 5
     patchable: false
     components:
-      - { id: firmware, type: firmware, vendor: null, product: null, version: null, source: docs, confidence: assumed, note: "Marque, modèle et firmware à relever" }
+      - { id: firmware, type: firmware, vendor: schneider-electric, product: modicon_m340_firmware, version: "3.20", source: manual, confidence: declared, observed: 2026-12-18, note: "Automate Schneider Electric Modicon M340, CPU BMXP342020, firmware 3.20 (indiqué par l'exploitant : tous les automates). Relevé à distance, non vérifié sur site" }
   - id: hmi-n4-emu01
     name: "HMI EMU01"
     site: normandy-4
@@ -101,7 +101,7 @@ assets:
     criticality: 3
     patchable: unknown
     components:
-      - { id: hmi, type: firmware, vendor: null, product: null, version: null, source: docs, confidence: assumed }
+      - { id: hmi, type: firmware, vendor: schneider-electric, product: xbtgt2930, version: null, source: manual, confidence: declared, observed: 2026-12-18, note: "IHM Schneider Electric Magelis XBTGT2930 (indiqué par l'exploitant). Version du firmware et du logiciel non relevée" }
 
   # ---------------- Unité H2IU : infrastructure H2
   - id: plc-n4-h2iu01
@@ -114,7 +114,7 @@ assets:
     criticality: 5
     patchable: false
     components:
-      - { id: firmware, type: firmware, vendor: null, product: null, version: null, source: docs, confidence: assumed, note: "Marque, modèle et firmware à relever" }
+      - { id: firmware, type: firmware, vendor: schneider-electric, product: modicon_m340_firmware, version: "3.20", source: manual, confidence: declared, observed: 2026-12-18, note: "Automate Schneider Electric Modicon M340, CPU BMXP342020, firmware 3.20 (indiqué par l'exploitant : tous les automates). Relevé à distance, non vérifié sur site" }
   - id: hmi-n4-h2iu01
     name: "HMI H2IU01"
     site: normandy-4
@@ -125,7 +125,7 @@ assets:
     criticality: 3
     patchable: unknown
     components:
-      - { id: hmi, type: firmware, vendor: null, product: null, version: null, source: docs, confidence: assumed }
+      - { id: hmi, type: firmware, vendor: schneider-electric, product: xbtgt2930, version: null, source: manual, confidence: declared, observed: 2026-12-18, note: "IHM Schneider Electric Magelis XBTGT2930 (indiqué par l'exploitant). Version du firmware et du logiciel non relevée" }
   - id: hmi-n4-h2iu02
     name: "HMI H2IU02"
     site: normandy-4
@@ -136,7 +136,7 @@ assets:
     criticality: 3
     patchable: unknown
     components:
-      - { id: hmi, type: firmware, vendor: null, product: null, version: null, source: docs, confidence: assumed }
+      - { id: hmi, type: firmware, vendor: schneider-electric, product: xbtgt2930, version: null, source: manual, confidence: declared, observed: 2026-12-18, note: "IHM Schneider Electric Magelis XBTGT2930 (indiqué par l'exploitant). Version du firmware et du logiciel non relevée" }
 
   # ---------------- Unité de sécurité (safety)
   - id: pss-n4-su01
