@@ -21,7 +21,9 @@ assets:
     patchable: unknown
     reachable_from: [ p1-remote-ind ]
     components:
-      - { id: firmware, type: firmware, vendor: null, product: null, version: null, source: docs, confidence: assumed, note: "Console d'administration du pare-feu : marque et version à relever" }
+      - { id: os, type: os, vendor: opnsense, product: opnsense, version: "25.1.12", source: manual, confidence: declared, observed: 2026-12-18, note: "OPNsense 25.1.12-amd64, indiqué par le groupe pour les pare-feux" }
+      - { id: freebsd, type: os, vendor: freebsd, product: freebsd, version: "14.2-p4", source: manual, confidence: declared, observed: 2026-12-18, note: "FreeBSD 14.2-RELEASE-p4 (système sous OPNsense). Correctifs de sécurité FreeBSD numérotés pN" }
+      - { id: openssl, type: application, vendor: openssl, product: openssl, version: "3.0.17", source: manual, confidence: declared, observed: 2026-12-18, note: "OpenSSL 3.0.17 de l'image OPNsense" }
 
   - id: ind-sca01-n4
     name: "SCADA local Normandy-4"

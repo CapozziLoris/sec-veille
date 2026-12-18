@@ -18,18 +18,24 @@ assets:
     patchable: unknown
     internet_exposed: true
     components:
-      - { id: firmware, type: firmware, vendor: null, product: null, version: null, source: docs, confidence: assumed, note: "Marque et version à relever sur la console fw01" }
+      - { id: os, type: os, vendor: opnsense, product: opnsense, version: "25.1.12", source: manual, confidence: declared, observed: 2026-12-18, note: "OPNsense 25.1.12-amd64, indiqué par le groupe pour les pare-feux" }
+      - { id: freebsd, type: os, vendor: freebsd, product: freebsd, version: "14.2-p4", source: manual, confidence: declared, observed: 2026-12-18, note: "FreeBSD 14.2-RELEASE-p4 (système sous OPNsense). Correctifs de sécurité FreeBSD numérotés pN" }
+      - { id: openssl, type: application, vendor: openssl, product: openssl, version: "3.0.17", source: manual, confidence: declared, observed: 2026-12-18, note: "OpenSSL 3.0.17 de l'image OPNsense" }
 
   - id: dns01-p1
     name: "DNS / proxy Exchange"
     site: paris-1
     kind: proxy
     role: "DNS et proxy de sortie (flux de veille, GitHub)"
-    interfaces: [ { zone: p1-exchange } ]
+    interfaces: [ { zone: p1-exchange, ip: 10.101.10.3 } ]
     criticality: 3
     patchable: true
     components:
-      - { id: os, type: os, vendor: null, product: null, version: null, source: docs, confidence: assumed, note: "OS et logiciel proxy à relever" }
+      - { id: os, type: os, vendor: debian, product: debian_linux, version: "12", source: script, confidence: confirmed, observed: 2026-12-18, note: "Paquets Debian 12 (deb12u) vus par nmap. Noyau non relevé" }
+      - { id: openssh, type: application, vendor: openbsd, product: openssh, version: null, source: script, confidence: confirmed, observed: 2026-12-18, note: "Version amont 9.2p1 NON comparée : paquet Debian aux correctifs rétroportés, le NVD donnerait surtout de faux positifs. Seules les CVE exploitées (KEV) sont listées. Paquet Debian 9.2p1-2+deb12u6. Version amont : Debian rétroporte les correctifs, une CVE listée peut déjà être corrigée par le paquet (vérifier avec apt)" }
+      - { id: bind, type: application, vendor: isc, product: bind, version: null, source: script, confidence: confirmed, observed: 2026-12-18, note: "Version amont 9.18.33 NON comparée : paquet Debian aux correctifs rétroportés, le NVD donnerait surtout de faux positifs. Seules les CVE exploitées (KEV) sont listées. Paquet Debian 9.18.33-1~deb12u2 (port 53). Même réserve sur les correctifs rétroportés" }
+      - { id: webmin, type: application, vendor: webmin, product: webmin, version: "2.303", source: manual, confidence: declared, observed: 2026-12-17, note: "Version 2.303 relevée par l'Audit sur le « serveur DNS » (2.680 disponible). Le port 10000/tcp, port par défaut de Webmin, est ouvert sur dns01 : rattaché ici, à confirmer en ouvrant https://10.101.10.3:10000" }
+      - { id: proxy, type: application, vendor: null, product: null, version: null, source: docs, confidence: assumed, note: "Logiciel de proxy de sortie à relever (aucun port de proxy vu par nmap)" }
 
   # ---------------- Security Zone
   - id: sec-se01
@@ -37,11 +43,13 @@ assets:
     site: paris-1
     kind: siem
     role: "SIEM (Elastic, sans interface, à confirmer)"
-    interfaces: [ { zone: p1-security } ]
+    interfaces: [ { zone: p1-security, ip: 10.101.40.17 } ]
     criticality: 3
     patchable: true
     components:
-      - { id: siem, type: application, vendor: elastic, product: elasticsearch, version: null, source: docs, confidence: assumed, note: "Elastic à confirmer, version à relever" }
+      - { id: os, type: os, vendor: debian, product: debian_linux, version: "12", source: script, confidence: confirmed, observed: 2026-12-18, note: "Paquets Debian 12 (deb12u10) vus par nmap" }
+      - { id: openssh, type: application, vendor: openbsd, product: openssh, version: null, source: script, confidence: confirmed, observed: 2026-12-18, note: "Version amont 9.2p1 NON comparée : paquet Debian aux correctifs rétroportés, le NVD donnerait surtout de faux positifs. Seules les CVE exploitées (KEV) sont listées. Paquet Debian 9.2p1-2+deb12u10 : version amont, correctifs rétroportés possibles" }
+      - { id: siem, type: application, vendor: elastic, product: elasticsearch, version: null, source: script, confidence: assumed, observed: 2026-12-18, note: "Ports 9200 (Elasticsearch) et 8220 (Fleet Server par défaut) ouverts en TLS : cohérent avec Elastic, version à relever" }
 
   - id: sec-vei01
     name: "VM de veille (sec-veille)"
@@ -54,6 +62,7 @@ assets:
     components:
       - { id: os, type: os, vendor: debian, product: debian_linux, version: "12", source: docs, confidence: declared, note: "Debian 12 headless. Relever la version de noyau et les paquets avec apt" }
       - { id: docker, type: application, vendor: docker, product: docker, version: null, source: docs, confidence: assumed, note: "Docker Engine et Compose : version à relever (docker version)" }
+      - { id: openssh, type: application, vendor: openbsd, product: openssh, version: null, source: script, confidence: confirmed, observed: 2026-12-18, note: "Version amont 9.2p1 NON comparée : paquet Debian aux correctifs rétroportés, le NVD donnerait surtout de faux positifs. Seules les CVE exploitées (KEV) sont listées. Paquet Debian 9.2p1-2+deb12u10 : version amont, correctifs rétroportés possibles" }
       - { id: caddy, type: application, vendor: caddyserver, product: caddy, version: null, source: docs, confidence: assumed, note: "Image caddy:2-alpine : relever le digest et la version (docker exec ... caddy version)" }
       - { id: python, type: application, vendor: python, product: python, version: null, source: docs, confidence: assumed, note: "Image python:3.13-slim : relever la version exacte" }
 
@@ -69,7 +78,9 @@ assets:
     criticality: 5
     patchable: unknown
     components:
-      - { id: firmware, type: firmware, vendor: null, product: null, version: null, source: docs, confidence: assumed, note: "Console d'administration du pare-feu : marque et version à relever" }
+      - { id: os, type: os, vendor: opnsense, product: opnsense, version: "25.1.12", source: manual, confidence: declared, observed: 2026-12-18, note: "OPNsense 25.1.12-amd64, indiqué par le groupe pour les pare-feux" }
+      - { id: freebsd, type: os, vendor: freebsd, product: freebsd, version: "14.2-p4", source: manual, confidence: declared, observed: 2026-12-18, note: "FreeBSD 14.2-RELEASE-p4 (système sous OPNsense). Correctifs de sécurité FreeBSD numérotés pN" }
+      - { id: openssl, type: application, vendor: openssl, product: openssl, version: "3.0.17", source: manual, confidence: declared, observed: 2026-12-18, note: "OpenSSL 3.0.17 de l'image OPNsense" }
 
   - id: ind-dc01
     name: "AD industriel Paris-1"
@@ -81,7 +92,7 @@ assets:
     criticality: 4
     patchable: true
     components:
-      - { id: os, type: os, vendor: microsoft, product: windows_server, version: null, source: docs, confidence: assumed, note: "Édition et build à relever" }
+      - { id: os, type: os, vendor: microsoft, product: windows_server_2016, version: null, source: script, confidence: confirmed, observed: 2026-12-18, note: "Windows Server 2016 Datacenter Evaluation, build 14393 (SMB). Édition d'évaluation : licence à régulariser. Révision (winver) à relever" }
 
   - id: ind-sca01
     name: "SCADA Paris-1"
@@ -94,7 +105,8 @@ assets:
     patchable: unknown
     reachable_from: [ p1-ter-ix, p1-remote-ind ]
     components:
-      - { id: os, type: os, vendor: microsoft, product: windows_server, version: null, source: docs, confidence: assumed }
+      - { id: os, type: os, vendor: debian, product: debian_linux, version: "12", source: script, confidence: confirmed, observed: 2026-12-18, note: "Corrige l'hypothèse « Windows » : nmap voit Debian 12 (OpenSSH deb12u4), seul le port 22 est ouvert. Interface web du SCADA non vue : relever le logiciel" }
+      - { id: openssh, type: application, vendor: openbsd, product: openssh, version: null, source: script, confidence: confirmed, observed: 2026-12-18, note: "Version amont 9.2p1 NON comparée : paquet Debian aux correctifs rétroportés, le NVD donnerait surtout de faux positifs. Seules les CVE exploitées (KEV) sont listées. Paquet Debian 9.2p1-2+deb12u4 : version amont, correctifs rétroportés possibles" }
       - { id: scada, type: application, vendor: null, product: null, version: null, source: docs, confidence: assumed, note: "Logiciel SCADA : éditeur et version à relever (console web du SCADA)" }
 
   # ---------------- Tertiary
@@ -110,7 +122,9 @@ assets:
     criticality: 4
     patchable: unknown
     components:
-      - { id: firmware, type: firmware, vendor: null, product: null, version: null, source: docs, confidence: assumed, note: "Console d'administration du pare-feu : marque et version à relever" }
+      - { id: os, type: os, vendor: opnsense, product: opnsense, version: "25.1.12", source: manual, confidence: declared, observed: 2026-12-18, note: "OPNsense 25.1.12-amd64, indiqué par le groupe pour les pare-feux" }
+      - { id: freebsd, type: os, vendor: freebsd, product: freebsd, version: "14.2-p4", source: manual, confidence: declared, observed: 2026-12-18, note: "FreeBSD 14.2-RELEASE-p4 (système sous OPNsense). Correctifs de sécurité FreeBSD numérotés pN" }
+      - { id: openssl, type: application, vendor: openssl, product: openssl, version: "3.0.17", source: manual, confidence: declared, observed: 2026-12-18, note: "OpenSSL 3.0.17 de l'image OPNsense" }
 
   - id: ter-dh01
     name: "Data Historian"
@@ -135,6 +149,9 @@ assets:
     criticality: 4
     patchable: true
     components:
+      - { id: os, type: os, vendor: debian, product: debian_linux, version: "12", source: script, confidence: confirmed, observed: 2026-12-18, note: "Paquets Debian 12 (deb12u4) vus par nmap" }
+      - { id: openssh, type: application, vendor: openbsd, product: openssh, version: null, source: script, confidence: confirmed, observed: 2026-12-18, note: "Version amont 9.2p1 NON comparée : paquet Debian aux correctifs rétroportés, le NVD donnerait surtout de faux positifs. Seules les CVE exploitées (KEV) sont listées. Paquet Debian 9.2p1-2+deb12u4 : version amont, correctifs rétroportés possibles" }
+      - { id: tomcat, type: application, vendor: apache, product: tomcat, version: null, source: script, confidence: confirmed, observed: 2026-12-18, note: "Apache Tomcat sur le port 8080 (héberge Guacamole), version à relever" }
       - { id: guacamole, type: application, vendor: apache, product: guacamole, version: null, source: docs, confidence: assumed }
 
   - id: ter-ba02
@@ -157,7 +174,7 @@ assets:
     criticality: 3
     patchable: true
     components:
-      - { id: os, type: os, vendor: microsoft, product: windows_server, version: null, source: docs, confidence: assumed }
+      - { id: os, type: os, vendor: microsoft, product: windows_server_2019, version: null, source: script, confidence: confirmed, observed: 2026-12-18, note: "Build 10.0.17763 = Windows Server 2019 (SMB et RDP). Rôle WSUS vu (ports 8530 et 8531). Révision (winver) à relever" }
 
   - id: ter-dc01
     name: "AD tertiaire Paris-1"
@@ -168,7 +185,7 @@ assets:
     criticality: 4
     patchable: true
     components:
-      - { id: os, type: os, vendor: microsoft, product: windows_server, version: null, source: docs, confidence: assumed }
+      - { id: os, type: os, vendor: microsoft, product: windows_server_2019, version: null, source: script, confidence: confirmed, observed: 2026-12-18, note: "Build 10.0.17763 = Windows Server 2019 (SMB et RDP). Révision (winver) à relever" }
 
   - id: ter-ep01
     name: "ERP"
@@ -203,5 +220,4 @@ assets:
     patchable: true
     components:
       - { id: netbox, type: application, vendor: null, product: netbox, version: null, source: docs, confidence: assumed }
-      - { id: os, type: os, vendor: debian, product: debian_linux, version: "12", source: manual, confidence: assumed, observed: 2026-12-17, note: "Noyau 6.1.0-35 relevé par l'Audit (document GRC du 17/12/2026) sur le « serveur DNS » ; 6.1.0-x correspond à Debian 12. Le groupe GRC doute que dns01 et net01 soient la même machine : à confirmer" }
-      - { id: webmin, type: application, vendor: webmin, product: webmin, version: "2.303", source: manual, confidence: declared, observed: 2026-12-17, note: "Version 2.303 relevée par l'Audit (2.680 disponible), sur le « serveur DNS » : même doute que pour le système, dns01 ou net01" }
+      - { id: os, type: os, vendor: null, product: null, version: null, source: docs, confidence: assumed, note: "OS à relever : l'Audit (noyau 6.1.0-35, Webmin 2.303) parlait du serveur DNS, ce relevé est maintenant rattaché à dns01-p1 (nmap du 18/12/2026)" }
