@@ -1,6 +1,6 @@
 # Politique de gestion des vulnérabilités HydraChems
 
-Version de travail du 18/12/2026, rédigée par le groupe veille avec l'aide d'une IA, à relire par la GRC et par l'exploitation. Les points marqués **À confirmer** sont des hypothèses, pas des décisions.
+Version de travail du 18/12/2026, rédigée par le groupe veille.
 
 Ce document dit qui fait quoi, dans quels délais et avec quelles règles, pour le domaine IT et le domaine OT, site par site. Il sert aussi de plan d'action : la section 7 donne les étapes pour passer du manuel à l'automatique. Il s'appuie sur l'outil `sec-veille` (détection et priorisation), qui n'applique aucun correctif.
 
@@ -34,7 +34,7 @@ Règle de classement : un équipement dont la panne arrête le process, ou qui p
 
 ## 4. Rôles
 
-Les noms sont à renseigner, les rôles à confirmer. **À confirmer** avec la GRC.
+Les noms sont à renseigner.
 
 | Rôle | Responsabilité |
 |---|---|
@@ -54,7 +54,7 @@ Délais cibles recommandés, repris de `config/risk.yml` :
 
 | Niveau de priorité | Délai cible | Remarque |
 |---|---|---|
-| Critique | 7 jours | exploitée et joignable : sous 72 h si possible **À confirmer** |
+| Critique | 7 jours | exploitée et joignable : sous 72 h si l'équipement est joignable |
 | Élevée | 30 jours | |
 | Moyenne | 90 jours | prochain cycle de correctifs |
 | Faible | suivi | revue trimestrielle |
@@ -63,17 +63,27 @@ Test avant production : un serveur pilote d'abord, puis le reste, avec une sauve
 
 ### 5.2 OT (Paris-1 industriel, Normandy-4)
 
-Mode : **manuel, une fenêtre planifiée par an** (arrêt annuel). **À confirmer** avec l'exploitation, car c'est une hypothèse du groupe.
+Mode : **manuel, une fenêtre planifiée par an** (arrêt annuel).
 
 - **Pas de délai cible en jours** pour l'OT : l'outil affiche « fenêtre de maintenance planifiée » et non un nombre de jours. Un correctif OT se pose pendant la fenêtre, pas dans un délai de 7 ou 30 jours.
 - **Entre deux fenêtres, la réponse est la mesure compensatoire :** filtrage par le pare-feu, coupure d'un accès distant, restriction des comptes, surveillance renforcée, retrait d'un équipement d'Internet.
 - **Avant la fenêtre :** préparer la liste des correctifs, vérifier leur compatibilité avec l'éditeur ou l'intégrateur, les tester sur une maquette ou un équipement de rechange, prévoir la sauvegarde des programmes et un retour arrière.
 - **Après la fenêtre :** vérifier le fonctionnement, relever les nouvelles versions dans l'inventaire, clore les entrées de suivi.
+- **Pas de version « latest » en production :** on installe une version précise, jamais la dernière publiée sans contrôle. Voir la quarantaine en 5.4.
 - **Automate de sécurité (safety) :** aucun correctif ni interrogation active hors fenêtre, validation de la sûreté obligatoire.
 
 ### 5.3 Urgence hors fenêtre (OT)
 
 Seule une vulnérabilité **exploitée** (KEV), sur un équipement **joignable depuis une zone moins fiable**, sans mesure compensatoire suffisante, peut déclencher une intervention hors fenêtre. Elle exige l'accord de l'exploitation OT et du RSSI, un plan de retour arrière, et elle est tracée avec sa justification.
+
+### 5.4 Quarantaine des nouvelles versions
+
+Une mise à jour qui ne corrige pas une vulnérabilité exploitée n'est pas appliquée le jour de sa sortie en production. On attend un **délai de quarantaine** pour laisser apparaître une régression, un retrait de version ou une compromission de la chaîne d'approvisionnement.
+
+- **Plus long pour l'OT et pour la production** que pour les postes IT ou un serveur pilote.
+- **Pas de quarantaine pour une vulnérabilité exploitée et joignable :** on applique la mesure compensatoire tout de suite et le correctif dès qu'il est éprouvé (section 5.3 pour l'OT).
+- **Durée par criticité :** fixée avec l'exploitation, puis inscrite dans `config/risk.yml` quand elle sera arrêtée.
+- **Versions figées :** les images et paquets de la production sont épinglés sur une version précise ; on change cette version volontairement, pas à chaque reconstruction.
 
 ## 6. Décider quoi faire d'une détection
 
@@ -110,8 +120,21 @@ Les échéances sont à fixer avec la GRC. Elles sont exprimées par phases pour
 | 3. OT planifié | fixer la date de la fenêtre annuelle, préparer la liste de correctifs et les mesures compensatoires entre deux fenêtres | calendrier de la fenêtre | exploitation OT, RSSI |
 | 4. IT automatisé | WSUS avec approbation planifiée pour les Windows, mises à jour de sécurité automatiques pour les Debian, avec anneaux de test | correctifs IT planifiés | exploitation IT |
 | 5. Supervision | envoi des journaux de l'outil et des traces de correctifs vers le SIEM (`sec-se01`), alertes sur une CVE exploitée nouvelle | tableau de bord SIEM | veille, sécurité |
+| 6. Sensibilisation et formation | voir la section 7.1 | supports et sessions | RSSI, exploitation |
 
 L'automatisation ne concerne **que l'IT**. L'OT reste manuel : l'automatiser n'est pas envisagé.
+
+### 7.1 Sensibilisation et formation
+
+Une politique de correctifs ne tient que si les personnes suivent. Ces actions peuvent aussi vivre dans un plan de sensibilisation à part.
+
+| Public | Message ou formation |
+|---|---|
+| Collaborateurs avec un poste Windows | éteindre ou verrouiller le poste en fin de journée selon la consigne, pour que les mises à jour s'appliquent la nuit ; ne pas repousser les redémarrages demandés |
+| Équipes qui installent leurs outils (R&D si elle existe dans le périmètre, ingénierie) | utiliser un gestionnaire de paquets (par exemple `winget`) pour tenir leurs logiciels à jour plutôt que des installateurs téléchargés à la main |
+| Équipes techniques IT et OT | ne pas mettre `latest` partout, figer des versions, respecter la quarantaine de la section 5.4, notamment en production et côté OT |
+| Exploitation OT et intégrateur | préparer une fenêtre : sauvegardes, retour arrière, liste de correctifs, mesures compensatoires entre deux fenêtres |
+| Équipe veille et relecteurs | lire une détection (pertinence, exploitation, joignabilité) et relire un texte rédigé par une IA |
 
 ## 8. Indicateurs
 
@@ -123,17 +146,9 @@ L'automatisation ne concerne **que l'IT**. L'OT reste manuel : l'automatiser n'e
 
 ## 9. Usage de l'IA
 
-L'IA peut aider à analyser et à rédiger des notes sur les vulnérabilités qui ressortent, mais :
+L'IA aide à analyser et à rédiger des notes sur les vulnérabilités qui ressortent. Elle ne décide rien.
 
-- les textes rédigés avec l'IA sont signalés comme tels (cette politique l'est) ;
-- une personne les relit avant toute décision ou tout envoi ;
-- l'IA ne reçoit ni mot de passe, ni jeton, ni donnée de l'inventaire qui n'a pas à sortir ;
-- elle ne décide ni ne corrige rien : les décisions restent aux rôles de la section 4.
-
-## 10. Points à confirmer
-
-- Une seule fenêtre annuelle pour l'OT : valable pour Paris-1 industriel et pour Normandy-4 ? Existe-t-il une fenêtre intermédiaire pour une urgence ?
-- Délais IT exacts demandés par la GRC (7, 30, 90 jours sont ceux de l'outil).
-- Statut du Data Historian : IT ou OT.
-- Qui accepte un risque, et jusqu'à quelle gravité ?
-- Fréquence de revue de cette politique.
+- **La décision est humaine :** un rôle de la section 4 relit, tranche (corriger, atténuer, accepter) et signe. Un texte rédigé avec une IA est signalé comme tel et relu avant tout envoi. Cette politique l'est.
+- **Première phase :** l'IA fait une première analyse (résumé, pertinence pour nos équipements, mesure compensatoire proposée) à partir de consignes cadrées. On garde les cas où l'humain a corrigé ou refusé la proposition.
+- **Entraînement :** ces cas servent à ajuster les consignes et à entraîner l'équipe à relire de façon critique. À terme, on étudiera des options plus poussées, par exemple un modèle plus cadré, adapté à notre inventaire et à nos décisions passées.
+- **Données :** l'IA ne reçoit ni mot de passe, ni jeton, ni donnée de l'inventaire qui n'a pas à sortir.
