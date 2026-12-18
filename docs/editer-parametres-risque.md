@@ -40,7 +40,7 @@ Si la version n'était pas connue (pertinence B) : 97.6 x 0.7 = 68.32, priorité
 
 ## Délais et actions : `remediation_policy`
 
-Pour chaque contexte (`it` ou `ot`) et chaque priorité, on indique un délai cible en jours (`target_days`, ou `null`) et une note. Ces textes sont affichés, jamais appliqués. Un équipement `patchable: false` reçoit toujours l'action « mesure compensatoire ».
+Pour chaque contexte (`it` ou `ot`) et chaque priorité, on indique un délai cible en jours (`target_days`, ou `null`) et une note. `exploited_target_days` (facultatif) donne un délai plus court quand la vulnérabilité est exploitée (KEV CISA ou ENISA, ou usage par des rançongiciels) : sans lui, `target_days` s'applique à toutes. Les valeurs par défaut du dépôt sont, en IT : critique 3 jours (1 si exploitée), élevée 7 (3), moyenne 30 (7), faible 90 (30). Ces textes sont affichés, jamais appliqués. Un équipement `patchable: false` reçoit toujours l'action « mesure compensatoire ».
 
 `ot_domains` liste les domaines de zone traités comme OT (`industrial`, `ot-site`) : c'est ce qui choisit entre la politique `it` et la politique `ot`.
 

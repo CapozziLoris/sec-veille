@@ -177,6 +177,9 @@ def _build_finding(
 
     policy = (risk["remediation_policy"].get(context) or {}).get(priority) or {}
     target_days = policy.get("target_days")
+    # Vulnérabilité exploitée (KEV CISA ou ENISA, ou usage par des rançongiciels) : délai plus court s'il est défini.
+    if (group.kev_cisa or group.kev_enisa or group.ransomware) and policy.get("exploited_target_days") is not None:
+        target_days = policy["exploited_target_days"]
     action = actions.choose_action(relevance, patchable, context)
     text = actions.action_text(
         action, patchable=patchable, context=context, target_days=target_days,

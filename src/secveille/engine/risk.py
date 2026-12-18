@@ -44,16 +44,16 @@ DEFAULT_RISK: dict[str, Any] = {
     "thresholds": {"critique": 80, "elevee": 60, "moyenne": 40},
     "remediation_policy": {
         "it": {
-            "critique": {"target_days": 7, "note": "Patch selon le SLA IT"},
-            "elevee": {"target_days": 30, "note": "Patch selon le SLA IT"},
-            "moyenne": {"target_days": 90, "note": "Prochain cycle de patch"},
-            "faible": {"target_days": None, "note": "Suivi"},
+            "critique": {"target_days": 3, "exploited_target_days": 1, "note": "Patch sous 72 h, sous 24 h si la vulnérabilité est exploitée"},
+            "elevee": {"target_days": 7, "exploited_target_days": 3, "note": "Patch selon le SLA IT"},
+            "moyenne": {"target_days": 30, "exploited_target_days": 7, "note": "Prochain cycle de patch"},
+            "faible": {"target_days": 90, "exploited_target_days": 30, "note": "Suivi"},
         },
         "ot": {
-            "critique": {"target_days": None, "note": "Fenêtre de maintenance planifiée au plus tôt, mesures compensatoires immédiates"},
-            "elevee": {"target_days": None, "note": "Prochaine fenêtre de maintenance, mesures compensatoires"},
-            "moyenne": {"target_days": None, "note": "À planifier à l'arrêt annuel"},
-            "faible": {"target_days": None, "note": "Suivi"},
+            "critique": {"target_days": None, "exploited_target_days": None, "note": "Fenêtre de maintenance planifiée au plus tôt, mesures compensatoires immédiates"},
+            "elevee": {"target_days": None, "exploited_target_days": None, "note": "Prochaine fenêtre de maintenance, mesures compensatoires"},
+            "moyenne": {"target_days": None, "exploited_target_days": None, "note": "À planifier à l'arrêt annuel"},
+            "faible": {"target_days": None, "exploited_target_days": None, "note": "Suivi"},
         },
     },
     "ot_domains": ["industrial", "ot-site"],
@@ -78,6 +78,9 @@ def _merge(defaults: dict, given: dict, path: str, warn: Warnings) -> dict:
     out: dict[str, Any] = {}
     for key, default in defaults.items():
         here = f"{path}.{key}" if path else key
+        if key == "exploited_target_days" and key not in given:
+            out[key] = None          # facultatif : sans valeur, le délai ordinaire s'applique aussi aux vulnérabilités exploitées
+            continue
         if key not in given:
             warn.add(f"Paramètre de risque absent ({here}) : valeur par défaut utilisée ({_short(default)}).")
             out[key] = copy.deepcopy(default)
@@ -95,7 +98,7 @@ def _merge(defaults: dict, given: dict, path: str, warn: Warnings) -> dict:
             else:
                 warn.add(f"Paramètre de risque invalide ({here}) : valeur par défaut utilisée.")
                 out[key] = copy.deepcopy(default)
-        elif key == "target_days":
+        elif key in ("target_days", "exploited_target_days"):
             if value is None or _is_number(value):
                 out[key] = value
             else:

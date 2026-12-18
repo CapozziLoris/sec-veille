@@ -48,10 +48,11 @@ thresholds:                     # score minimum pour chaque priorité
 # Délais cibles et action selon le contexte (affichés, jamais appliqués automatiquement).
 remediation_policy:
   it:
-    critique: { target_days: 7,   note: "Patch selon le SLA IT" }
-    elevee:   { target_days: 30,  note: "Patch selon le SLA IT" }
-    moyenne:  { target_days: 90,  note: "Prochain cycle de patch" }
-    faible:   { target_days: null, note: "Suivi" }
+    # target_days : délai en jours ; exploited_target_days : délai si la vulnérabilité est exploitée (KEV CISA ou ENISA, ou rançongiciels).
+    critique: { target_days: 3,  exploited_target_days: 1,  note: "Patch sous 72 h, sous 24 h si exploitée" }
+    elevee:   { target_days: 7,  exploited_target_days: 3,  note: "Patch selon le SLA IT" }
+    moyenne:  { target_days: 30, exploited_target_days: 7,  note: "Prochain cycle de patch" }
+    faible:   { target_days: 90, exploited_target_days: 30, note: "Suivi" }
   ot:
     critique: { target_days: null, note: "Fenêtre de maintenance planifiée au plus tôt, mesures compensatoires immédiates" }
     elevee:   { target_days: null, note: "Prochaine fenêtre de maintenance, mesures compensatoires" }

@@ -62,7 +62,8 @@ def action_text(action: str, *, patchable: str, context: str, target_days: Any, 
         )
     elif action == "patch":
         if isinstance(target_days, (int, float)) and not isinstance(target_days, bool):
-            text = f"Appliquer le correctif selon le SLA : sous {int(target_days)} jours."
+            days = int(target_days)
+            text = f"Appliquer le correctif selon le SLA : sous {days} jour{'s' if days > 1 else ''}."
         else:
             text = "Appliquer le correctif selon le SLA IT."
     else:

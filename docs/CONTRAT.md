@@ -136,7 +136,7 @@ Les acteurs `draft` comptent mais sont marqués « brouillon (à valider) » dan
 
 ## 7. Paramètres de risque (`config/risk.yml`)
 
-Voir le fichier : il est la référence des clés (`scoring`, `thresholds`, `remediation_policy`, `ot_domains`). Le moteur lit **toutes** ses valeurs dans ce fichier ; aucun poids en dur dans le code. Valeur absente : défaut documenté dans le code, signalé dans l'état.
+Voir le fichier : il est la référence des clés (`scoring`, `thresholds`, `remediation_policy`, `ot_domains`). Dans `remediation_policy`, chaque niveau a `target_days` et, facultatif, `exploited_target_days` : délai appliqué à la place quand la vulnérabilité est exploitée (KEV CISA ou ENISA, ou rançongiciels). Le moteur lit **toutes** ses valeurs dans ce fichier ; aucun poids en dur dans le code. Valeur absente : défaut documenté dans le code, signalé dans l'état.
 
 Score d'une détection (0 à 100, plafonné) = (exploitation + sévérité + criticité + exposition + acteurs) × multiplicateur de pertinence, où :
 - exploitation = max(kev_cisa, kev_enisa, palier EPSS) + ransomware_known si applicable ;

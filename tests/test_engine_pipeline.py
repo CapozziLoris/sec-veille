@@ -335,3 +335,37 @@ def test_real_blind_spot_reason_for_unknown_plc_firmware(tmp_path):
     spots = {(s["asset_id"], s["component_id"]): s for s in run(root)["blind_spots"]}
     if ("plc-n4-emu01", "firmware") in spots:    # tant que le firmware n'a pas été relevé
         assert spots[("plc-n4-emu01", "firmware")]["reason"] == "marque et version inconnues"
+
+
+def test_exploited_target_days_shorten_the_deadline_only_for_exploited_vulns(tmp_path):
+    base = by_id(run(make_repo(tmp_path / "a"))).values()
+    root = make_repo(tmp_path / "b")
+    risk = root / "config" / "risk.yml"
+    data = yaml.safe_load(risk.read_text(encoding="utf-8"))
+    for level in data["remediation_policy"]["it"].values():
+        level["exploited_target_days"] = 1
+    risk.write_text(yaml.safe_dump(data), encoding="utf-8")
+    changed = by_id(run(root))
+    exploited = plain = 0
+    for f in base:
+        if f["context"] != "it" or f["target_days"] is None:
+            continue
+        kev = f["kev"]
+        if kev["cisa"] or kev["enisa"] or kev["ransomware"]:
+            exploited += 1
+            assert changed[f["id"]]["target_days"] == 1, f["id"]
+        else:
+            plain += 1
+            assert changed[f["id"]]["target_days"] == f["target_days"], f["id"]
+    assert exploited >= 1 and plain >= 1         # le jeu de test couvre les deux cas
+
+
+def test_exploited_target_days_is_optional(tmp_path):
+    root = make_repo(tmp_path)
+    risk = root / "config" / "risk.yml"
+    data = yaml.safe_load(risk.read_text(encoding="utf-8"))
+    for level in data["remediation_policy"]["it"].values():
+        level.pop("exploited_target_days", None)
+    risk.write_text(yaml.safe_dump(data), encoding="utf-8")
+    ids = by_id(run(root))
+    assert ids[FW]["target_days"] == 7             # le délai ordinaire s'applique, sans avertissement

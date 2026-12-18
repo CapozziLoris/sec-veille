@@ -12,7 +12,7 @@ Ce document dit qui fait quoi, dans quels délais et avec quelles règles, pour 
 
 ## 2. Principes
 
-1. **Le risque se décide, il ne se subit pas.** Pour chaque détection : corriger, atténuer, ou accepter avec une justification et une date de revue.
+1. **Le risque se décide, il ne se subit pas.** Pour chaque détection : corriger, atténuer, tolérer le temps d'un plan d'action, ou accepter avec une justification et une date de revue.
 2. **La sûreté passe avant le correctif.** On n'applique jamais un patch sur un automate de sécurité ou un équipement de process hors de sa fenêtre planifiée, sauf procédure d'urgence validée (section 5.3).
 3. **L'outil propose, des personnes décident.** Les scores et les délais affichés sont des recommandations. Le suivi est tenu à la main dans `remediation/status.yml`.
 4. **Une vulnérabilité exploitée passe avant une vulnérabilité notée.** Une CVE du catalogue KEV (CISA ou ENISA) sur un équipement joignable est traitée avant une CVE à fort score mais sans exploitation connue.
@@ -51,18 +51,28 @@ Les noms sont à renseigner.
 
 Phase de démarrage : **manuel.** Un responsable applique les correctifs après décision, par exemple `apt upgrade` sur les Debian et WSUS sur les Windows. Chaque action est notée dans `remediation/status.yml`.
 
-Délais cibles recommandés, repris de `config/risk.yml` :
+**Les vulnérabilités exploitées passent en premier.** Une vulnérabilité du catalogue KEV (CISA ou ENISA) ou utilisée par des rançongiciels est traitée avant toutes les autres, à niveau de priorité égal. Les délais ci-dessous sont des objectifs, fixés sans tenir compte de l'effectif IT actuel. Ils sont dans `config/risk.yml` (`target_days` et `exploited_target_days`).
 
-| Niveau de priorité | Délai cible | Remarque |
+| Niveau de priorité | Vulnérabilité exploitée (KEV) | Non exploitée |
 |---|---|---|
-| Critique | 7 jours | exploitée et joignable : sous 72 h si l'équipement est joignable |
-| Élevée | 30 jours | |
-| Moyenne | 90 jours | prochain cycle de correctifs |
-| Faible | suivi | revue trimestrielle |
+| Critique | **24 h**, en urgence | **72 h** |
+| Élevée | 72 h | 7 jours |
+| Moyenne | 7 jours | 30 jours |
+| Faible | 30 jours | 90 jours, au prochain cycle de correctifs |
+
+Quand le délai ne peut pas être tenu, on applique tout de suite une mesure compensatoire et on inscrit la décision dans `remediation/status.yml`.
 
 Test avant production : un serveur pilote d'abord, puis le reste, avec une sauvegarde ou un instantané de la machine virtuelle avant l'intervention.
 
-**Outil de déploiement.** Au démarrage, les correctifs Windows passent par WSUS et ceux de Debian par `apt`. Pour aller vers l'automatique, on prévoit un outil de gestion centralisée des correctifs, par exemple ManageEngine (Endpoint Central ou Patch Manager Plus), qui couvre Windows, Linux et les logiciels tiers et fournit un rapport de conformité. Cet outil est lui-même une cible : plusieurs produits ManageEngine figurent au catalogue KEV. Il est donc inventorié, mis à jour en priorité, et son accès d'administration est restreint aux bastions.
+**Outil de déploiement.** Au démarrage, les correctifs Windows passent par WSUS et ceux de Debian par `apt`. Pour aller vers l'automatique, on prévoit une solution de gestion centralisée des correctifs, comme ManageEngine Endpoint Central. Trois pistes, à choisir selon l'effectif IT, le budget et la couverture Linux :
+
+| Solution | Couverture | Remarque |
+|---|---|---|
+| ManageEngine Endpoint Central (Patch Manager Plus) | Windows, macOS, Linux, logiciels tiers | installable sur site, rapport de conformité |
+| Microsoft Configuration Manager (avec WSUS) | Windows, logiciels Microsoft, et tiers via catalogues | s'intègre à l'Active Directory, Linux non couvert |
+| NinjaOne | Windows, macOS, Linux, logiciels tiers | service hébergé, à valider avec la sécurité des données |
+
+Quelle que soit la solution, elle est elle-même une cible : plusieurs produits ManageEngine figurent au catalogue KEV, par exemple. On l'inventorie, on la met à jour en priorité et son accès d'administration est restreint aux bastions.
 
 ### 5.2 OT (Paris-1 industriel, Normandy-4)
 
@@ -106,11 +116,12 @@ Une mise à jour qui ne corrige pas une vulnérabilité exploitée n'est pas app
 
 ### 5.6 Fin de vie et durée de vie
 
-On suit les dates de fin de support de tout ce qui est dans l'inventaire : systèmes d'exploitation, logiciels, firmwares, pare-feu, automates et IHM.
+**Objectif : aucun équipement ni logiciel hors support sur le périmètre.** On suit les dates de fin de support de tout ce qui est dans l'inventaire : systèmes d'exploitation, logiciels, firmwares, pare-feu, automates et IHM, en IT comme en OT.
 
 - **Suivi :** la date de fin de support (ou de fin de commercialisation) de chaque composant est notée dans l'inventaire. Un champ dédié reste à ajouter à l'outil ; en attendant, elle se note dans `note`.
-- **Alerte :** un composant dont le support se termine dans moins de douze mois entre dans le plan de migration. Un composant déjà hors support passe en `patchable: false`, avec mesures compensatoires et plan de remplacement.
-- **OS et logiciels dépréciés :** migration planifiée, par exemple le poste d'ingénierie de Normandy-4 sous Windows 7 (hors support depuis 2020), Windows Server 2016 (fin du support étendu début 2027) et Debian 12 (support standard terminé, support long à vérifier).
+- **Anticiper :** un composant dont le support se termine dans moins de douze mois entre dans un plan de migration daté, en IT comme en OT.
+- **Déjà hors support :** on n'accepte pas le risque. On le **tolère le temps du remplacement**, à trois conditions : un plan d'action daté (remplacement), des mesures compensatoires en place, et une revue à chaque échéance. Le composant passe en `patchable: false`. Par exemple le poste d'ingénierie de Normandy-4 sous Windows 7 (hors support depuis 2020), avec son remplacement à planifier.
+- **À surveiller :** Windows Server 2016 (fin du support étendu début 2027) et Debian 12 (support standard terminé, support long à vérifier).
 - **Automates et équipements de terrain :** vérifier la durée de vie annoncée par l'éditeur, son statut commercial et la disponibilité des pièces et des correctifs. Prévoir le remplacement à l'arrêt annuel, avec son budget, avant que le matériel ne soit plus supporté.
 - **Revue au moins annuelle,** avec la revue de la politique et la fenêtre de patch.
 
@@ -133,7 +144,7 @@ Pour chaque détection, répondre dans cet ordre :
 
 Ces états existent déjà partiellement dans les avis CISA ICS (CSAF). L'outil ne les affiche pas encore sous forme de filtre : c'est une évolution prévue (section 7, phase 1).
 
-5. **Décider :** corriger, atténuer, accepter. Une acceptation de risque porte un nom, une raison et une date de revue.
+5. **Décider :** corriger, atténuer, tolérer ou accepter. Une **tolérance** est temporaire : elle exige un plan d'action daté (par exemple un remplacement) et des mesures compensatoires, et on la suit en `planned`. Une **acceptation** est une décision de la GRC : elle porte un nom, une raison et une date de revue. Un composant hors support n'est jamais accepté.
 
 Le suivi utilise les statuts de l'outil : `open`, `planned`, `mitigated`, `patched`, `accepted`, `not_applicable`.
 
@@ -149,8 +160,8 @@ Avant de dérouler les phases, on commence par ces actions. Elles ne demandent a
 | 24 h | **aucun scan actif en OT** ; on s'en tient aux relevés passifs et aux données déjà reçues | veille |
 | 48 h | vérifier ce qui est joignable depuis Internet, le tertiaire et les prestataires, et fermer ce qui n'a pas à l'être | exploitation IT, réseau |
 | 48 h | vulnérabilités exploitées (KEV) sur les équipements IT joignables : par exemple le service WSUS (CVE-2025-59287) sur `ter-up01` si le rôle est actif, et l'interface Webmin de `dns01-p1` (port 10000) à restreindre | exploitation IT |
-| 48 h | poste d'ingénierie de Normandy-4 sous Windows 7 : isoler (pas d'accès à Internet, accès seulement depuis le bastion, ports USB contrôlés) | exploitation OT |
-| 72 h | relever la révision de chaque Windows (`winver`), revoir les détections critiques et exploitées, et inscrire une décision pour chacune dans `remediation/status.yml` (`planned`, `mitigated` ou `accepted`) | veille, exploitation |
+| 48 h | poste d'ingénierie de Normandy-4 sous Windows 7 : isoler (pas d'accès à Internet, accès seulement depuis le bastion, ports USB contrôlés) et lancer son remplacement ; le risque est toléré tant que ce plan existe | exploitation OT |
+| 72 h | relever la révision de chaque Windows (`winver`), revoir les détections critiques et exploitées, et inscrire une décision pour chacune dans `remediation/status.yml` (`planned`, `mitigated` ou, pour la GRC, `accepted`) | veille, exploitation |
 
 Les échéances des phases suivantes sont à fixer avec la GRC. Elles sont exprimées par phases pour ne pas inventer de dates.
 
@@ -160,7 +171,7 @@ Les échéances des phases suivantes sont à fixer avec la GRC. Elles sont expri
 | 1. Lecture des détections | filtres par site et par domaine IT ou OT (déjà en place), ajout d'un filtre « correctif disponible ou non », colonne « prochaine fenêtre » | page détections enrichie | veille |
 | 2. IT manuel | premier cycle de correctifs sur les serveurs IT, suivi dans `remediation/status.yml`, revue hebdomadaire des détections critiques | premier cycle documenté | exploitation IT |
 | 3. OT planifié | fixer la date de la fenêtre annuelle, préparer la liste de correctifs et les mesures compensatoires entre deux fenêtres ; revue de la politique à la même date | calendrier de la fenêtre | exploitation OT, RSSI |
-| 4. IT automatisé | outil de déploiement centralisé (par exemple ManageEngine, section 5.1) avec WSUS pour les Windows, mises à jour de sécurité automatiques pour les Debian, avec anneaux de test | correctifs IT planifiés | exploitation IT |
+| 4. IT automatisé | solution de gestion centralisée des correctifs (section 5.1) avec WSUS pour les Windows, mises à jour de sécurité automatiques pour les Debian, avec anneaux de test | correctifs IT planifiés | exploitation IT |
 | 5. Supervision | envoi des journaux de l'outil et des traces de correctifs vers le SIEM (`sec-se01`), alertes sur une CVE exploitée nouvelle | tableau de bord SIEM | veille, sécurité |
 | 6. Sensibilisation et formation | voir la section 7.1 | supports et sessions | RSSI, exploitation |
 | 7. IA assistée | première année : analyse assistée de chaque détection, confirmation humaine, conservation des analyses ; bilan puis cadrage plus poussé (section 9) | bilan à un an | veille, RSSI |
@@ -187,7 +198,7 @@ Une politique de correctifs ne tient que si les personnes suivent. Ces actions p
 - Part des détections dans le délai cible (IT) et part traitée à la dernière fenêtre (OT).
 - Part des composants dont la version est inconnue (angles morts).
 - Nombre d'acceptations de risque et leur date de revue.
-- Part des équipements et logiciels hors support ou à moins de douze mois de la fin de support.
+- Équipements et logiciels hors support : objectif zéro. Chacun a un plan de migration daté, en IT comme en OT, suivi à chaque revue.
 
 ## 9. Usage de l'IA
 

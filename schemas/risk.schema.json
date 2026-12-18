@@ -122,6 +122,7 @@
       "additionalProperties": false,
       "properties": {
         "target_days": {"type": ["integer", "null"], "minimum": 1},
+        "exploited_target_days": {"type": ["integer", "null"], "minimum": 1},
         "note": {"type": ["string", "null"]}
       }
     },
