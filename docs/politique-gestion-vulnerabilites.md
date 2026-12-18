@@ -35,15 +35,16 @@ Règle de classement : un équipement dont la panne arrête le process, ou qui p
 
 ## 4. Rôles
 
-Les noms sont à renseigner.
+On ne cite que les rôles, pas les noms.
 
 | Rôle | Responsabilité |
 |---|---|
-| Veille (nous) | maintenir l'outil, relire les détections, proposer priorités et délais |
-| Exploitation IT | appliquer les correctifs IT, tenir WSUS et les mises à jour des serveurs |
-| Exploitation OT et intégrateur | décider de la fenêtre, tester, appliquer sur l'OT, fournir les versions des automates |
-| RSSI ou GRC | accepter les risques, valider cette politique, arbitrer les urgences |
-| Audit | contrôler que les relevés sont à jour et que les décisions sont tracées |
+| Direction | porte le risque : elle accepte ou refuse les risques résiduels, décide des moyens (dont le poste dédié, section 7) et valide la politique |
+| GRC | conseille la direction sur les risques, relit la politique et suit les indicateurs |
+| Responsable des vulnérabilités et des correctifs | tient l'outil de veille, qualifie les détections, propose priorités et délais, suit les décisions et relance. Poste dédié à créer (section 7) |
+| Exploitation IT | applique les correctifs IT, tient WSUS et les mises à jour des serveurs |
+| Exploitation OT et intégrateur | décide de la fenêtre, teste, applique sur l'OT, fournit les versions des automates |
+| Audit | contrôle que les relevés sont à jour et que les décisions sont tracées |
 
 ## 5. Règles par domaine
 
@@ -51,7 +52,7 @@ Les noms sont à renseigner.
 
 Phase de démarrage : **manuel.** Un responsable applique les correctifs après décision, par exemple `apt upgrade` sur les Debian et WSUS sur les Windows. Chaque action est notée dans `remediation/status.yml`.
 
-**Les vulnérabilités exploitées passent en premier.** Une vulnérabilité du catalogue KEV (CISA ou ENISA) ou utilisée par des rançongiciels est traitée avant toutes les autres, à niveau de priorité égal. Les délais ci-dessous sont des objectifs, fixés sans tenir compte de l'effectif IT actuel. Ils sont dans `config/risk.yml` (`target_days` et `exploited_target_days`).
+**Les vulnérabilités exploitées passent en premier.** Une vulnérabilité du catalogue KEV (CISA ou ENISA) ou utilisée par des rançongiciels est traitée avant toutes les autres, à niveau de priorité égal. Les délais ci-dessous sont des objectifs, fixés sans tenir compte de l'effectif IT actuel. Ils sont dans `config/risk.yml` (`target_days` et `exploited_target_days`). Les tenir suppose une personne dédiée à la gestion des vulnérabilités (section 7).
 
 | Niveau de priorité | Vulnérabilité exploitée (KEV) | Non exploitée |
 |---|---|---|
@@ -70,7 +71,7 @@ Test avant production : un serveur pilote d'abord, puis le reste, avec une sauve
 |---|---|---|
 | ManageEngine Endpoint Central (Patch Manager Plus) | Windows, macOS, Linux, logiciels tiers | installable sur site, rapport de conformité |
 | Microsoft Configuration Manager (avec WSUS) | Windows, logiciels Microsoft, et tiers via catalogues | s'intègre à l'Active Directory, Linux non couvert |
-| NinjaOne | Windows, macOS, Linux, logiciels tiers | service hébergé, à valider avec la sécurité des données |
+| NinjaOne | Windows, macOS, Linux, logiciels tiers | service hébergé : les données de parc sortent du réseau |
 
 Quelle que soit la solution, elle est elle-même une cible : plusieurs produits ManageEngine figurent au catalogue KEV, par exemple. On l'inventorie, on la met à jour en priorité et son accès d'administration est restreint aux bastions.
 
@@ -96,7 +97,7 @@ Contraintes propres à l'OT :
 
 ### 5.3 Urgence hors fenêtre (OT)
 
-Seule une vulnérabilité **exploitée** (KEV), sur un équipement **joignable depuis une zone moins fiable**, sans mesure compensatoire suffisante, peut déclencher une intervention hors fenêtre. Elle exige l'accord de l'exploitation OT et du RSSI, un plan de retour arrière, et elle est tracée avec sa justification.
+Seule une vulnérabilité **exploitée** (KEV), sur un équipement **joignable depuis une zone moins fiable**, sans mesure compensatoire suffisante, peut déclencher une intervention hors fenêtre. Elle exige l'accord de l'exploitation OT et de la direction, un plan de retour arrière, et elle est tracée avec sa justification.
 
 ### 5.4 Quarantaine des nouvelles versions
 
@@ -120,7 +121,7 @@ La quarantaine ne concerne que les **mises à jour hors urgence**, c'est-à-dire
 - **Suivi :** la date de fin de support (ou de fin de commercialisation) de chaque composant est notée dans l'inventaire. Un champ dédié reste à ajouter à l'outil ; en attendant, elle se note dans `note`.
 - **Anticiper :** un composant dont le support se termine dans moins de douze mois entre dans un plan de migration daté, en IT comme en OT.
 - **Déjà hors support :** on n'accepte pas le risque. On le **tolère le temps du remplacement**, à trois conditions : un plan d'action daté (remplacement), des mesures compensatoires en place, et une revue à chaque échéance. Le composant passe en `patchable: false`. Par exemple le poste d'ingénierie de Normandy-4 sous Windows 7 (hors support depuis 2020), avec son remplacement à planifier.
-- **À surveiller :** Windows Server 2016 (fin du support étendu début 2027) et Debian 12 (support standard terminé, support long à vérifier).
+- **À surveiller :** Windows Server 2016 (fin du support étendu le 12 janvier 2027), Debian 12 (fin du support en juin 2028) et Windows Server 2019 (janvier 2029).
 - **Automates et équipements de terrain :** vérifier la durée de vie annoncée par l'éditeur, son statut commercial et la disponibilité des pièces et des correctifs. Prévoir le remplacement à l'arrêt annuel, avec son budget, avant que le matériel ne soit plus supporté.
 - **Revue au moins annuelle,** avec la revue de la politique et la fenêtre de patch.
 
@@ -128,7 +129,7 @@ La quarantaine ne concerne que les **mises à jour hors urgence**, c'est-à-dire
 
 Pour chaque détection, répondre dans cet ordre :
 
-1. **L'équipement est-il bien concerné ?** Version relevée ? Les correctifs Debian rétroportés peuvent rendre une CVE sans objet : à vérifier avant de s'inquiéter.
+1. **L'équipement est-il bien concerné ?** Version relevée ? Les correctifs Debian rétroportés peuvent rendre une CVE sans objet : on le contrôle avant de s'inquiéter.
 2. **La vulnérabilité est-elle exploitée ?** Présente dans le KEV de la CISA ou de l'ENISA ? Un acteur de la CTI l'utilise-t-il ?
 3. **L'équipement est-il joignable ?** Depuis Internet, depuis une autre zone, depuis un prestataire.
 4. **Peut-on corriger ?** On utilise un état de correctif :
@@ -143,7 +144,7 @@ Pour chaque détection, répondre dans cet ordre :
 
 Ces états existent déjà partiellement dans les avis CISA ICS (CSAF). L'outil ne les affiche pas encore sous forme de filtre : c'est une évolution prévue (section 7, phase 1).
 
-5. **Décider :** corriger, atténuer, tolérer ou accepter. Une **tolérance** est temporaire : elle exige un plan d'action daté (par exemple un remplacement) et des mesures compensatoires, et on la suit en `planned`. Une **acceptation** est une décision de la GRC : elle porte un nom, une raison et une date de revue. Un composant hors support n'est jamais accepté.
+5. **Décider :** corriger, atténuer, tolérer ou accepter. Une **tolérance** est temporaire : elle exige un plan d'action daté (par exemple un remplacement) et des mesures compensatoires, et on la suit en `planned`. Une **acceptation** est une décision de la direction, conseillée par la GRC : elle porte un nom, une raison et une date de revue. Un composant hors support n'est jamais accepté.
 
 Le suivi utilise les statuts de l'outil : `open`, `planned`, `mitigated`, `patched`, `accepted`, `not_applicable`.
 
@@ -155,25 +156,33 @@ Avant de dérouler les phases, on commence par ces actions. Elles ne demandent a
 
 | Délai | Action | Responsable |
 |---|---|---|
-| 24 h | désigner les responsables IT, OT et l'arbitrage ; geler tout patch OT non urgent ; sauvegarder configurations et programmes avant toute action | RSSI, exploitation |
+| 24 h | désigner un référent IT et un référent OT, et confier l'arbitrage à la direction ; geler tout patch OT non urgent ; sauvegarder configurations et programmes avant toute action | direction, exploitation |
 | 24 h | **aucun scan actif en OT** ; on s'en tient aux relevés passifs et aux données déjà reçues | veille |
 | 48 h | vérifier ce qui est joignable depuis Internet, le tertiaire et les prestataires, et fermer ce qui n'a pas à l'être | exploitation IT, réseau |
 | 48 h | vulnérabilités exploitées (KEV) sur les équipements IT joignables : par exemple le service WSUS (CVE-2025-59287) sur `ter-up01` si le rôle est actif, et l'interface Webmin de `dns01-p1` (port 10000) à restreindre | exploitation IT |
 | 48 h | poste d'ingénierie de Normandy-4 sous Windows 7 : isoler (pas d'accès à Internet, accès seulement depuis le bastion, ports USB contrôlés) et lancer son remplacement ; le risque est toléré tant que ce plan existe | exploitation OT |
-| 72 h | relever la révision de chaque Windows (`winver`), revoir les détections critiques et exploitées, et inscrire une décision pour chacune dans `remediation/status.yml` (`planned`, `mitigated` ou, pour la GRC, `accepted`) | veille, exploitation |
+| 72 h | relever la révision de chaque Windows (`winver`), revoir les détections critiques et exploitées, et inscrire une décision pour chacune dans `remediation/status.yml` (`planned`, `mitigated` ou, pour la direction, `accepted`) | veille, exploitation |
 
-Les échéances des phases suivantes sont à fixer avec la GRC. Elles sont exprimées par phases pour ne pas inventer de dates.
+### Ressource dédiée
+
+**Il n'y a pas d'équipe cyber dédiée aujourd'hui.** Sans une personne dédiée à la gestion des vulnérabilités et des correctifs, les délais de la section 5.1 seront très difficiles à tenir : revue quotidienne des vulnérabilités exploitées, qualification des détections, relevés d'inventaire, suivi des décisions, coordination entre l'exploitation IT, l'exploitation OT et l'intégrateur.
+
+- **Action :** recruter, ou affecter à temps plein, un responsable des vulnérabilités et des correctifs (*vulnerability and patch manager*). La direction décide.
+- **En attendant :** un référent IT et un référent OT désignés, avec un temps dédié et un remplaçant, pour que la revue des vulnérabilités exploitées ne s'arrête jamais.
+- **Sans ce poste :** les délais IT sont des objectifs non garantis, et la fenêtre OT n'est pas préparée à l'avance.
+
+Les phases suivantes sont ordonnées mais sans dates : les échéances sont décidées par la direction, sur conseil de la GRC.
 
 | Phase | Contenu | Livrable | Responsable |
 |---|---|---|---|
 | 0. Socle | compléter l'inventaire : versions des automates, IHM, switches, révisions Windows (`winver`), logiciel du SCADA, ERP, historian | inventaire à jour | veille, Audit, intégrateur |
 | 1. Lecture des détections | filtres par site et par domaine IT ou OT (déjà en place), ajout d'un filtre « correctif disponible ou non », colonne « prochaine fenêtre » | page détections enrichie | veille |
 | 2. IT manuel | premier cycle de correctifs sur les serveurs IT, suivi dans `remediation/status.yml`, revue hebdomadaire des détections critiques | premier cycle documenté | exploitation IT |
-| 3. OT planifié | fixer la date de la fenêtre annuelle, préparer la liste de correctifs et les mesures compensatoires entre deux fenêtres ; revue de la politique à la même date | calendrier de la fenêtre | exploitation OT, RSSI |
+| 3. OT planifié | fixer la date de la fenêtre annuelle, préparer la liste de correctifs et les mesures compensatoires entre deux fenêtres ; revue de la politique à la même date | calendrier de la fenêtre | exploitation OT, direction |
 | 4. IT automatisé | solution de gestion centralisée des correctifs (section 5.1) avec WSUS pour les Windows, mises à jour de sécurité automatiques pour les Debian, avec anneaux de test | correctifs IT planifiés | exploitation IT |
 | 5. Supervision | envoi des journaux de l'outil et des traces de correctifs vers le SIEM (`sec-se01`), alertes sur une CVE exploitée nouvelle | tableau de bord SIEM | veille, sécurité |
-| 6. Sensibilisation et formation | voir la section 7.1 | supports et sessions | RSSI, exploitation |
-| 7. IA assistée | première année : analyse assistée de chaque détection, confirmation humaine, conservation des analyses ; bilan puis cadrage plus poussé (section 9) | bilan à un an | veille, RSSI |
+| 6. Sensibilisation et formation | voir la section 7.1 | supports et sessions | GRC, exploitation |
+| 7. IA assistée | première année : analyse assistée de chaque détection, confirmation humaine, conservation des analyses ; bilan puis cadrage plus poussé (section 9) | bilan à un an | responsable des vulnérabilités, GRC |
 | 8. Fin de vie | inventorier les dates de fin de support, plan de migration des OS et logiciels dépréciés, durée de vie des automates (section 5.6) | tableau de fin de vie | veille, exploitation |
 
 L'automatisation ne concerne **que l'IT**. L'OT reste manuel : l'automatiser n'est pas envisagé.
@@ -203,7 +212,7 @@ Une politique de correctifs ne tient que si les personnes suivent. Ces actions p
 
 L'IA aide à analyser et à rédiger des notes sur les vulnérabilités qui ressortent. Elle ne décide rien.
 
-- **La décision est humaine :** un rôle de la section 4 relit, tranche (corriger, atténuer, accepter) et signe. Un texte rédigé avec une IA est signalé comme tel et relu avant tout envoi. Cette politique l'est.
+- **La décision est humaine :** un rôle de la section 4 relit et tranche (corriger, atténuer, tolérer), et l'acceptation d'un risque reste à la direction. Un texte rédigé avec une IA est signalé comme tel et relu avant tout envoi. Cette politique l'est.
 - **Première année :** l'IA fait une première analyse de chaque détection (résumé, pertinence pour nos équipements, mesure compensatoire proposée) à partir de consignes cadrées. Une personne confirme, corrige ou refuse. Toutes les analyses et toutes les décisions humaines sont conservées pendant un an.
 - **Bilan après un an :** ces analyses confirmées servent de base pour juger la qualité de l'IA (part des propositions retenues, erreurs fréquentes) et pour entraîner l'équipe à relire de façon critique.
 - **Ensuite :** on planifie un meilleur cadrage de l'IA, par exemple un modèle entraîné ou ajusté sur notre historique et notre inventaire, pour automatiser davantage d'étapes. Les décisions de correction restent humaines tant que ce bilan ne les a pas justifiées.
